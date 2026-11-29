@@ -543,7 +543,15 @@ function SidebarTool({ tool }: { tool: (typeof tools)[number] }) {
         />
       </span>
       <span className="cat">{category.name}</span>
-      <h3>{tool.name}</h3>
+      <h3>
+        {operational ? (
+          <Link className="tool-heading-link" href={`/tools/${tool.slug}`}>
+            {tool.name}
+          </Link>
+        ) : (
+          tool.name
+        )}
+      </h3>
       <p>{tool.shortDescription}</p>
       {operational ? (
         <Link href={`/tools/${tool.slug}`} className="btn pr">

@@ -58,6 +58,8 @@
 .pdf-doc-actions .ib{width:42px;height:42px;border-radius:12px}.pdf-doc-actions .ib:hover:not(:disabled),.pdf-doc-actions .ib:focus-visible{background:#1e293b!important;color:#f8fafc!important}.pdf-doc-actions .ib[title]:hover:after,.pdf-doc-actions .ib[title]:focus-visible:after{top:calc(100% + 7px);padding:7px 10px;border-radius:6px;background:#fff!important;color:#0f172a!important;font-size:12px;font-weight:700;box-shadow:0 8px 20px #0005}.pdf-doc-actions .ib.danger:hover{background:#3f1d24!important;color:#f87171!important}
 @media(min-width:861px){.pdf-doc-actions{max-width:360px}}
 
+.tool-heading-link{color:inherit;text-decoration:none}.tool-heading-link:hover,.tool-heading-link:focus-visible{color:var(--c);text-decoration:underline;text-underline-offset:3px}.tool-heading-link:focus-visible{outline:2px solid var(--c);outline-offset:3px;border-radius:3px}
+
 /* Reusable calculator workspace and Date Difference Calculator */
 .date-calculator-section {
   padding-top: 0;

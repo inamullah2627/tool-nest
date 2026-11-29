@@ -444,7 +444,15 @@ function CategoryToolCard({
           </button>
         )}
       </div>
-      <h3>{tool.name}</h3>
+      <h3>
+        {!comingSoon && tool.implementationStatus === "operational" ? (
+          <Link className="tool-heading-link" href={`/tools/${tool.slug}`}>
+            {tool.name}
+          </Link>
+        ) : (
+          tool.name
+        )}
+      </h3>
       <p>{tool.shortDescription}</p>
       <span className="cat">{tool.group}</span>
       {!comingSoon &&

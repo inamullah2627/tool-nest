@@ -110,7 +110,15 @@ export function ExactToolCard({
           <Icon name="heart" size={18} />
         </button>
       </div>
-      <h3>{tool.name}</h3>
+      <h3>
+        {tool.implementationStatus === "operational" ? (
+          <Link className="tool-heading-link" href={`/tools/${tool.slug}`}>
+            {tool.name}
+          </Link>
+        ) : (
+          tool.name
+        )}
+      </h3>
       <p>{tool.shortDescription}</p>
       <span className="cat">{category.shortName} Tools</span>
       {tool.implementationStatus === "operational" ? (
