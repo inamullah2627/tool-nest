@@ -65,9 +65,6 @@ const plannedFaq = (name: string, list: string): Array<[string, string]> => [
   ],
 ];
 
-const plannedCta =
-  "Explore the free utilities available today while we build what comes next.";
-
 export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
   developer: {
     slug: "developer",
@@ -402,17 +399,65 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     ctaText:
       "Use the Image Compressor now and return as more image tools become available.",
   },
-  pdf: planned(
-    "pdf",
-    "PDF PRODUCTIVITY TOOLKIT",
-    "Free Online PDF Tools",
-    "Simplify document management with convenient PDF conversion, compression and organization tools.",
-    ["PDF Management", "Compression", "Conversion"],
-    "pdf",
-    "PDF Tools FAQs",
-    "PDF Tools Are on the Way.",
-    plannedCta,
-  ),
+  pdf: {
+    ...planned(
+      "pdf",
+      "PDF PRODUCTIVITY TOOLKIT",
+      "Free Online PDF Tools",
+      "Merge PDF documents privately in your browser and preview additional PDF utilities planned for future releases.",
+      ["PDF Management"],
+      "pdf",
+      "PDF Tools FAQs",
+      "Manage PDF Documents Privately.",
+      "Use PDF Merger now and return as more PDF utilities become available.",
+    ),
+    button: "Browse PDF Tools",
+    comingSoon: false,
+    exploreHeading: "Explore PDF Tools",
+    exploreText:
+      "Use the available PDF Merger. Other PDF tools remain pending.",
+    featuresHeading: "Practical Browser-Based PDF Processing",
+    featuresText:
+      "Combine documents locally with clear controls and documented compatibility limits.",
+    stepsHeading: "Merge PDFs in Three Simple Steps",
+    steps: [
+      ["upload", "Select PDF Files", "Choose two or more PDF documents."],
+      ["list", "Arrange Documents", "Reorder files and select the pages to include."],
+      ["download", "Merge and Download", "Create and save the merged PDF locally."],
+    ],
+    educationHeading: "Working With PDF Documents Online",
+    education: [
+      [
+        "What Is a PDF Merger?",
+        "A PDF merger combines pages from multiple documents into one PDF in the selected order.",
+      ],
+      [
+        "Selecting and Arranging Pages",
+        "PDF Merger supports document reordering, custom ranges, odd or even pages and rotation.",
+      ],
+      [
+        "Preserving Page Quality",
+        "Pages are copied without rasterizing their visual content, while original page dimensions are retained.",
+      ],
+      [
+        "Future PDF Toolkit",
+        "PDF Merger is available now. Splitter, compressor, organizer and conversion tools remain planned.",
+      ],
+    ],
+    callout:
+      "Digital signatures, forms, bookmarks, attachments and other document-level features may not survive PDF merging.",
+    faqHeading: "PDF Tools FAQs",
+    faqs: [
+      ...activeFaq("PDF tools"),
+      [
+        "Which PDF tool is available now?",
+        "PDF Merger is currently available. All other PDF tool cards remain Coming Soon.",
+      ],
+    ],
+    ctaHeading: "Manage PDF Documents Privately.",
+    ctaText:
+      "Use PDF Merger to combine, reorder, select and rotate PDF pages directly in your browser.",
+  },
   calculators: {
     slug: "calculators",
     label: "EVERYDAY CALCULATION TOOLKIT",

@@ -13,6 +13,7 @@ import { OpenGraphGeneratorPage } from "@/features/open-graph-generator/open-gra
 import { TextCleanerPage } from "@/features/text-cleaner/text-cleaner-page";
 import { DateDifferenceCalculatorPage } from "@/features/date-difference-calculator/date-difference-page";
 import { ImageCompressorPage } from "@/features/image-compressor/image-compressor-page";
+import { PdfMergerPage } from "@/features/pdf-merger/pdf-merger-page";
 
 const implementedTools = tools.filter(
   (tool) => tool.implementationStatus === "operational",
@@ -56,5 +57,6 @@ export default async function ToolRoute({
   if (slug === "date-difference-calculator")
     return <DateDifferenceCalculatorPage />;
   if (slug === "image-compressor") return <ImageCompressorPage />;
+  if (slug === "pdf-merger") return <PdfMergerPage />;
   notFound();
 }

@@ -27,3 +27,5 @@ Date Difference Calculator establishes reusable calculator workspace panels, sta
 The blog uses typed static data from `src/data/articles.ts`, reusable components under `src/features/blog`, and pure listing/content helpers under `src/lib/blog`. Structured article blocks are rendered as React elements without parsing arbitrary HTML. Publication status controls indexing, sitemap inclusion and Article structured data.
 
 Global search uses a pure local index under `src/lib/search`, sourcing operational tools and active categories from the tool registry, published articles from article data, and public pages from `src/data/search-pages.ts`. Search state is URL-based and no query data is transmitted or persisted.
+
+PDF processing is isolated in `src/lib/pdf`. The PDF Merger dynamically loads `pdf-lib` only during inspection/merge and `pdfjs-dist` only when a canvas preview opens, keeping these dependencies out of unrelated page execution. Reusable PDF workspace shells live under `src/components/tools`; document bytes and object URLs exist only for the current browser tab and are released when results become stale.

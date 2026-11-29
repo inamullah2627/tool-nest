@@ -43,7 +43,7 @@ export const categories: Category[] = [
     description: "Manage and transform PDF documents.",
     color: "#DC2626",
     iconKey: "FileText",
-    active: false,
+    active: true,
   },
   {
     id: "calculators",
@@ -292,6 +292,25 @@ export const tools: Tool[] = [
         "Compress, resize and convert JPG, PNG and WebP images privately in your browser with batch processing and before-and-after previews.",
     },
   },
+  {
+    id: "pdf-merger",
+    slug: "pdf-merger",
+    name: "PDF Merger",
+    shortDescription:
+      "Combine, reorder, select and rotate PDF pages locally in your browser.",
+    category: "pdf",
+    iconKey: "Layers",
+    keywords: ["pdf merger", "merge pdf", "combine pdf", "join pdf files", "reorder pdf"],
+    group: "PDF Management",
+    availability: "catalog",
+    implementationStatus: "operational",
+    featured: true,
+    seo: {
+      title: "PDF Merger — Combine PDF Files Online — ToolNest",
+      description:
+        "Merge, reorder, rotate and select pages from multiple PDFs privately in your browser without uploading documents.",
+    },
+  },
 ];
 export const categoryMap = Object.fromEntries(
   categories.map((category) => [category.id, category]),
@@ -342,14 +361,6 @@ export const plannedCategoryTools: PlannedTool[] = [
     "Convert JPG images to PNG.",
     "Repeat2",
     "Conversion",
-  ],
-  [
-    "pdf-merger",
-    "PDF Merger",
-    "pdf",
-    "Combine multiple PDF documents.",
-    "Layers",
-    "PDF Management",
   ],
   [
     "pdf-splitter",

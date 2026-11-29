@@ -13,12 +13,14 @@ export function ToolPageLayout({
   icon,
   heading,
   description,
+  trustItems,
   children,
 }: {
   tool: Tool;
   icon: IconName;
   heading: string;
   description: string;
+  trustItems?: string[];
   children: ReactNode;
 }) {
   const category = categoryMap[tool.category];
@@ -90,7 +92,7 @@ export function ToolPageLayout({
             </div>
           </div>
           <div className="trust tool-trust">
-            {["Free to Use", "No Registration", "Browser-Based Processing"].map(
+            {(trustItems ?? ["Free to Use", "No Registration", "Browser-Based Processing"]).map(
               (item) => (
                 <span key={item}>
                   <Icon name="check" size={16} />
