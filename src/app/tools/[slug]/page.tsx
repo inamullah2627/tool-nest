@@ -15,6 +15,12 @@ import { TextCleanerPage } from "@/features/text-cleaner/text-cleaner-page";
 import { DateDifferenceCalculatorPage } from "@/features/date-difference-calculator/date-difference-page";
 import { ImageCompressorPage } from "@/features/image-compressor/image-compressor-page";
 import { PdfMergerPage } from "@/features/pdf-merger/pdf-merger-page";
+import { JsonLd } from "@/components/seo/json-ld";
+import { categoryMap } from "@/data/tools";
+import {
+  buildBreadcrumbSchema,
+  buildWebApplicationSchema,
+} from "@/lib/seo/structured-data";
 
 const implementedTools = tools.filter(
   (tool) => tool.implementationStatus === "operational",
@@ -58,19 +64,43 @@ export default async function ToolRoute({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  if (slug === "json-formatter") return <JsonFormatterPage />;
-  if (slug === "html-formatter") return <HtmlFormatterPage />;
-  if (slug === "word-counter") return <WordCounterPage />;
-  if (slug === "case-converter") return <CaseConverterPage />;
-  if (slug === "css-minifier") return <CssMinifierPage />;
-  if (slug === "remove-duplicate-lines") return <DuplicateLinesPage />;
-  if (slug === "meta-tag-generator") return <MetaTagGeneratorPage />;
-  if (slug === "url-slug-generator") return <UrlSlugGeneratorPage />;
-  if (slug === "open-graph-generator") return <OpenGraphGeneratorPage />;
-  if (slug === "text-cleaner") return <TextCleanerPage />;
+  const tool = implementedTools.find((item) => item.slug === slug);
+  if (!tool) notFound();
+
+  let content: React.ReactNode = null;
+  if (slug === "json-formatter") content = <JsonFormatterPage />;
+  else if (slug === "html-formatter") content = <HtmlFormatterPage />;
+  else if (slug === "word-counter") content = <WordCounterPage />;
+  else if (slug === "case-converter") content = <CaseConverterPage />;
+  else if (slug === "css-minifier") content = <CssMinifierPage />;
+  else if (slug === "remove-duplicate-lines") content = <DuplicateLinesPage />;
+  else if (slug === "meta-tag-generator") content = <MetaTagGeneratorPage />;
+  else if (slug === "url-slug-generator") content = <UrlSlugGeneratorPage />;
+  else if (slug === "open-graph-generator")
+    content = <OpenGraphGeneratorPage />;
+  else if (slug === "text-cleaner") content = <TextCleanerPage />;
   if (slug === "date-difference-calculator")
-    return <DateDifferenceCalculatorPage />;
-  if (slug === "image-compressor") return <ImageCompressorPage />;
-  if (slug === "pdf-merger") return <PdfMergerPage />;
-  notFound();
+    content = <DateDifferenceCalculatorPage />;
+  else if (slug === "image-compressor") content = <ImageCompressorPage />;
+  else if (slug === "pdf-merger") content = <PdfMergerPage />;
+  if (!content) notFound();
+
+  const category = categoryMap[tool.category];
+  return (
+    <>
+      <JsonLd
+        data={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "All Tools", path: "/tools" },
+          {
+            name: category.name,
+            path: `/tools/category/${category.id}`,
+          },
+          { name: tool.name, path: `/tools/${tool.slug}` },
+        ])}
+      />
+      <JsonLd data={buildWebApplicationSchema(tool)} />
+      {content}
+    </>
+  );
 }

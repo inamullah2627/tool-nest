@@ -3,6 +3,8 @@ import { ContactPage } from "@/features/contact/contact-page";
 import { tools } from "@/data/tools";
 import { parseContactPreset } from "@/lib/contact/contact";
 import { siteConfig } from "@/config/site";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBreadcrumbSchema } from "@/lib/seo/structured-data";
 
 export const metadata: Metadata = {
   title: "Contact ToolNest",
@@ -38,6 +40,14 @@ export default async function Page({ searchParams }: Props) {
     new Set(tools.map((tool) => tool.slug)),
   );
   return (
-    <ContactPage initialInquiry={preset.inquiry} initialTool={preset.tool} />
+    <>
+      <JsonLd
+        data={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Contact", path: "/contact" },
+        ])}
+      />
+      <ContactPage initialInquiry={preset.inquiry} initialTool={preset.tool} />
+    </>
   );
 }

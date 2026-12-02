@@ -8,6 +8,8 @@ import { tools } from "@/data/tools";
 import { ExactToolCard } from "@/features/home/react-home-page";
 import { generateSlug } from "@/lib/seo/url-slug";
 import { UrlSlugWorkspace } from "./url-slug-workspace";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildFaqPageSchema } from "@/lib/seo/structured-data";
 
 const tool = tools.find((item) => item.slug === "url-slug-generator")!;
 const steps: Array<[IconName, string, string]> = [
@@ -233,6 +235,7 @@ export function UrlSlugGeneratorPage() {
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">
+            <JsonLd data={buildFaqPageSchema(faqs)} />
             <h2>URL Slug Generator FAQs</h2>
           </div>
           <div className="faq">

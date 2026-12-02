@@ -8,6 +8,8 @@ import { usePreferences } from "@/components/providers/app-providers";
 import { categories, categoryMap, tools } from "@/data/tools";
 import type { CategoryId } from "@/types/tool";
 import { categoryIcons, ExactToolCard } from "@/features/home/react-home-page";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildFaqPageSchema } from "@/lib/seo/structured-data";
 
 type QuickFilter = "all" | "favorites" | "recent";
 const upcoming = {
@@ -383,6 +385,7 @@ export function ReactToolsPage({
         <section style={{ paddingTop: 0 }}>
           <div className="wrap">
             <div className="sh c">
+              <JsonLd data={buildFaqPageSchema(faqs)} />
               <h2>Frequently Asked Questions</h2>
             </div>
             <div className="faq">

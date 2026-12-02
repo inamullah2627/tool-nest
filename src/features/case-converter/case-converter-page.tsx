@@ -8,6 +8,8 @@ import { tools } from "@/data/tools";
 import { ExactToolCard } from "@/features/home/react-home-page";
 import { CASE_MODES, convertCase } from "@/lib/text/case-converter";
 import { CaseConverterWorkspace } from "./case-converter-workspace";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildFaqPageSchema } from "@/lib/seo/structured-data";
 
 const tool = tools.find((item) => item.slug === "case-converter")!;
 const steps: Array<[IconName, string, string]> = [
@@ -243,6 +245,7 @@ export function CaseConverterPage() {
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">
+            <JsonLd data={buildFaqPageSchema(faqs)} />
             <h2>Case Converter FAQs</h2>
           </div>
           <div className="faq">

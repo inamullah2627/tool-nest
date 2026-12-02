@@ -5,6 +5,8 @@ import { siteConfig } from "@/config/site";
 import { CategoryPage } from "@/features/category/category-page";
 import { categoryConfigs } from "@/features/category/category-config";
 import type { CategoryId } from "@/types/tool";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBreadcrumbSchema } from "@/lib/seo/structured-data";
 
 export function generateStaticParams() {
   return categories.map(({ id }) => ({ slug: id }));
@@ -49,5 +51,17 @@ export default async function ToolCategoryRoute({
 }) {
   const { slug } = await params;
   if (!(slug in categoryConfigs)) notFound();
-  return <CategoryPage slug={slug as CategoryId} />;
+  const category = categoryMap[slug as CategoryId];
+  return (
+    <>
+      <JsonLd
+        data={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "All Tools", path: "/tools" },
+          { name: category.name, path: `/tools/category/${slug}` },
+        ])}
+      />
+      <CategoryPage slug={slug as CategoryId} />
+    </>
+  );
 }

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { ReactToolsPage } from "@/features/tools-directory/react-tools-page";
 import { categories } from "@/data/tools";
 import { siteConfig } from "@/config/site";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBreadcrumbSchema } from "@/lib/seo/structured-data";
 import type { CategoryId } from "@/types/tool";
 
 export const metadata: Metadata = {
@@ -42,12 +44,20 @@ export default async function ToolsPage({ searchParams }: Props) {
     : "all";
 
   return (
-    <ReactToolsPage
-      initialQuery={first(params.q) ?? ""}
-      initialCategory={category}
-      initialAvailability={
-        first(params.availability) === "soon" ? "soon" : "now"
-      }
-    />
+    <>
+      <JsonLd
+        data={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "All Tools", path: "/tools" },
+        ])}
+      />
+      <ReactToolsPage
+        initialQuery={first(params.q) ?? ""}
+        initialCategory={category}
+        initialAvailability={
+          first(params.availability) === "soon" ? "soon" : "now"
+        }
+      />
+    </>
   );
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { articles } from "@/data/articles";
 import { siteConfig } from "@/config/site";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBreadcrumbSchema } from "@/lib/seo/structured-data";
 import { BlogPage } from "@/features/blog/blog-page";
 
 const hasPublishedArticles = articles.some(
@@ -33,5 +35,15 @@ export const metadata: Metadata = {
 };
 
 export default function BlogRoute() {
-  return <BlogPage />;
+  return (
+    <>
+      <JsonLd
+        data={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Blog", path: "/blog" },
+        ])}
+      />
+      <BlogPage />
+    </>
+  );
 }

@@ -4,6 +4,11 @@ import { siteConfig } from "@/config/site";
 import { articles } from "@/data/articles";
 import { ArticleLayout } from "@/features/blog/article-layout";
 import { getArticleReadingTime } from "@/lib/blog/article-content";
+import { JsonLd } from "@/components/seo/json-ld";
+import {
+  buildBreadcrumbSchema,
+  getSiteUrl,
+} from "@/lib/seo/structured-data";
 
 const availableArticles = articles.filter((article) => article.content?.length);
 
@@ -70,6 +75,7 @@ export default async function ArticleRoute({
   const article = availableArticles.find((item) => item.slug === slug);
   if (!article) notFound();
   const published = article.status === "published";
+  const baseUrl = getSiteUrl();
   const articleSchema = published
     ? {
         "@context": "https://schema.org",
@@ -78,24 +84,29 @@ export default async function ArticleRoute({
         description: article.excerpt,
         datePublished: article.publishedAt,
         dateModified: article.updatedAt ?? article.publishedAt,
-        author: { "@type": "Organization", name: article.author },
-        mainEntityOfPage: `${siteConfig.url ?? "https://toolnest.example"}/blog/${article.slug}`,
+        author: {
+          "@type": "Organization",
+          name: article.author,
+          url: `${baseUrl}/about`,
+        },
+        publisher: { "@id": `${baseUrl}/#organization` },
+        mainEntityOfPage: `${baseUrl}/blog/${article.slug}`,
         image: article.featuredImage
-          ? `${siteConfig.url ?? "https://toolnest.example"}${article.featuredImage}`
+          ? `${baseUrl}${article.featuredImage}`
           : undefined,
         timeRequired: `PT${getArticleReadingTime(article)}M`,
       }
     : null;
   return (
     <>
-      {articleSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(articleSchema).replaceAll("<", "\\u003c"),
-          }}
-        />
-      )}
+      <JsonLd
+        data={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Blog", path: "/blog" },
+          { name: article.title, path: `/blog/${article.slug}` },
+        ])}
+      />
+      {articleSchema && <JsonLd data={articleSchema} />}
       <ArticleLayout article={article} />
     </>
   );

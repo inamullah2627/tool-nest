@@ -6,6 +6,8 @@ import { Icon, type IconName } from "@/components/design/icon";
 import { ToolPageLayout } from "@/components/tools/tool-page-layout";
 import { tools } from "@/data/tools";
 import { ImageCompressorWorkspace } from "./image-compressor-workspace";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildFaqPageSchema } from "@/lib/seo/structured-data";
 
 const tool = tools.find((item) => item.slug === "image-compressor")!;
 const features: Array<[IconName, string, string]> = [
@@ -273,6 +275,7 @@ export function ImageCompressorPage() {
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">
+            <JsonLd data={buildFaqPageSchema(faqs)} />
             <h2>Image Compressor FAQs</h2>
           </div>
           <div className="faq">

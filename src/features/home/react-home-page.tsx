@@ -8,6 +8,8 @@ import { categories, categoryMap, tools } from "@/data/tools";
 import type { CategoryId, Tool } from "@/types/tool";
 import { DesignFooter, DesignHeader } from "@/components/design/site-shell";
 import { Icon, type IconName } from "@/components/design/icon";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildFaqPageSchema } from "@/lib/seo/structured-data";
 
 export const categoryIcons: Record<CategoryId, IconName> = {
   developer: "code",
@@ -552,6 +554,7 @@ export function ReactHomePage() {
         <section id="faq" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <div className="sh c">
+              <JsonLd data={buildFaqPageSchema(faqs)} />
               <h2>Frequently Asked Questions</h2>
             </div>
             <div className="faq">

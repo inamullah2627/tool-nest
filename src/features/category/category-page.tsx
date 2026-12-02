@@ -13,6 +13,8 @@ import {
 } from "@/data/tools";
 import type { Tool } from "@/types/tool";
 import { categoryConfigs } from "./category-config";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildFaqPageSchema } from "@/lib/seo/structured-data";
 
 const categoryIcons = {
   developer: "code",
@@ -371,6 +373,7 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
         <section className="category-block">
           <div className="wrap">
             <div className="sh c">
+              <JsonLd data={buildFaqPageSchema(config.faqs)} />
               <h2>{config.faqHeading}</h2>
             </div>
             <div className="faq">

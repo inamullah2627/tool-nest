@@ -7,6 +7,8 @@ import { ToolPageLayout } from "@/components/tools/tool-page-layout";
 import { tools } from "@/data/tools";
 import { ExactToolCard } from "@/features/home/react-home-page";
 import { OpenGraphWorkspace } from "./open-graph-workspace";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildFaqPageSchema } from "@/lib/seo/structured-data";
 
 const tool = tools.find((item) => item.slug === "open-graph-generator")!;
 const steps: Array<[IconName, string, string]> = [
@@ -229,6 +231,7 @@ export function OpenGraphGeneratorPage() {
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">
+            <JsonLd data={buildFaqPageSchema(faqs)} />
             <h2>Open Graph Generator FAQs</h2>
           </div>
           <div className="faq">

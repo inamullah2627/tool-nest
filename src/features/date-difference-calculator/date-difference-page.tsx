@@ -6,6 +6,8 @@ import { Icon, type IconName } from "@/components/design/icon";
 import { ToolPageLayout } from "@/components/tools/tool-page-layout";
 import { tools } from "@/data/tools";
 import { DateDifferenceWorkspace } from "./date-difference-workspace";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildFaqPageSchema } from "@/lib/seo/structured-data";
 
 const tool = tools.find((item) => item.slug === "date-difference-calculator")!;
 const steps: Array<[IconName, string, string]> = [
@@ -312,6 +314,7 @@ export function DateDifferenceCalculatorPage() {
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">
+            <JsonLd data={buildFaqPageSchema(faqs)} />
             <h2>Date Difference Calculator FAQs</h2>
           </div>
           <div className="faq">
