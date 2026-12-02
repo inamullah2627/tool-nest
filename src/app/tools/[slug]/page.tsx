@@ -35,6 +35,12 @@ export async function generateMetadata({
     title: tool.seo.title,
     description: tool.seo.description,
     alternates: { canonical: `/tools/${tool.slug}` },
+    openGraph: {
+      type: "website",
+      title: tool.seo.title,
+      description: tool.seo.description,
+      url: `/tools/${tool.slug}`,
+    },
   };
 }
 

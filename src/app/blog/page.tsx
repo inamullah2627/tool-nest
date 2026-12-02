@@ -11,6 +11,13 @@ export const metadata: Metadata = {
   description:
     "Read practical ToolNest guides about browser-based tools, writing, development, productivity, and SEO.",
   alternates: { canonical: "/blog" },
+  openGraph: {
+    type: "website",
+    title: "ToolNest Blog",
+    description:
+      "Read practical ToolNest guides about browser-based tools, writing, development, productivity, and SEO.",
+    url: "/blog",
+  },
   robots: hasPublishedArticles
     ? { index: true, follow: true }
     : { index: false, follow: false },

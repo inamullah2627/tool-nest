@@ -8,6 +8,13 @@ export const metadata: Metadata = {
   description:
     "Browse free online developer, text and SEO tools in the ToolNest directory.",
   alternates: { canonical: "/tools" },
+  openGraph: {
+    type: "website",
+    title: "All Tools",
+    description:
+      "Browse free online developer, text and SEO tools in the ToolNest directory.",
+    url: "/tools",
+  },
 };
 
 type Props = {

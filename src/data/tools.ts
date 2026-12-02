@@ -238,7 +238,7 @@ export const tools: Tool[] = [
           ? "operational"
           : "planned",
       featured,
-      seo: { title: `${name} — ToolNest`, description: shortDescription },
+      seo: { title: name, description: shortDescription },
     }),
   ),
   {
@@ -261,7 +261,7 @@ export const tools: Tool[] = [
     implementationStatus: "operational",
     featured: true,
     seo: {
-      title: "Date Difference Calculator — ToolNest",
+      title: "Date Difference Calculator",
       description:
         "Calculate calendar differences, add or subtract dates, and count customizable business days locally in your browser.",
     },
@@ -287,7 +287,7 @@ export const tools: Tool[] = [
     implementationStatus: "operational",
     featured: true,
     seo: {
-      title: "Image Compressor — Compress JPG, PNG & WebP — ToolNest",
+      title: "Image Compressor — Compress JPG, PNG & WebP",
       description:
         "Compress, resize and convert JPG, PNG and WebP images privately in your browser with batch processing and before-and-after previews.",
     },
@@ -306,7 +306,7 @@ export const tools: Tool[] = [
     implementationStatus: "operational",
     featured: true,
     seo: {
-      title: "PDF Merger — Combine PDF Files Online — ToolNest",
+      title: "PDF Merger — Combine PDF Files Online",
       description:
         "Merge, reorder, rotate and select pages from multiple PDFs privately in your browser without uploading documents.",
     },

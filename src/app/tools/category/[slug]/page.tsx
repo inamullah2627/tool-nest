@@ -18,11 +18,19 @@ export async function generateMetadata({
   if (!(slug in categoryConfigs)) return {};
   const category = categoryMap[slug as CategoryId];
   const comingSoon = !category.active;
+  const title = `${category.name} — Free Online Utilities`;
+  const description = categoryConfigs[slug as CategoryId].lead;
   return {
-    title: `${category.name} — Free Online Utilities`,
-    description: categoryConfigs[slug as CategoryId].lead,
+    title,
+    description,
     robots: comingSoon ? { index: false, follow: true } : undefined,
     alternates: { canonical: `/tools/category/${slug}` },
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      url: `/tools/category/${slug}`,
+    },
   };
 }
 
