@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "All Tools",
   description:
     "Browse free online developer, text and SEO tools in the ToolNest directory.",
+  alternates: { canonical: "/tools" },
 };
 
 type Props = {

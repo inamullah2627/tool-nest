@@ -20,7 +20,7 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 export const metadata: Metadata = {
-  metadataBase: siteConfig.url ? new URL(siteConfig.url) : undefined,
+  metadataBase: new URL(siteConfig.url ?? "https://toolnest.example"),
   title: {
     default: `${siteConfig.name} — ${siteConfig.tagline}`,
     template: `%s — ${siteConfig.name}`,
