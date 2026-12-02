@@ -5,11 +5,13 @@ import { categories, tools } from "@/data/tools";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.url ?? "https://toolnest.example";
-  const publishedArticlePaths = articles
-    .filter(
-      (article) => article.status === "published" && article.content?.length,
-    )
-    .map((article) => `/blog/${article.slug}`);
+  const publishedArticles = articles.filter(
+    (article) => article.status === "published" && article.content?.length,
+  );
+  const latestArticleDate = publishedArticles
+    .map((article) => article.updatedAt ?? article.publishedAt)
+    .sort()
+    .at(-1);
   const paths = [
     "",
     "/about",
@@ -21,12 +23,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...tools
       .filter((tool) => tool.implementationStatus === "operational")
       .map((tool) => `/tools/${tool.slug}`),
-    ...(publishedArticlePaths.length ? ["/blog"] : []),
-    ...publishedArticlePaths,
+    ...(publishedArticles.length ? ["/blog"] : []),
   ];
-  return paths.map((path) => ({
-    url: `${baseUrl}${path}`,
-    changeFrequency: path === "" ? "weekly" : "monthly",
-    priority: path === "" ? 1 : path === "/tools" ? 0.9 : 0.8,
-  }));
+  return [
+    ...paths.map((path) => ({
+      url: `${baseUrl}${path}`,
+      lastModified: path === "/blog" ? latestArticleDate : undefined,
+      changeFrequency: path === "" ? ("weekly" as const) : ("monthly" as const),
+      priority: path === "" ? 1 : path === "/tools" ? 0.9 : 0.8,
+    })),
+    ...publishedArticles.map((article) => ({
+      url: `${baseUrl}/blog/${article.slug}`,
+      lastModified: article.updatedAt ?? article.publishedAt,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
+  ];
 }

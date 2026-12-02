@@ -54,6 +54,12 @@ export function ReactToolsPage({
   initialAvailability,
 }: ReactToolsPageProps) {
   const { favorites, recent } = usePreferences();
+  const availableToolCount = tools.filter(
+    (tool) => tool.implementationStatus === "operational",
+  ).length;
+  const activeCategoryCount = categories.filter(
+    (category) => category.active,
+  ).length;
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState<"all" | CategoryId>(
     initialCategory,
@@ -213,8 +219,8 @@ export function ReactToolsPage({
             </p>
             <div className="trust">
               {[
-                "15 Available Tools",
-                "3 Active Categories",
+                `${availableToolCount} Available Tools`,
+                `${activeCategoryCount} Active Categories`,
                 "Free to Use",
                 "No Registration",
               ].map((label) => (

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { ContactPage } from "@/features/contact/contact-page";
 import { tools } from "@/data/tools";
 import { parseContactPreset } from "@/lib/contact/contact";
@@ -31,7 +30,7 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-async function ContactWithPreset({ searchParams }: Props) {
+export default async function Page({ searchParams }: Props) {
   const params = await searchParams;
   const preset = parseContactPreset(
     params.inquiry,
@@ -40,13 +39,5 @@ async function ContactWithPreset({ searchParams }: Props) {
   );
   return (
     <ContactPage initialInquiry={preset.inquiry} initialTool={preset.tool} />
-  );
-}
-
-export default function Page({ searchParams }: Props) {
-  return (
-    <Suspense fallback={<ContactPage initialInquiry="" initialTool="" />}>
-      <ContactWithPreset searchParams={searchParams} />
-    </Suspense>
   );
 }
