@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { DesignFooter, DesignHeader } from "@/components/design/site-shell";
 import { Icon } from "@/components/design/icon";
@@ -43,16 +42,25 @@ const faqs = [
   ],
 ] as const;
 
-export function ReactToolsPage() {
-  const params = useSearchParams();
+type ReactToolsPageProps = {
+  initialQuery: string;
+  initialCategory: "all" | CategoryId;
+  initialAvailability: "now" | "soon";
+};
+
+export function ReactToolsPage({
+  initialQuery,
+  initialCategory,
+  initialAvailability,
+}: ReactToolsPageProps) {
   const { favorites, recent } = usePreferences();
-  const [query, setQuery] = useState(params.get("q") ?? "");
+  const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState<"all" | CategoryId>(
-    (params.get("category") as CategoryId) ?? "all",
+    initialCategory,
   );
   const [quick, setQuick] = useState<QuickFilter>("all");
   const [availability, setAvailability] = useState<"now" | "soon">(
-    params.get("availability") === "soon" ? "soon" : "now",
+    initialAvailability,
   );
   const [sort, setSort] = useState("rec");
   const [view, setView] = useState<"grid" | "list">("grid");
