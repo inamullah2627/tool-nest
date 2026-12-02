@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PrivacyPolicyPage } from "@/features/legal/privacy-policy-page";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Privacy Policy Draft",
@@ -13,12 +14,14 @@ export const metadata: Metadata = {
       "Draft privacy disclosures pending legal and production-infrastructure review.",
     url: "/privacy-policy",
     type: "website",
+    images: [siteConfig.socialImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "Privacy Policy Draft — ToolNest",
     description:
       "Draft privacy disclosures pending legal and production-infrastructure review.",
+    images: [siteConfig.socialImage],
   },
 };
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { TermsAndConditionsPage } from "@/features/legal/terms-and-conditions-page";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions Draft",
@@ -13,12 +14,14 @@ export const metadata: Metadata = {
       "Draft terms for ToolNest pending legal and operational confirmation.",
     url: "/terms-and-conditions",
     type: "website",
+    images: [siteConfig.socialImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "Terms & Conditions Draft — ToolNest",
     description:
       "Draft terms for ToolNest pending legal and operational confirmation.",
+    images: [siteConfig.socialImage],
   },
 };
 

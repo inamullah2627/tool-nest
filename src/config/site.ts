@@ -4,6 +4,12 @@ export const siteConfig = {
   description:
     "Free browser-based tools for developers, writers, SEO professionals, students and everyday digital tasks.",
   url: process.env.NEXT_PUBLIC_SITE_URL,
+  socialImage: {
+    url: "/toolnest-social-preview.jpg",
+    width: 1200,
+    height: 630,
+    alt: "ToolNest — All your tools. One place.",
+  },
   routes: {
     home: "/",
     tools: "/tools",

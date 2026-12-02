@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { categories, categoryMap } from "@/data/tools";
+import { siteConfig } from "@/config/site";
 import { CategoryPage } from "@/features/category/category-page";
 import { categoryConfigs } from "@/features/category/category-config";
 import type { CategoryId } from "@/types/tool";
@@ -30,11 +31,13 @@ export async function generateMetadata({
       title,
       description,
       url: `/tools/category/${slug}`,
+      images: [siteConfig.socialImage],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [siteConfig.socialImage],
     },
   };
 }

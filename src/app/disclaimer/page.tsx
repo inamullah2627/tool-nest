@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DisclaimerPage } from "@/features/legal/disclaimer-page";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Disclaimer Draft",
@@ -13,12 +14,14 @@ export const metadata: Metadata = {
       "Draft limitations and disclosures for ToolNest tools and content.",
     url: "/disclaimer",
     type: "website",
+    images: [siteConfig.socialImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "Disclaimer Draft — ToolNest",
     description:
       "Draft limitations and disclosures for ToolNest tools and content.",
+    images: [siteConfig.socialImage],
   },
 };
 

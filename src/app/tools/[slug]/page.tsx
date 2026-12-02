@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { tools } from "@/data/tools";
+import { siteConfig } from "@/config/site";
 import { JsonFormatterPage } from "@/features/json-formatter/json-formatter-page";
 import { HtmlFormatterPage } from "@/features/html-formatter/html-formatter-page";
 import { MetaTagGeneratorPage } from "@/features/meta-tag-generator/meta-tag-generator-page";
@@ -40,11 +41,13 @@ export async function generateMetadata({
       title: tool.seo.title,
       description: tool.seo.description,
       url: `/tools/${tool.slug}`,
+      images: [siteConfig.socialImage],
     },
     twitter: {
       card: "summary_large_image",
       title: tool.seo.title,
       description: tool.seo.description,
+      images: [siteConfig.socialImage],
     },
   };
 }

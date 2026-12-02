@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AboutPage } from "@/features/about/about-page";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "About ToolNest",
@@ -12,12 +13,14 @@ export const metadata: Metadata = {
       "Discover ToolNest's mission to make everyday digital tools simple, accessible and convenient.",
     url: "/about",
     type: "website",
+    images: [siteConfig.socialImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "About ToolNest",
     description:
       "Discover ToolNest's mission to make everyday digital tools simple, accessible and convenient.",
+    images: [siteConfig.socialImage],
   },
 };
 

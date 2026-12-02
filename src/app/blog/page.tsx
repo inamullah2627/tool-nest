@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { articles } from "@/data/articles";
+import { siteConfig } from "@/config/site";
 import { BlogPage } from "@/features/blog/blog-page";
 
 const hasPublishedArticles = articles.some(
@@ -17,12 +18,14 @@ export const metadata: Metadata = {
     description:
       "Read practical ToolNest guides about browser-based tools, writing, development, productivity, and SEO.",
     url: "/blog",
+    images: [siteConfig.socialImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "ToolNest Blog",
     description:
       "Read practical ToolNest guides about browser-based tools, writing, development, productivity, and SEO.",
+    images: [siteConfig.socialImage],
   },
   robots: hasPublishedArticles
     ? { index: true, follow: true }

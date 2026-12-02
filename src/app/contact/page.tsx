@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ContactPage } from "@/features/contact/contact-page";
 import { tools } from "@/data/tools";
 import { parseContactPreset } from "@/lib/contact/contact";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Contact ToolNest",
@@ -15,12 +16,14 @@ export const metadata: Metadata = {
       "Share questions, suggestions and product feedback with ToolNest.",
     url: "/contact",
     type: "website",
+    images: [siteConfig.socialImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "Contact ToolNest",
     description:
       "Share questions, suggestions and product feedback with ToolNest.",
+    images: [siteConfig.socialImage],
   },
 };
 
