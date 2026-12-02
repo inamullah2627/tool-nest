@@ -41,6 +41,7 @@ export interface Article {
   id: string;
   slug: string;
   title: string;
+  seoTitle?: string;
   excerpt: string;
   category: ArticleCategoryId;
   cover: ArticleCover;
@@ -1137,6 +1138,7 @@ export const articles: Article[] = [
     id: "article-json-formatting",
     slug: "how-to-format-json-in-vscode",
     title: "How to Format JSON in VS Code: A Complete Beginner's Guide",
+    seoTitle: "How to Format JSON in VS Code: Beginner's Guide",
     excerpt:
       "Learn how to format JSON in VS Code using Format Document, keyboard shortcuts, format on save, and a free online JSON formatter.",
     category: "developer",
@@ -1300,6 +1302,7 @@ export const articles: Article[] = [
     id: "article-reduce-image-size",
     slug: "how-to-reduce-image-size-in-kb",
     title: "How to Reduce Image Size in KB Without Losing Quality",
+    seoTitle: "Reduce Image Size in KB Without Losing Quality",
     excerpt:
       "Learn how to compress an image, reduce JPG file size, and reach 100KB or 200KB targets while preserving visible quality.",
     category: "tutorials",

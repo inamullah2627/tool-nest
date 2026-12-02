@@ -26,7 +26,7 @@ export async function generateMetadata({
   if (!article) return {};
   const published = article.status === "published";
   return {
-    title: article.title,
+    title: article.seoTitle ?? article.title,
     description: article.excerpt,
     alternates: { canonical: `/blog/${article.slug}` },
     robots: published
