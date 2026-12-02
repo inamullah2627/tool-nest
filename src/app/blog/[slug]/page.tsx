@@ -45,6 +45,19 @@ export async function generateMetadata({
           ]
         : undefined,
     },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.excerpt,
+      images: article.featuredImage
+        ? [
+            {
+              url: `${siteConfig.url ?? "https://toolnest.example"}${article.featuredImage}`,
+              alt: article.featuredImageAlt ?? article.title,
+            },
+          ]
+        : undefined,
+    },
   };
 }
 

@@ -14,6 +14,12 @@ export const metadata: Metadata = {
     url: "/terms-and-conditions",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Terms & Conditions Draft — ToolNest",
+    description:
+      "Draft terms for ToolNest pending legal and operational confirmation.",
+  },
 };
 
 export default function Page() {

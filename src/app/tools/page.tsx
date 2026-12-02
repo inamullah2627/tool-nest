@@ -15,6 +15,12 @@ export const metadata: Metadata = {
       "Browse free online developer, text and SEO tools in the ToolNest directory.",
     url: "/tools",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "All Tools",
+    description:
+      "Browse free online developer, text and SEO tools in the ToolNest directory.",
+  },
 };
 
 type Props = {

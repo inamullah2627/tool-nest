@@ -14,6 +14,12 @@ export const metadata: Metadata = {
     url: "/disclaimer",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Disclaimer Draft — ToolNest",
+    description:
+      "Draft limitations and disclosures for ToolNest tools and content.",
+  },
 };
 
 export default function Page() {

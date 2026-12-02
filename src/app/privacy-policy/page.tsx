@@ -14,6 +14,12 @@ export const metadata: Metadata = {
     url: "/privacy-policy",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy Policy Draft — ToolNest",
+    description:
+      "Draft privacy disclosures pending legal and production-infrastructure review.",
+  },
 };
 
 export default function Page() {

@@ -31,6 +31,11 @@ export async function generateMetadata({
       description,
       url: `/tools/category/${slug}`,
     },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
 }
 

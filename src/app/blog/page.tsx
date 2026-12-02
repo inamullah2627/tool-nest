@@ -18,6 +18,12 @@ export const metadata: Metadata = {
       "Read practical ToolNest guides about browser-based tools, writing, development, productivity, and SEO.",
     url: "/blog",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "ToolNest Blog",
+    description:
+      "Read practical ToolNest guides about browser-based tools, writing, development, productivity, and SEO.",
+  },
   robots: hasPublishedArticles
     ? { index: true, follow: true }
     : { index: false, follow: false },

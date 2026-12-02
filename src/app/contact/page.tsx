@@ -16,6 +16,12 @@ export const metadata: Metadata = {
     url: "/contact",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Contact ToolNest",
+    description:
+      "Share questions, suggestions and product feedback with ToolNest.",
+  },
 };
 
 type Props = {

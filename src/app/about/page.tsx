@@ -13,6 +13,12 @@ export const metadata: Metadata = {
     url: "/about",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "About ToolNest",
+    description:
+      "Discover ToolNest's mission to make everyday digital tools simple, accessible and convenient.",
+  },
 };
 
 export default function Page() {
