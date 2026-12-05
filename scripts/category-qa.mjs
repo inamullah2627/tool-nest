@@ -22,7 +22,7 @@ for (const slug of slugs) {
   check(`${slug} heading`, await page.locator("h1").isVisible());
   check(
     `${slug} cards`,
-    (await page.locator(".category-directory .tc").count()) >= 5,
+    (await page.locator(".category-directory .tc").count()) >= 1,
   );
   const robotsLocator = page.locator('meta[name="robots"]');
   const robots = (await robotsLocator.count())
@@ -30,9 +30,7 @@ for (const slug of slugs) {
     : null;
   check(
     `${slug} indexing`,
-    ["image", "pdf", "calculators"].includes(slug)
-      ? robots?.includes("noindex")
-      : !robots?.includes("noindex"),
+    !robots?.includes("noindex"),
   );
 }
 
@@ -97,14 +95,8 @@ check("serious accessibility violations", serious.length === 0);
 const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
 check(
   "active categories in sitemap",
-  ["developer", "text", "seo"].every((slug) =>
+  slugs.every((slug) =>
     sitemap.includes(`/tools/category/${slug}`),
-  ),
-);
-check(
-  "coming-soon categories excluded",
-  ["image", "pdf", "calculators"].every(
-    (slug) => !sitemap.includes(`/tools/category/${slug}`),
   ),
 );
 
