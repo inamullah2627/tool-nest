@@ -56,6 +56,69 @@ describe("CSS processor", () => {
     );
   });
 
+  it("preserves multiple license forms without treating quoted text as comments", () => {
+    const input = String.raw`/*! one */ /* @license MIT */ /* @preserve notice */
+.a { content: "/* @license not a comment */ \\"quoted\\""; color: red; }
+/* ordinary */ /*! two */`;
+    const output = minifyCss(input, { preserveLicenseComments: true });
+    expect(output).toContain("one");
+    expect(output).toContain("@license MIT");
+    expect(output).toContain("@preserve notice");
+    expect(output).toContain("/* @license not a comment */");
+    expect(output).toContain("two");
+    expect(output).not.toContain("ordinary");
+    const removed = minifyCss(input, { preserveLicenseComments: false });
+    expect(removed).not.toContain("@license MIT");
+    expect(removed).toContain("/* @license not a comment */");
+  });
+
+  it("covers supported modern functions, at-rules, selectors, URLs, and fallbacks", () => {
+    const input = String.raw`@import url("theme.css") screen;
+@layer base { @supports (display: grid) { .grid:is(.wide, .tall) { display: -webkit-box; display: grid; } } }
+@container card (min-width: 20rem) { [data-kind="a b"] > .card { width: min(100%, 40rem); height: max(10rem, 20vh); padding: clamp(1rem, 2vw, 3rem); } }
+@font-face { font-family: "Demo"; src: url("fonts/demo.woff2") format("woff2"); }
+.icon::before { content: "\\26A1  value"; background: url("data:image/svg+xml,%3Csvg%3E%3C/svg%3E"); }`;
+    const output = minifyCss(input, { preserveLicenseComments: true });
+    for (const expected of [
+      "@import",
+      "@layer",
+      "@supports",
+      "@container",
+      "@font-face",
+      "display:-webkit-box;display:grid",
+      "min(100%,40rem)",
+      "max(10rem,20vh)",
+      "clamp(1rem,2vw,3rem)",
+      "data:image/svg+xml",
+      '[data-kind="a b"]',
+    ])
+      expect(output).toContain(expected);
+  });
+
+  it("retains selector, declaration, fallback, shorthand, and keyframe order", () => {
+    const input = `@keyframes pulse { from { opacity: 0.123456 } to { opacity: 1 } }
+.a { display: -webkit-box; display: flex; margin: 0 1px; margin-left: 2px; color: red; color: color(display-p3 1 0 0); }
+.b { color: blue; }
+.a { color: green; }`;
+    const output = minifyCss(input, { preserveLicenseComments: true });
+    expect(output.indexOf("display:-webkit-box")).toBeLessThan(
+      output.indexOf("display:flex"),
+    );
+    expect(output.indexOf("margin:0 1px")).toBeLessThan(
+      output.indexOf("margin-left:2px"),
+    );
+    expect(output.indexOf(".b{")).toBeLessThan(output.lastIndexOf(".a{"));
+    expect(output).toContain("opacity:.123456");
+    expect(output).toContain("@keyframes pulse");
+  });
+
+  it("documents malformed-but-balanced input behavior", () => {
+    const output = minifyCss(".a { color:; display: block; }", {
+      preserveLicenseComments: true,
+    });
+    expect(output).toContain("display:block");
+  });
+
   it("beautifies using selected indentation and reports invalid CSS", () => {
     expect(beautifyCss(".a{color:red}", { indent: 4 })).toContain(
       "    color: red",

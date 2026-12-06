@@ -45,6 +45,9 @@ export function CssWorkspace() {
   const [message, setMessage] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
   const lineNumbers = useRef<HTMLPreElement>(null);
+  const activeWorker = useRef<Worker | null>(null);
+  const requestId = useRef(0);
+  const mounted = useRef(true);
   const inputMetrics = useMemo(() => getCssMetrics(input), [input]);
   const outputMetrics = useMemo(() => getCssMetrics(output), [output]);
   const compression = useMemo(
@@ -59,17 +62,36 @@ export function CssWorkspace() {
     return () => document.removeEventListener("keydown", close);
   }, []);
 
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      requestId.current += 1;
+      activeWorker.current?.terminate();
+      activeWorker.current = null;
+    };
+  }, []);
+
+  const cancelProcessing = () => {
+    requestId.current += 1;
+    activeWorker.current?.terminate();
+    activeWorker.current = null;
+    setProcessing(false);
+  };
+
   const notify = (text: string) => {
     setMessage(text);
     window.setTimeout(() => setMessage(""), 2400);
   };
   const stale = (next = input) => {
+    cancelProcessing();
     setInput(next);
     setOutput("");
     setStatus("idle");
     setError("");
   };
   const changeOptions = (next: Partial<CssProcessingOptions>) => {
+    cancelProcessing();
     setOptions((current) => ({ ...current, ...next }));
     setOutput("");
     setStatus("idle");
@@ -86,15 +108,29 @@ export function CssWorkspace() {
       setStatus("error");
       return;
     }
+    cancelProcessing();
     setProcessing(true);
     setError("");
-    const worker = new Worker(
-      new URL("../../workers/css-processor.worker.ts", import.meta.url),
-      { type: "module" },
-    );
+    const currentRequest = requestId.current;
+    let worker: Worker;
+    try {
+      worker = new Worker(
+        new URL("../../workers/css-processor.worker.ts", import.meta.url),
+        { type: "module" },
+      );
+      activeWorker.current = worker;
+    } catch {
+      setProcessing(false);
+      setStatus("error");
+      setError(
+        "The browser could not start CSS processing. Try reloading the page.",
+      );
+      return;
+    }
     worker.onmessage = (
       event: MessageEvent<{ ok: boolean; output?: string; error?: string }>,
     ) => {
+      if (!mounted.current || currentRequest !== requestId.current) return;
       if (event.data.ok) {
         setOutput(event.data.output ?? "");
         setStatus(mode === "minify" ? "minified" : "beautified");
@@ -110,8 +146,10 @@ export function CssWorkspace() {
       }
       setProcessing(false);
       worker.terminate();
+      activeWorker.current = null;
     };
     worker.onerror = () => {
+      if (!mounted.current || currentRequest !== requestId.current) return;
       setOutput("");
       setError(
         "The browser could not process this CSS. Try a smaller stylesheet.",
@@ -119,6 +157,7 @@ export function CssWorkspace() {
       setStatus("error");
       setProcessing(false);
       worker.terminate();
+      activeWorker.current = null;
     };
     worker.postMessage({ input, mode, options });
   };
@@ -167,12 +206,12 @@ export function CssWorkspace() {
     }
   };
   const reset = () => {
+    cancelProcessing();
     setInput("");
     setOutput("");
     setOptions(defaults);
     setStatus("idle");
     setError("");
-    setProcessing(false);
     setWordWrap(false);
     setFullscreen(false);
   };
@@ -535,6 +574,7 @@ function HighlightedCss({ code, wrap }: { code: string; wrap: boolean }) {
     <pre
       className={`oc css-output ${wrap ? "wrap" : ""}`}
       aria-label="Read-only CSS output"
+      tabIndex={0}
     >
       <code>
         {code

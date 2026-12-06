@@ -25,7 +25,7 @@ try {
     if (overflow > 1)
       throw new Error(`${name}: ${overflow}px horizontal overflow`);
     await page.getByLabel("Load Sample").first().click();
-    await page.getByRole("button", { name: "Minify CSS" }).click();
+    await page.getByRole("button", { name: "Minify CSS", exact: true }).click();
     await page.getByText("CSS minified.").waitFor();
     const output = await page.getByLabel("Read-only CSS output").textContent();
     if (!output?.includes(".card{"))
@@ -50,7 +50,7 @@ try {
   await input.fill(
     '/*! License */ :root { --gap: calc(100% - 2rem); } .hero { content: "世界  x"; background: url("https://example.invalid/a b.svg"); }',
   );
-  await page.getByRole("button", { name: "Minify CSS" }).click();
+  await page.getByRole("button", { name: "Minify CSS", exact: true }).click();
   await page.getByText("CSS minified.").waitFor();
   const output = await page.getByLabel("Read-only CSS output").textContent();
   for (const expected of [
@@ -67,7 +67,7 @@ try {
   if (await page.getByLabel("Read-only CSS output").count())
     throw new Error("Output was not cleared after settings changed");
   await input.fill(".a { color:");
-  await page.getByRole("button", { name: "Minify CSS" }).click();
+  await page.getByRole("button", { name: "Minify CSS", exact: true }).click();
   const processingAlert = page.locator(".css-workspace .alert");
   await processingAlert.waitFor();
   const invalidMessage = await processingAlert.textContent();
@@ -84,6 +84,39 @@ try {
   )
     throw new Error("Fullscreen failed");
   await page.keyboard.press("Escape");
+  await input.fill(".pending{" + "color:red;".repeat(100_000) + "}");
+  await page.getByRole("button", { name: "Minify CSS", exact: true }).click();
+  await page.getByRole("button", { name: "Reset" }).click();
+  await page.waitForTimeout(250);
+  if (
+    (await input.inputValue()) ||
+    (await page.getByLabel("Read-only CSS output").count())
+  )
+    throw new Error(
+      "Reset allowed a superseded Worker result to restore output",
+    );
+  await input.fill(`@import url("https://example.invalid/import.css");
+@font-face { font-family: Test; src: url("https://example.invalid/font.woff2"); }
+.x { background: url("https://example.invalid/image.png"); }`);
+  await page.getByRole("button", { name: "Minify CSS", exact: true }).click();
+  await page.getByText("CSS minified.").waitFor();
+  if (requested.some((url) => url.includes("example.invalid")))
+    throw new Error("User CSS caused an external resource request");
+  if (
+    await page
+      .locator("style")
+      .evaluateAll((styles) =>
+        styles.some((style) => style.textContent?.includes("example.invalid")),
+      )
+  )
+    throw new Error("User CSS was inserted into a live style element");
+  await page.getByLabel("Read-only CSS output").focus();
+  if (
+    !(await page
+      .getByLabel("Read-only CSS output")
+      .evaluate((element) => element === document.activeElement))
+  )
+    throw new Error("Read-only output is not keyboard focusable");
   await page.getByRole("button", { name: "Toggle dark mode" }).click();
   const axe = await new AxeBuilder({ page }).analyze();
   if (axe.violations.length)

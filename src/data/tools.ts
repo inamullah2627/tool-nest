@@ -265,7 +265,13 @@ export const tools: Tool[] = [
                 description:
                   "Format, beautify and minify HTML online for free. Customize indentation, format embedded CSS and JavaScript, and process code privately in your browser.",
               }
-            : { title: name, description: shortDescription },
+            : slug === "css-minifier"
+              ? {
+                  title: "CSS Minifier & Compressor – Minify CSS Online",
+                  description:
+                    "Minify, compress and beautify CSS online for free. Preserve license comments, compare file sizes and process CSS privately in your browser.",
+                }
+              : { title: name, description: shortDescription },
     }),
   ),
   {
