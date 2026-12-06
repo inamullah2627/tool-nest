@@ -306,7 +306,14 @@ export const tools: Tool[] = [
                             description:
                               "Generate SEO meta tags online for free. Create title, description, robots and canonical tags, preview desktop and mobile search results, and copy HTML code.",
                           }
-                        : { title: name, description: shortDescription },
+                        : slug === "url-slug-generator"
+                          ? {
+                              title:
+                                "Free URL Slug Generator – Create SEO-Friendly Slugs",
+                              description:
+                                "Convert text to SEO-friendly URL slugs online for free. Generate bulk slugs, customize separators, remove stop words and preview full URLs.",
+                            }
+                          : { title: name, description: shortDescription },
     }),
   ),
   {

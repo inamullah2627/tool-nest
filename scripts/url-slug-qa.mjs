@@ -39,6 +39,8 @@ try {
 
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
+    permissions: ["clipboard-read", "clipboard-write"],
+    acceptDownloads: true,
   });
   const page = await context.newPage();
   await page.goto(`${baseUrl}/tools/url-slug-generator`, {
@@ -54,12 +56,50 @@ try {
     "cafe-हिंदी-guide"
   )
     throw new Error("Unicode/options output failed");
+  const preserveWords = page.getByRole("switch", {
+    name: "Preserve Complete Words",
+  });
+  if (!(await preserveWords.isDisabled()))
+    throw new Error("Complete-word option should be disabled without a limit");
+  await page.getByRole("switch", { name: "Enable Character Limit" }).click();
+  if (await preserveWords.isDisabled())
+    throw new Error("Complete-word option did not enable with the limit");
+  await page.locator('input[type="number"]').fill("2");
+  await page.getByRole("switch", { name: "Remove Special Characters" }).click();
+  await page
+    .getByPlaceholder("Enter your page title, blog post title or text...")
+    .fill("𐐀𐐁𐐂");
+  if (
+    (await page.getByPlaceholder("Your slug will appear here").inputValue()) !==
+    "𐐨𐐩"
+  )
+    throw new Error("Unicode code-point truncation failed");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await page
+    .getByPlaceholder("Enter your page title, blog post title or text...")
+    .fill("Café 東京");
   await page
     .getByPlaceholder("https://example.com/blog/")
     .fill("javascript:alert(1)");
   await page
     .getByText("Enter a complete URL beginning with http:// or https://.")
     .waitFor();
+  await page
+    .getByPlaceholder("https://example.com/blog/")
+    .fill("https://example.com/blog");
+  const displayedUrl = await page.getByLabel("Full URL preview").textContent();
+  await page.getByRole("button", { name: "Copy Full URL" }).click();
+  const copiedUrl = await page.evaluate(() => navigator.clipboard.readText());
+  if (displayedUrl?.trim() !== copiedUrl)
+    throw new Error(
+      `Displayed and copied URLs differ: ${displayedUrl} / ${copiedUrl}`,
+    );
+  if (!copiedUrl.includes("%E6%9D%B1%E4%BA%AC"))
+    throw new Error(`Full URL is not encoded: ${copiedUrl}`);
+  await page
+    .getByPlaceholder("https://example.com/blog/")
+    .fill("https://user:secret@example.com/blog");
+  await page.getByText("Remove the username and password").waitFor();
   await page
     .getByPlaceholder("https://example.com/blog/")
     .fill("https://example.com/blog");
@@ -74,6 +114,26 @@ try {
     throw new Error("Bulk order/output failed");
   await page.getByText("1 empty").waitFor();
   await page.getByText("1 duplicate slugs").waitFor();
+  await page.getByRole("button", { name: "Copy all slugs" }).click();
+  const bulkClipboard = await page.evaluate(() =>
+    navigator.clipboard.readText(),
+  );
+  const expectedBulk = await page.getByLabel("Generated slugs").inputValue();
+  if (bulkClipboard.replace(/\r\n?/gu, "\n") !== expectedBulk)
+    throw new Error(
+      `Bulk clipboard output failed: ${JSON.stringify(bulkClipboard)}`,
+    );
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download slugs as TXT" }).click();
+  const download = await downloadPromise;
+  if (download.suggestedFilename() !== "generated-slugs.txt")
+    throw new Error("Bulk download filename failed");
+  const downloadText = await (
+    await import("node:fs/promises")
+  ).readFile(await download.path(), "utf8");
+  if (downloadText !== expectedBulk)
+    throw new Error("Bulk download content failed");
+  await page.getByRole("button", { name: "Download slugs as TXT" }).click();
   const violations = await new AxeBuilder({ page }).analyze();
   if (violations.violations.length)
     throw new Error(
@@ -91,6 +151,10 @@ try {
   ).text();
   if (!sitemap.includes("/tools/url-slug-generator"))
     throw new Error("Tool missing from sitemap");
+  await context.clearPermissions();
+  await page.getByRole("button", { name: "Single Slug" }).click();
+  await page.getByRole("button", { name: "Copy Slug" }).click();
+  await page.getByText("Clipboard access is unavailable").waitFor();
   await context.close();
   console.log(
     "URL Slug Generator QA passed: responsive layout, single/bulk generation, Unicode, settings, URL validation, accessibility, dark mode and sitemap.",

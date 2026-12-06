@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/design/icon";
 import { usePreferences } from "@/components/providers/app-providers";
 import {
@@ -32,6 +32,27 @@ export function UrlSlugWorkspace() {
   const [customOpen, setCustomOpen] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const mountedRef = useRef(false);
+  const notificationTimerRef = useRef<number | null>(null);
+  const clipboardRequestRef = useRef(0);
+  const downloadUrlsRef = useRef(new Set<string>());
+  const downloadTimersRef = useRef(new Set<number>());
+
+  useEffect(() => {
+    mountedRef.current = true;
+    const downloadTimers = downloadTimersRef.current;
+    const downloadUrls = downloadUrlsRef.current;
+    return () => {
+      mountedRef.current = false;
+      clipboardRequestRef.current += 1;
+      if (notificationTimerRef.current !== null)
+        window.clearTimeout(notificationTimerRef.current);
+      for (const timer of downloadTimers) window.clearTimeout(timer);
+      for (const url of downloadUrls) URL.revokeObjectURL(url);
+      downloadTimers.clear();
+      downloadUrls.clear();
+    };
+  }, []);
 
   const slug = useMemo(() => generateSlug(title, options), [title, options]);
   const untruncated = useMemo(
@@ -55,22 +76,41 @@ export function UrlSlugWorkspace() {
   }
 
   const notify = (text: string) => {
+    if (notificationTimerRef.current !== null)
+      window.clearTimeout(notificationTimerRef.current);
     setMessage(text);
-    window.setTimeout(() => setMessage(""), 2400);
+    notificationTimerRef.current = window.setTimeout(() => {
+      if (mountedRef.current) setMessage("");
+      notificationTimerRef.current = null;
+    }, 2400);
+  };
+  const invalidateNotifications = () => {
+    clipboardRequestRef.current += 1;
+    if (notificationTimerRef.current !== null) {
+      window.clearTimeout(notificationTimerRef.current);
+      notificationTimerRef.current = null;
+    }
+    setMessage("");
   };
   const updateOptions = (next: Partial<SlugOptions>) => {
     setOptions((current) => ({ ...current, ...next }));
     setError("");
+    invalidateNotifications();
     recordRecent("url-slug-generator");
   };
   const paste = async () => {
+    const request = ++clipboardRequestRef.current;
     try {
       const value = await navigator.clipboard.readText();
+      if (!mountedRef.current || request !== clipboardRequestRef.current)
+        return;
       if (mode === "bulk") setBulkInput(value);
       else setTitle(value.replace(/\s*\n\s*/gu, " "));
       setError("");
       recordRecent("url-slug-generator");
     } catch {
+      if (!mountedRef.current || request !== clipboardRequestRef.current)
+        return;
       setError(
         "Clipboard access is unavailable. Paste into the editor manually.",
       );
@@ -78,17 +118,23 @@ export function UrlSlugWorkspace() {
   };
   const copy = async (value: string, success: string) => {
     if (!value) return;
+    const request = ++clipboardRequestRef.current;
     try {
       await navigator.clipboard.writeText(value);
+      if (!mountedRef.current || request !== clipboardRequestRef.current)
+        return;
       notify(success);
       recordRecent("url-slug-generator");
     } catch {
+      if (!mountedRef.current || request !== clipboardRequestRef.current)
+        return;
       setError(
         "Clipboard access is unavailable. Select and copy the text manually.",
       );
     }
   };
   const loadSample = () => {
+    invalidateNotifications();
     if (mode === "bulk") setBulkInput(SAMPLES.join("\n"));
     else setTitle(SAMPLES[0]);
     setError("");
@@ -98,6 +144,7 @@ export function UrlSlugWorkspace() {
     if (mode === "bulk") setBulkInput("");
     else setTitle("");
     setError("");
+    invalidateNotifications();
   };
   const reset = () => {
     setMode("single");
@@ -107,6 +154,7 @@ export function UrlSlugWorkspace() {
     setOptions(DEFAULT_SLUG_OPTIONS);
     setCustomOpen(false);
     setError("");
+    invalidateNotifications();
   };
   const download = () => {
     if (!bulkOutput) return;
@@ -117,7 +165,13 @@ export function UrlSlugWorkspace() {
     anchor.href = url;
     anchor.download = "generated-slugs.txt";
     anchor.click();
-    URL.revokeObjectURL(url);
+    downloadUrlsRef.current.add(url);
+    const timer = window.setTimeout(() => {
+      URL.revokeObjectURL(url);
+      downloadUrlsRef.current.delete(url);
+      downloadTimersRef.current.delete(timer);
+    }, 0);
+    downloadTimersRef.current.add(timer);
     recordRecent("url-slug-generator");
   };
 
@@ -135,6 +189,10 @@ export function UrlSlugWorkspace() {
     urlValidation.valid && urlValidation.url
       ? urlValidation.url.toString()
       : "https://example.com/blog/";
+  const previewValue = fullUrl ?? `${previewBase}${previewSlug}`;
+  const fullUrlUnavailable = Boolean(
+    website && urlValidation.valid && slug && !fullUrl,
+  );
 
   return (
     <section className="tool-workspace-section slug-workspace">
@@ -167,13 +225,19 @@ export function UrlSlugWorkspace() {
             >
               <button
                 aria-pressed={mode === "single"}
-                onClick={() => setMode("single")}
+                onClick={() => {
+                  invalidateNotifications();
+                  setMode("single");
+                }}
               >
                 Single Slug
               </button>
               <button
                 aria-pressed={mode === "bulk"}
-                onClick={() => setMode("bulk")}
+                onClick={() => {
+                  invalidateNotifications();
+                  setMode("bulk");
+                }}
               >
                 Bulk Generator
               </button>
@@ -201,7 +265,9 @@ export function UrlSlugWorkspace() {
                       className="inp"
                       rows={4}
                       value={title}
+                      aria-describedby="slug-input-count"
                       onChange={(event) => {
+                        invalidateNotifications();
                         setTitle(event.target.value);
                         recordRecent("url-slug-generator");
                       }}
@@ -218,7 +284,9 @@ export function UrlSlugWorkspace() {
                         {sample}
                       </button>
                     ))}
-                    <span>{Array.from(title).length} characters</span>
+                    <span id="slug-input-count">
+                      {Array.from(title).length} characters
+                    </span>
                   </div>
                   <label className="slug-field">
                     <b>
@@ -229,16 +297,24 @@ export function UrlSlugWorkspace() {
                       type="url"
                       value={website}
                       aria-invalid={!urlValidation.valid}
-                      onChange={(event) => setWebsite(event.target.value)}
+                      aria-describedby="website-url-help website-url-error"
+                      onChange={(event) => {
+                        invalidateNotifications();
+                        setWebsite(event.target.value);
+                      }}
                       placeholder="https://example.com/blog/"
                       autoComplete="off"
                     />
-                    <small>
+                    <small id="website-url-help">
                       Used only to preview the complete URL. ToolNest does not
                       fetch or visit it.
                     </small>
                     {!urlValidation.valid && (
-                      <span className="field-error" role="alert">
+                      <span
+                        className="field-error"
+                        id="website-url-error"
+                        role="alert"
+                      >
                         {urlValidation.error}
                       </span>
                     )}
@@ -252,6 +328,7 @@ export function UrlSlugWorkspace() {
                         className="inp"
                         readOnly
                         value={slug}
+                        aria-describedby="slug-output-count"
                         placeholder="Your slug will appear here"
                       />
                       <button
@@ -263,7 +340,7 @@ export function UrlSlugWorkspace() {
                         Copy Slug
                       </button>
                     </span>
-                    <small className="slug-count">
+                    <small className="slug-count" id="slug-output-count">
                       {Array.from(slug).length} characters
                     </small>
                   </label>
@@ -284,15 +361,20 @@ export function UrlSlugWorkspace() {
                         ? "Your website URL"
                         : "Illustrative example, not your website"}
                     </span>
-                    <div className="preview-url">
-                      {previewBase}
-                      <strong>{previewSlug}</strong>
+                    <div className="preview-url" aria-label="Full URL preview">
+                      {previewValue}
                     </div>
                     <small>
                       {fullUrl
                         ? "Full URL with an encoded path"
                         : "Add a valid website URL to preview and copy your complete URL."}
                     </small>
+                    {fullUrlUnavailable && (
+                      <small className="field-error" role="alert">
+                        This slug cannot be represented safely as one URL path
+                        segment. Change the slug before copying a full URL.
+                      </small>
+                    )}
                     <button
                       className="btn"
                       disabled={!fullUrl}
@@ -304,7 +386,13 @@ export function UrlSlugWorkspace() {
                       Copy Full URL
                     </button>
                   </div>
-                  <h2 className="slug-analysis-title">Slug Analysis</h2>
+                  <p
+                    className="slug-analysis-title"
+                    role="heading"
+                    aria-level={2}
+                  >
+                    <b>Slug Analysis</b>
+                  </p>
                   <div className="slug-stats">
                     <Stat
                       label="Character Count"
@@ -367,11 +455,15 @@ export function UrlSlugWorkspace() {
                 <textarea
                   className="wta slug-bulk-editor"
                   value={bulkInput}
-                  onChange={(event) => setBulkInput(event.target.value)}
+                  aria-describedby="bulk-input-count bulk-diagnostics"
+                  onChange={(event) => {
+                    invalidateNotifications();
+                    setBulkInput(event.target.value);
+                  }}
                   placeholder="Enter one title per line..."
                   aria-label="Bulk titles"
                 />
-                <div className="sbar">
+                <div className="sbar" id="bulk-input-count">
                   <span>
                     {bulk.length} {bulk.length === 1 ? "title" : "titles"}
                   </span>
@@ -408,7 +500,7 @@ export function UrlSlugWorkspace() {
                   readOnly
                   aria-label="Generated slugs"
                 />
-                <div className="sbar">
+                <div className="sbar" id="bulk-diagnostics" aria-live="polite">
                   <span>{bulk.length - emptyCount} generated</span>
                   <span>{emptyCount} empty</span>
                   <span>{duplicateSlugs.size} duplicate slugs</span>
@@ -439,10 +531,14 @@ export function UrlSlugWorkspace() {
           )}
 
           <div className="slug-settings">
-            <h2>Slug Settings</h2>
+            <p role="heading" aria-level={2}>
+              <b>Slug Settings</b>
+            </p>
             <div className="slug-settings-grid">
               <div>
-                <h3>Separator</h3>
+                <p role="heading" aria-level={3}>
+                  <b>Separator</b>
+                </p>
                 <div
                   className="vt tx slug-separators"
                   role="radiogroup"
@@ -470,7 +566,9 @@ export function UrlSlugWorkspace() {
                 <p>Hyphens are the recommended default for readable URLs.</p>
               </div>
               <div>
-                <h3>Formatting Options</h3>
+                <p role="heading" aria-level={3}>
+                  <b>Formatting Options</b>
+                </p>
                 <div className="slug-options">
                   <OptionSwitch
                     label="Convert to Lowercase"
@@ -544,7 +642,9 @@ export function UrlSlugWorkspace() {
                 )}
               </div>
               <div>
-                <h3>Maximum Slug Length</h3>
+                <p role="heading" aria-level={3}>
+                  <b>Maximum Slug Length</b>
+                </p>
                 <OptionSwitch
                   label="Enable Character Limit"
                   checked={options.characterLimit !== null}
@@ -575,6 +675,8 @@ export function UrlSlugWorkspace() {
                 <OptionSwitch
                   label="Preserve Complete Words"
                   checked={options.preserveCompleteWords}
+                  disabled={options.characterLimit === null}
+                  hint="Applies only when a character limit is enabled."
                   onChange={(value) =>
                     updateOptions({ preserveCompleteWords: value })
                   }
@@ -642,11 +744,13 @@ function OptionSwitch({
   label,
   hint,
   checked,
+  disabled = false,
   onChange,
 }: {
   label: string;
   hint?: string;
   checked: boolean;
+  disabled?: boolean;
   onChange: (value: boolean) => void;
 }) {
   return (
@@ -655,6 +759,7 @@ function OptionSwitch({
         className="sw2"
         role="switch"
         aria-checked={checked}
+        disabled={disabled}
         onClick={() => onChange(!checked)}
       >
         <i />

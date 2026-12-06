@@ -77,11 +77,13 @@ function stopWords(custom: string) {
 
 function truncateSlug(slug: string, options: SlugOptions) {
   const limit = options.characterLimit;
-  if (!limit || limit < 1 || slug.length <= limit) return slug;
-  let output = slug.slice(0, Math.min(255, Math.floor(limit)));
+  if (!limit || limit < 1) return slug;
+  const codePoints = Array.from(slug);
+  if (codePoints.length <= limit) return slug;
+  let output = codePoints.slice(0, Math.min(255, Math.floor(limit))).join("");
   if (
     options.preserveCompleteWords &&
-    slug[output.length] !== options.separator
+    codePoints[Math.min(255, Math.floor(limit))] !== options.separator
   ) {
     const boundary = output.lastIndexOf(options.separator);
     if (boundary > 0) output = output.slice(0, boundary);
@@ -145,6 +147,12 @@ export function validateWebsiteUrl(value: string) {
         error: "Enter a complete URL beginning with http:// or https://.",
       };
     }
+    if (url.username || url.password) {
+      return {
+        valid: false as const,
+        error: "Remove the username and password from the website URL.",
+      };
+    }
     url.search = "";
     url.hash = "";
     if (!url.pathname.endsWith("/")) url.pathname += "/";
@@ -157,11 +165,28 @@ export function validateWebsiteUrl(value: string) {
   }
 }
 
+function replaceUnpairedSurrogates(value: string) {
+  let output = "";
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = value.charCodeAt(index + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        output += value[index] + value[index + 1];
+        index += 1;
+      } else output += "\uFFFD";
+    } else if (code >= 0xdc00 && code <= 0xdfff) output += "\uFFFD";
+    else output += value[index];
+  }
+  return output;
+}
+
 export function buildFullUrl(base: string, slug: string) {
   const validation = validateWebsiteUrl(base);
   if (!validation.valid || !validation.url || !slug) return null;
+  if (slug === "." || slug === "..") return null;
   const url = new URL(validation.url.toString());
-  url.pathname = `${url.pathname}${encodeURIComponent(slug)}`;
+  url.pathname = `${url.pathname}${encodeURIComponent(replaceUnpairedSurrogates(slug))}`;
   return url.toString();
 }
 
