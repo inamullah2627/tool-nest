@@ -6411,6 +6411,27 @@ footer .tag {
 .mt .feedback-note {
   padding-top: 0;
 }
+.meta-guide {
+  margin-top: 28px;
+}
+.meta-examples {
+  display: grid;
+  gap: 20px;
+}
+.meta-example pre {
+  margin: 0;
+  padding: 20px;
+  overflow: auto;
+  background: var(--code);
+  color: var(--b);
+  font: 13px/1.8 var(--mf);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.meta-example pre:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--c) 35%, transparent);
+  outline-offset: -3px;
+}
 @media (max-width: 860px) {
   .mt {
     grid-template-columns: 1fr;

@@ -44,6 +44,10 @@ export function MetaTagWorkspace() {
   const [message, setMessage] = useState("");
   const [alert, setAlert] = useState("");
   const titleRef = useRef<HTMLInputElement>(null);
+  const mountedRef = useRef(false);
+  const notificationTimerRef = useRef<number | null>(null);
+  const downloadTimersRef = useRef<Set<number>>(new Set());
+  const downloadUrlsRef = useRef<Set<string>>(new Set());
   const validation = useMemo(() => validateMetaTagInput(input), [input]);
   const currentSignature = JSON.stringify(input);
   const stale = Boolean(generated && generatedSnapshot !== currentSignature);
@@ -54,11 +58,23 @@ export function MetaTagWorkspace() {
     parseHttpUrl(input.websiteUrl ?? "");
 
   useEffect(() => {
+    mountedRef.current = true;
+    const downloadTimers = downloadTimersRef.current;
+    const downloadUrls = downloadUrlsRef.current;
     const close = (event: KeyboardEvent) => {
       if (event.key === "Escape") setFullscreen(false);
     };
     document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
+    return () => {
+      mountedRef.current = false;
+      document.removeEventListener("keydown", close);
+      if (notificationTimerRef.current !== null)
+        window.clearTimeout(notificationTimerRef.current);
+      downloadTimers.forEach((timer) => window.clearTimeout(timer));
+      downloadUrls.forEach((url) => URL.revokeObjectURL(url));
+      downloadTimers.clear();
+      downloadUrls.clear();
+    };
   }, []);
 
   const update = <K extends keyof MetaTagInput>(
@@ -67,10 +83,16 @@ export function MetaTagWorkspace() {
   ) => {
     setInput((current) => ({ ...current, [key]: value }));
     setAlert("");
+    setMessage("");
   };
   const notify = (next: string) => {
+    if (notificationTimerRef.current !== null)
+      window.clearTimeout(notificationTimerRef.current);
     setMessage(next);
-    window.setTimeout(() => setMessage(""), 2400);
+    notificationTimerRef.current = window.setTimeout(() => {
+      if (mountedRef.current) setMessage("");
+      notificationTimerRef.current = null;
+    }, 2400);
   };
   const generate = (nextInput = input) => {
     setAttempted(true);
@@ -95,6 +117,7 @@ export function MetaTagWorkspace() {
     setAttempted(false);
     setTouchedUrls(false);
     setAlert("");
+    setMessage("");
     const code = generateMetaTags(SAMPLE_INPUT);
     setGenerated(code);
     setGeneratedSnapshot(JSON.stringify(SAMPLE_INPUT));
@@ -107,13 +130,14 @@ export function MetaTagWorkspace() {
     setAttempted(false);
     setTouchedUrls(false);
     setAlert("");
+    setMessage("");
   };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(generated);
-      notify("Meta tags copied to clipboard.");
+      if (mountedRef.current) notify("Meta tags copied to clipboard.");
     } catch {
-      notify("Clipboard access is unavailable.");
+      if (mountedRef.current) notify("Clipboard access is unavailable.");
     }
   };
   const download = () => {
@@ -124,7 +148,13 @@ export function MetaTagWorkspace() {
     link.href = url;
     link.download = "meta-tags.html";
     link.click();
-    URL.revokeObjectURL(url);
+    downloadUrlsRef.current.add(url);
+    const timer = window.setTimeout(() => {
+      URL.revokeObjectURL(url);
+      downloadUrlsRef.current.delete(url);
+      downloadTimersRef.current.delete(timer);
+    }, 0);
+    downloadTimersRef.current.add(timer);
   };
 
   const hostname = previewUrl?.hostname.replace(/^www\./u, "") ?? "example.com";
@@ -172,6 +202,7 @@ export function MetaTagWorkspace() {
               </div>
               <div className="mtb">
                 <LengthField
+                  id="meta-title"
                   label="Page Title"
                   required
                   value={input.title}
@@ -181,16 +212,22 @@ export function MetaTagWorkspace() {
                   error={attempted ? validation.errors.title : undefined}
                   input={
                     <input
+                      id="meta-title"
                       ref={titleRef}
                       className={`fi ${attempted && validation.errors.title ? "bad" : ""}`}
                       value={input.title}
                       onChange={(event) => update("title", event.target.value)}
                       placeholder="Enter your page title."
                       autoComplete="off"
+                      aria-invalid={Boolean(
+                        attempted && validation.errors.title,
+                      )}
+                      aria-describedby={`meta-title-count meta-title-hint${attempted && validation.errors.title ? " meta-title-error" : ""}`}
                     />
                   }
                 />
                 <LengthField
+                  id="meta-description"
                   label="Meta Description"
                   value={input.description ?? ""}
                   length={descriptionLength}
@@ -198,6 +235,7 @@ export function MetaTagWorkspace() {
                   max={160}
                   input={
                     <textarea
+                      id="meta-description"
                       className="fi"
                       value={input.description}
                       onChange={(event) =>
@@ -205,10 +243,12 @@ export function MetaTagWorkspace() {
                       }
                       placeholder="Write a compelling description of your page."
                       rows={3}
+                      aria-describedby="meta-description-count meta-description-hint"
                     />
                   }
                 />
                 <UrlField
+                  id="meta-website-url"
                   label="Website URL"
                   value={input.websiteUrl ?? ""}
                   error={touchedUrls ? validation.errors.websiteUrl : undefined}
@@ -217,6 +257,7 @@ export function MetaTagWorkspace() {
                   onBlur={() => setTouchedUrls(true)}
                 />
                 <UrlField
+                  id="meta-canonical-url"
                   label="Canonical URL"
                   value={input.canonicalUrl ?? ""}
                   error={
@@ -247,6 +288,7 @@ export function MetaTagWorkspace() {
                 </button>
                 <div className="advp" id="meta-advanced" hidden={!advanced}>
                   <SelectField
+                    id="meta-robots-index"
                     label="Robots Indexing"
                     value={input.robotsIndex}
                     onChange={(value) =>
@@ -258,6 +300,7 @@ export function MetaTagWorkspace() {
                     options={["index", "noindex"]}
                   />
                   <SelectField
+                    id="meta-robots-follow"
                     label="Robots Link Following"
                     value={input.robotsFollow}
                     onChange={(value) =>
@@ -291,9 +334,14 @@ export function MetaTagWorkspace() {
                       onChange={(event) => update("author", event.target.value)}
                       placeholder="Enter author name"
                       autoComplete="off"
+                      aria-describedby="meta-author-hint"
                     />
+                    <p className="hint" id="meta-author-hint">
+                      Optional author metadata for the generated HTML.
+                    </p>
                   </div>
                   <SelectField
+                    id="meta-charset"
                     label="Character Encoding"
                     value={input.charset}
                     onChange={(value) =>
@@ -306,6 +354,7 @@ export function MetaTagWorkspace() {
                       className="sw2"
                       role="switch"
                       aria-checked={input.includeViewport}
+                      aria-describedby="meta-viewport-hint"
                       onClick={() =>
                         update("includeViewport", !input.includeViewport)
                       }
@@ -313,7 +362,7 @@ export function MetaTagWorkspace() {
                       <i />
                       Include responsive viewport tag
                     </button>
-                    <p className="hint">
+                    <p className="hint" id="meta-viewport-hint">
                       Adds the standard width and scale settings for responsive
                       pages.
                     </p>
@@ -362,7 +411,11 @@ export function MetaTagWorkspace() {
                   </button>
                 </div>
               </div>
-              <div className="srb">
+              <div
+                className="srb"
+                role="region"
+                aria-label={`${device === "desktop" ? "Desktop" : "Mobile"} illustrative Google search preview`}
+              >
                 <div className={`sr ${device === "mobile" ? "m" : ""}`}>
                   <div className="srh">
                     <span className="fv">
@@ -420,7 +473,7 @@ export function MetaTagWorkspace() {
               </div>
               <div className="meta-code-output">
                 {generated ? (
-                  <pre>
+                  <pre tabIndex={0} aria-label="Generated HTML metadata">
                     <code>{generated}</code>
                   </pre>
                 ) : (
@@ -511,6 +564,7 @@ export function MetaTagWorkspace() {
 }
 
 function LengthField({
+  id,
   label,
   required,
   value,
@@ -520,6 +574,7 @@ function LengthField({
   input,
   error,
 }: {
+  id: string;
   label: string;
   required?: boolean;
   value: string;
@@ -541,11 +596,11 @@ function LengthField({
   return (
     <div className="fld" data-s={status}>
       <div className="fh">
-        <label>
+        <label htmlFor={id}>
           {label}
           {required && <i aria-hidden="true">*</i>}
         </label>
-        <span className="mcn">
+        <span className="mcn" id={`${id}-count`} aria-live="off">
           {length} chars · {wording}
         </span>
       </div>
@@ -553,12 +608,12 @@ function LengthField({
       <div className="mtr">
         <i style={{ width: `${Math.min(100, (length / max) * 100)}%` }} />
       </div>
-      <p className="hint">
+      <p className="hint" id={`${id}-hint`}>
         Suggested length: {min}–{max} characters. Guidance only, not a strict
         SEO limit.
       </p>
       {error && (
-        <p className="ferr">
+        <p className="ferr" id={`${id}-error`}>
           <Icon name="alert" size={14} />
           {error}
         </p>
@@ -568,6 +623,7 @@ function LengthField({
 }
 
 function UrlField({
+  id,
   label,
   value,
   error,
@@ -575,6 +631,7 @@ function UrlField({
   onChange,
   onBlur,
 }: {
+  id: string;
   label: string;
   value: string;
   error?: string;
@@ -585,9 +642,10 @@ function UrlField({
   return (
     <div className="fld">
       <div className="fh">
-        <label>{label}</label>
+        <label htmlFor={id}>{label}</label>
       </div>
       <input
+        id={id}
         className={`fi ${error ? "bad" : ""}`}
         type="url"
         inputMode="url"
@@ -597,10 +655,13 @@ function UrlField({
         placeholder="https://example.com"
         autoComplete="off"
         aria-invalid={Boolean(error)}
+        aria-describedby={`${id}-hint${error ? ` ${id}-error` : ""}`}
       />
-      <p className="hint">{hint}</p>
+      <p className="hint" id={`${id}-hint`}>
+        {hint}
+      </p>
       {error && (
-        <p className="ferr">
+        <p className="ferr" id={`${id}-error`}>
           <Icon name="alert" size={14} />
           {error}
         </p>
@@ -610,11 +671,13 @@ function UrlField({
 }
 
 function SelectField({
+  id,
   label,
   value,
   options,
   onChange,
 }: {
+  id: string;
   label: string;
   value: string;
   options: string[];
@@ -623,9 +686,10 @@ function SelectField({
   return (
     <div className="fld">
       <div className="fh">
-        <label>{label}</label>
+        <label htmlFor={id}>{label}</label>
       </div>
       <select
+        id={id}
         className="sel"
         value={value}
         onChange={(event) => onChange(event.target.value)}

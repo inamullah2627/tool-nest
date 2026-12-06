@@ -299,7 +299,14 @@ export const tools: Tool[] = [
                           description:
                             "Clean text online for free with 18 options. Remove extra spaces, line breaks, HTML tags and unwanted characters privately in your browser.",
                         }
-                    : { title: name, description: shortDescription },
+                      : slug === "meta-tag-generator"
+                        ? {
+                            title:
+                              "Free Meta Tag Generator – SEO Tags & Search Preview",
+                            description:
+                              "Generate SEO meta tags online for free. Create title, description, robots and canonical tags, preview desktop and mobile search results, and copy HTML code.",
+                          }
+                        : { title: name, description: shortDescription },
     }),
   ),
   {
