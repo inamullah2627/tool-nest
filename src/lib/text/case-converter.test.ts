@@ -26,11 +26,47 @@ describe("case converter", () => {
     );
   });
 
+  it("capitalizes sentence starts after opening punctuation", () => {
+    expect(convertCase('"hello world."', "sentence")).toBe(
+      '"Hello world."',
+    );
+    expect(convertCase("(hello world.)", "sentence")).toBe(
+      "(Hello world.)",
+    );
+    expect(convertCase("“hello.” (next sentence.)", "sentence")).toBe(
+      "“Hello.” (Next sentence.)",
+    );
+  });
+
+  it("handles common titles, initials, decimals, and Unicode punctuation conservatively", () => {
+    expect(convertCase("dr. smith arrived. next sentence.", "sentence")).toBe(
+      "Dr. smith arrived. Next sentence.",
+    );
+    expect(convertCase("j. r. r. tolkien wrote. another line.", "sentence")).toBe(
+      "J. r. r. tolkien wrote. Another line.",
+    );
+    expect(convertCase("the value is 3.14. next sentence.", "sentence")).toBe(
+      "The value is 3.14. Next sentence.",
+    );
+    expect(convertCase("hello。 next！ (again؟)", "sentence")).toBe(
+      "Hello。 Next！ (Again؟)",
+    );
+  });
+
   it("preserves punctuation and whitespace in standard modes", () => {
     expect(convertCase("hello,  WORLD!\nnext line", "lower")).toBe(
       "hello,  world!\nnext line",
     );
     expect(convertCase("hello\n world", "upper", false)).toBe("HELLO WORLD");
+    expect(convertCase("one\r\ntwo\rthree\nfour", "title")).toBe(
+      "One\r\nTwo\rThree\nFour",
+    );
+    expect(convertCase("one\r\ntwo\rthree\nfour", "snake")).toBe(
+      "one\r\ntwo\rthree\nfour",
+    );
+    expect(convertCase("one\r\n two\r three\n four", "upper", false)).toBe(
+      "ONE TWO THREE FOUR",
+    );
   });
 
   it("uses deterministic alternating and true inverse case", () => {
@@ -63,6 +99,25 @@ describe("case converter", () => {
       words: 3,
       characters: 21,
       lines: 2,
+    });
+  });
+
+  it("reports only the Word Counter-compatible statistics used by the UI", () => {
+    expect(getTextCounts("")).toEqual({ words: 0, characters: 0, lines: 0 });
+    expect(getTextCounts("  \n")).toEqual({
+      words: 0,
+      characters: 3,
+      lines: 2,
+    });
+    expect(getTextCounts("😀 é\n東京")).toEqual({
+      words: 2,
+      characters: 7,
+      lines: 2,
+    });
+    expect(getTextCounts(convertCase("Straße", "upper"))).toEqual({
+      words: 1,
+      characters: 7,
+      lines: 1,
     });
   });
 });

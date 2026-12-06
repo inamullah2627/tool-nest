@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/design/icon";
 import { usePreferences } from "@/components/providers/app-providers";
 import {
@@ -9,12 +9,21 @@ import {
   getTextCounts,
   type CaseMode,
 } from "@/lib/text/case-converter";
-import { validateTextFile } from "@/lib/text/word-counter";
+import {
+  getUtf8ByteLength,
+  MAX_TEXT_INPUT_BYTES,
+  validateTextFile,
+  validateTextInput,
+} from "@/lib/text/word-counter";
+import type {
+  CaseConverterWorkerRequest,
+  CaseConverterWorkerResponse,
+} from "@/workers/case-converter.worker";
 
 const SAMPLE_TEXT =
   "welcome to ToolNest! this is a free online case converter. easily transform your text into different letter cases for writing, coding and everyday tasks.";
-const LARGE_TEXT_WARNING = 200_000;
-
+const EMPTY_COUNTS = { words: 0, characters: 0, lines: 0 };
+const WORKER_THRESHOLD_BYTES = 100_000;
 const MODE_NOTES: Partial<Record<CaseMode | "developer", string>> = {
   sentence:
     "Sentence case capitalizes the first letter after sentence-ending punctuation. Proper nouns are not detected, so review names manually.",
@@ -29,6 +38,10 @@ const MODE_NOTES: Partial<Record<CaseMode | "developer", string>> = {
 export function CaseConverterWorkspace() {
   const { recordRecent } = usePreferences();
   const [input, setInput] = useState("");
+  const [output, setOutput] = useState("");
+  const [inputCounts, setInputCounts] = useState(EMPTY_COUNTS);
+  const [outputCounts, setOutputCounts] = useState(EMPTY_COUNTS);
+  const [processing, setProcessing] = useState(false);
   const [mode, setMode] = useState<CaseMode>("upper");
   const [preserveLineBreaks, setPreserveLineBreaks] = useState(true);
   const [fullscreen, setFullscreen] = useState(false);
@@ -36,13 +49,12 @@ export function CaseConverterWorkspace() {
   const [message, setMessage] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
   const recorded = useRef(false);
+  const operationVersion = useRef(0);
+  const mounted = useRef(true);
+  const notificationTimer = useRef<number | null>(null);
+  const worker = useRef<Worker | null>(null);
+  const requestId = useRef(0);
   const definition = CASE_MODES.find((item) => item.id === mode)!;
-  const output = useMemo(
-    () => convertCase(input, mode, preserveLineBreaks),
-    [input, mode, preserveLineBreaks],
-  );
-  const inputCounts = useMemo(() => getTextCounts(input), [input]);
-  const outputCounts = useMemo(() => getTextCounts(output), [output]);
   const note =
     MODE_NOTES[definition.group === "developer" ? "developer" : mode];
 
@@ -59,19 +71,107 @@ export function CaseConverterWorkspace() {
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, []);
+  useEffect(() => {
+    const instance = new Worker(
+      new URL("../../workers/case-converter.worker.ts", import.meta.url),
+      { type: "module" },
+    );
+    worker.current = instance;
+    instance.onmessage = (
+      event: MessageEvent<CaseConverterWorkerResponse>,
+    ) => {
+      if (!mounted.current || event.data.id !== requestId.current) return;
+      setOutput(event.data.output);
+      setInputCounts(event.data.inputCounts);
+      setOutputCounts(event.data.outputCounts);
+      setProcessing(false);
+    };
+    instance.onerror = () => {
+      if (!mounted.current) return;
+      setOutput("");
+      setInputCounts(EMPTY_COUNTS);
+      setOutputCounts(EMPTY_COUNTS);
+      setProcessing(false);
+      setError("Text conversion could not be completed. Try a shorter input.");
+    };
+    return () => {
+      requestId.current += 1;
+      instance.terminate();
+      worker.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    const id = ++requestId.current;
+    if (!input) {
+      queueMicrotask(() => {
+        if (!mounted.current || id !== requestId.current) return;
+        setOutput("");
+        setInputCounts(EMPTY_COUNTS);
+        setOutputCounts(EMPTY_COUNTS);
+        setProcessing(false);
+      });
+      return;
+    }
+    if (getUtf8ByteLength(input) <= WORKER_THRESHOLD_BYTES) {
+      queueMicrotask(() => {
+        if (!mounted.current || id !== requestId.current) return;
+        const nextOutput = convertCase(input, mode, preserveLineBreaks);
+        if (!mounted.current || id !== requestId.current) return;
+        setOutput(nextOutput);
+        setInputCounts(getTextCounts(input));
+        setOutputCounts(getTextCounts(nextOutput));
+        setProcessing(false);
+      });
+      return;
+    }
+    worker.current?.postMessage({
+      id,
+      text: input,
+      mode,
+      preserveLineBreaks,
+    } satisfies CaseConverterWorkerRequest);
+  }, [input, mode, preserveLineBreaks]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      operationVersion.current += 1;
+      requestId.current += 1;
+      if (notificationTimer.current !== null)
+        window.clearTimeout(notificationTimer.current);
+    };
+  }, []);
 
   const notify = (text: string) => {
+    if (notificationTimer.current !== null)
+      window.clearTimeout(notificationTimer.current);
     setMessage(text);
-    window.setTimeout(() => setMessage(""), 2400);
+    notificationTimer.current = window.setTimeout(() => {
+      if (mounted.current) setMessage("");
+      notificationTimer.current = null;
+    }, 2400);
   };
-  const replaceInput = (text: string) => {
+  const replaceInput = (text: string, invalidatePending = true) => {
+    if (invalidatePending) operationVersion.current += 1;
+    const validationError = validateTextInput(text);
+    if (validationError) {
+      setError(validationError);
+      return false;
+    }
+    requestId.current += 1;
+    setProcessing(Boolean(text));
     setError("");
     setInput(text);
+    return true;
   };
   const paste = async () => {
+    const request = ++operationVersion.current;
     try {
-      replaceInput(await navigator.clipboard.readText());
+      const text = await navigator.clipboard.readText();
+      if (!mounted.current || request !== operationVersion.current) return;
+      replaceInput(text, false);
     } catch {
+      if (!mounted.current || request !== operationVersion.current) return;
       setError(
         "Clipboard access is unavailable. Press Ctrl+V in the original text editor instead.",
       );
@@ -80,8 +180,10 @@ export function CaseConverterWorkspace() {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(output);
+      if (!mounted.current) return;
       notify("Converted text copied to clipboard.");
     } catch {
+      if (!mounted.current) return;
       setError(
         "Clipboard access is unavailable. Select the converted text and press Ctrl+C.",
       );
@@ -100,14 +202,28 @@ export function CaseConverterWorkspace() {
   };
   const upload = async (file?: File) => {
     if (!file) return;
+    const request = ++operationVersion.current;
     const validationError = validateTextFile(file);
     if (validationError) return setError(validationError);
     try {
-      replaceInput(await file.text());
-      notify("Text file loaded.");
+      const text = await file.text();
+      if (!mounted.current || request !== operationVersion.current) return;
+      if (getUtf8ByteLength(text) > MAX_TEXT_INPUT_BYTES) {
+        setError(
+          "Decoded text exceeds the 1 MiB (1,048,576 UTF-8 bytes) limit.",
+        );
+        return;
+      }
+      if (replaceInput(text, false)) notify("Text file loaded.");
     } catch {
+      if (!mounted.current || request !== operationVersion.current) return;
       setError("The selected file could not be read.");
     }
+  };
+  const selectMode = (nextMode: CaseMode) => {
+    requestId.current += 1;
+    setProcessing(Boolean(input));
+    setMode(nextMode);
   };
   const reset = () => {
     setMode("upper");
@@ -118,13 +234,15 @@ export function CaseConverterWorkspace() {
   return (
     <section className="tool-workspace-section case-workspace">
       <div className="wrap">
-        <div className={`wsp cc-w ${fullscreen ? "fs" : ""}`}>
-          {(error || input.length > LARGE_TEXT_WARNING) && (
+        <div
+          className={`wsp cc-w ${fullscreen ? "fs" : ""}`}
+          aria-busy={processing}
+        >
+          {error && (
             <div className="alert" role="alert">
               <Icon name="alert" size={18} />
               <span>
-                {error ||
-                  "Large input detected. Conversion may feel slower on some devices."}
+                {error}
               </span>
               {error && (
                 <button
@@ -144,7 +262,7 @@ export function CaseConverterWorkspace() {
             <div className="pa">
               <button
                 className="btn compact"
-                disabled={!output}
+                disabled={!output || processing}
                 onClick={() => replaceInput(output)}
               >
                 <Icon name="repeat" size={15} /> Use Output as Input
@@ -158,14 +276,14 @@ export function CaseConverterWorkspace() {
             title="Standard Text Cases"
             group="standard"
             selected={mode}
-            onSelect={setMode}
+            onSelect={selectMode}
           />
           <ModeGroup
             title="Developer Cases"
             subtitle="Identifier-style text"
             group="developer"
             selected={mode}
-            onSelect={setMode}
+            onSelect={selectMode}
           />
           {(definition.group === "standard" || note) && (
             <div className="cst">
@@ -174,7 +292,11 @@ export function CaseConverterWorkspace() {
                   className="sw2"
                   role="switch"
                   aria-checked={preserveLineBreaks}
-                  onClick={() => setPreserveLineBreaks(!preserveLineBreaks)}
+                  onClick={() => {
+                    requestId.current += 1;
+                    setProcessing(Boolean(input));
+                    setPreserveLineBreaks(!preserveLineBreaks);
+                  }}
                 >
                   <i /> Preserve Line Breaks
                 </button>
@@ -224,7 +346,7 @@ export function CaseConverterWorkspace() {
             />
             <EditorPanel
               title="Converted Text"
-              tag={definition.label}
+              tag={processing ? "Processing…" : definition.label}
               value={output}
               counts={outputCounts}
               actions={
@@ -232,13 +354,13 @@ export function CaseConverterWorkspace() {
                   <Action
                     label="Copy"
                     icon="copy"
-                    disabled={!output}
+                    disabled={!output || processing}
                     onClick={copy}
                   />
                   <Action
                     label="Download TXT"
                     icon="download"
-                    disabled={!output}
+                    disabled={!output || processing}
                     onClick={download}
                   />
                   <Action

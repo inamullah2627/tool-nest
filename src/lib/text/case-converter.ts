@@ -1,4 +1,4 @@
-import { analyzeText } from "./word-counter";
+import { segmentWords } from "./word-counter";
 
 export type CaseMode =
   | "upper"
@@ -119,43 +119,50 @@ export function splitIdentifierWords(value: string): string[] {
 
 function eachLine(text: string, convert: (line: string) => string): string {
   return text
-    .split(/\r\n|\r|\n/u)
-    .map(convert)
-    .join("\n");
+    .split(/(\r\n|\r|\n)/u)
+    .map((part, index) => (index % 2 === 0 ? convert(part) : part))
+    .join("");
 }
 
+const SENTENCE_OPENING_PUNCTUATION = /^["'‘’“”([{\s]*\p{L}/u;
+const NON_TERMINAL_ABBREVIATION =
+  /(?:^|\s)(?:dr|mr|mrs|ms|prof|sr|jr|st)\.$/iu;
+const SINGLE_INITIAL = /(?:^|\s)\p{L}\.$/u;
+
 function sentenceCase(text: string): string {
-  return text
-    .toLocaleLowerCase()
-    .replace(
-      /(^|[.!?。！？]\s+|\n\s*)(\p{L})/gu,
-      (_, prefix: string, letter: string) =>
-        prefix + letter.toLocaleUpperCase(),
-    );
+  const lower = text.toLocaleLowerCase();
+  return lower.replace(
+    /(^|[.!?。！？؟۔]+["'’”\])}]*\s+|\r\n|\r|\n)(["'‘’“”([{\s]*\p{L})/gu,
+    (match: string, prefix: string, openingAndLetter: string, offset: number) => {
+      const beforeBoundary = lower.slice(0, offset + prefix.search(/[.!?。！？؟۔]/u) + 1);
+      const periodIsAbbreviation =
+        prefix.startsWith(".") &&
+        (NON_TERMINAL_ABBREVIATION.test(beforeBoundary) ||
+          SINGLE_INITIAL.test(beforeBoundary));
+      if (periodIsAbbreviation) return match;
+      if (!SENTENCE_OPENING_PUNCTUATION.test(openingAndLetter)) return match;
+      return (
+        prefix +
+        openingAndLetter.replace(/\p{L}/u, (letter) =>
+          letter.toLocaleUpperCase(),
+        )
+      );
+    },
+  );
 }
 
 function titleCase(text: string): string {
   return eachLine(text.toLocaleLowerCase(), (line) => {
-    const matches = [...line.matchAll(WORD_PATTERN)];
-    let result = line;
-    let offset = 0;
-    matches.forEach((match, index) => {
-      const word = match[0];
-      if (
+    const wordCount = [...line.matchAll(WORD_PATTERN)].length;
+    let index = 0;
+    return line.replace(WORD_PATTERN, (word) => {
+      const shouldCapitalize =
         index === 0 ||
-        index === matches.length - 1 ||
-        !MINOR_TITLE_WORDS.has(word.toLocaleLowerCase())
-      ) {
-        const replacement = capitalize(word);
-        const position = (match.index ?? 0) + offset;
-        result =
-          result.slice(0, position) +
-          replacement +
-          result.slice(position + word.length);
-        offset += replacement.length - word.length;
-      }
+        index === wordCount - 1 ||
+        !MINOR_TITLE_WORDS.has(word.toLocaleLowerCase());
+      index += 1;
+      return shouldCapitalize ? capitalize(word) : word;
     });
-    return result;
   });
 }
 
@@ -188,7 +195,7 @@ export function convertCase(
   if (!definition) return text;
   const source =
     definition.group === "standard" && !preserveLineBreaks
-      ? text.replace(/\s*\r?\n\s*/gu, " ")
+      ? text.replace(/\s*(?:\r\n|\r|\n)\s*/gu, " ")
       : text;
 
   if (mode === "upper") return source.toLocaleUpperCase();
@@ -225,10 +232,9 @@ export function convertCase(
 }
 
 export function getTextCounts(text: string) {
-  const analysis = analyzeText(text);
   return {
-    words: analysis.wordCount,
-    characters: analysis.characterCount,
-    lines: analysis.lineCount,
+    words: segmentWords(text).length,
+    characters: Array.from(text).length,
+    lines: text ? text.split(/\r\n|\r|\n/u).length : 0,
   };
 }

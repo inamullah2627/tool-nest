@@ -278,6 +278,13 @@ export const tools: Tool[] = [
                     description:
                       "Count words, characters, sentences and paragraphs online for free. Check reading time, speaking time and keyword frequency privately in your browser.",
                   }
+                : slug === "case-converter"
+                  ? {
+                      title:
+                        "Free Online Case Converter – Uppercase & Lowercase",
+                      description:
+                        "Convert text to uppercase, lowercase, title case, sentence case and more. Use 12 free case conversion modes privately in your browser.",
+                    }
                 : { title: name, description: shortDescription },
     }),
   ),
