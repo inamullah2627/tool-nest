@@ -13,6 +13,11 @@ function only(option: CleaningOption) {
 }
 
 describe("text cleaner", () => {
+  it("reuses duplicate removal across CR, CRLF, and LF line endings", () => {
+    expect(cleanText("one\rtwo\r\none\nthree", only("duplicates")).output).toBe(
+      "one\ntwo\nthree",
+    );
+  });
   const cases: Array<[CleaningOption, string, string]> = [
     ["spaces", "a   b", "a b"],
     ["trim", "  a  \n b ", "a\nb"],

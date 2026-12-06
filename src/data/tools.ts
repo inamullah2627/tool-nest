@@ -285,7 +285,14 @@ export const tools: Tool[] = [
                       description:
                         "Convert text to uppercase, lowercase, title case, sentence case and more. Use 12 free case conversion modes privately in your browser.",
                     }
-                : { title: name, description: shortDescription },
+                  : slug === "remove-duplicate-lines"
+                    ? {
+                        title:
+                          "Remove Duplicate Lines Online – Free Duplicate Line Remover",
+                        description:
+                          "Remove duplicate lines from text online for free. Keep first or last occurrences, ignore case, sort lines and extract unique or repeated entries privately.",
+                      }
+                    : { title: name, description: shortDescription },
     }),
   ),
   {

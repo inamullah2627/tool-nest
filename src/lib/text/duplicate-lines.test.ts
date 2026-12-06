@@ -79,4 +79,54 @@ describe("duplicate line processor", () => {
       emptyLines: 0,
     });
   });
+
+  it("handles CR, mixed line endings, and terminal newline conventions", () => {
+    expect(splitTextLines("a\rb\ra")).toEqual(["a", "b", "a"]);
+    expect(splitTextLines("a\r\nb\rc\na")).toEqual(["a", "b", "c", "a"]);
+    expect(splitTextLines("\nleading\n\nend\n")).toEqual([
+      "",
+      "leading",
+      "",
+      "end",
+    ]);
+    expect(splitTextLines("a\n")).toEqual(["a"]);
+    expect(splitTextLines("a\n\n")).toEqual(["a", ""]);
+    expect(run("a\rb\ra").output).toBe("a\nb");
+  });
+
+  it("returns verified representatives for every output mode", () => {
+    const text = "apple\nbanana\napple\norange\nbanana\ngrape";
+    expect(run(text).output).toBe("apple\nbanana\norange\ngrape");
+    expect(run(text, { mode: "duplicates" }).output).toBe("apple\nbanana");
+    expect(run(text, { mode: "non-repeated" }).output).toBe("orange\ngrape");
+  });
+
+  it("preserves comparison-only normalization and last occurrence order", () => {
+    const text = " One \ntwo\nONE\n three\nTwo ";
+    expect(run(text, { caseSensitive: false, keep: "last" }).output).toBe(
+      "ONE\n three\nTwo ",
+    );
+    expect(run("a  b\na b\na\tb").uniqueLines).toBe(3);
+    expect(run("\u00a0\n \n\t", { removeEmptyLines: false })).toMatchObject({
+      uniqueLines: 1,
+      duplicateOccurrences: 2,
+      emptyLinesRemoved: 0,
+    });
+  });
+
+  it("preserves Unicode normalization and zero-width distinctions", () => {
+    expect(run("é\ne\u0301\ntext\nte\u200bxt").uniqueLines).toBe(4);
+    expect(run("ß\nss", { caseSensitive: false }).uniqueLines).toBe(2);
+    expect(run("Σ\nσ\nς", { caseSensitive: false }).uniqueLines).toBe(2);
+  });
+
+  it("keeps sorting deterministic and explicitly non-natural", () => {
+    const text = "banana\nApple\napple\n10\n2\n1\norange";
+    expect(run(text, { sort: "az" }).output).toBe(
+      "1\n10\n2\nApple\napple\nbanana\norange",
+    );
+    expect(run(text, { sort: "za" }).output).toBe(
+      "orange\nbanana\napple\nApple\n2\n10\n1",
+    );
+  });
 });

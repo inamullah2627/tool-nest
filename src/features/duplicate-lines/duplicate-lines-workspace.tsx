@@ -13,17 +13,20 @@ import {
   type DuplicateOutputMode,
   type DuplicateSort,
 } from "@/lib/text/duplicate-lines";
-import { validateTextFile } from "@/lib/text/word-counter";
+import {
+  MAX_TEXT_INPUT_BYTES,
+  validateTextFile,
+  validateTextInput,
+} from "@/lib/text/word-counter";
 
 const SAMPLE =
   "Apple\nBanana\nOrange\nApple\nMango\nBanana\nGrapes\nOrange\nPineapple\nMango";
-const LARGE_INPUT_CHARACTERS = 200_000;
 const MODE_CONTENT: Record<
   DuplicateOutputMode,
   { label: string; action: string; description: string; file: string }
 > = {
   unique: {
-    label: "Unique Lines",
+    label: "Distinct Lines",
     action: "Remove Duplicate Lines",
     description:
       "Remove repeated occurrences while keeping one representative of each distinct line.",
@@ -56,6 +59,12 @@ export function DuplicateLinesWorkspace() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
+  const mounted = useRef(false);
+  const inputOperation = useRef(0);
+  const notificationTimer = useRef<number | null>(null);
+  const downloadTimers = useRef<Map<number, string>>(new Map());
+  const composing = useRef(false);
+  const lastValidInput = useRef("");
   const inputMetrics = useMemo(() => getLineInputMetrics(input), [input]);
   const outputMetrics = useMemo(
     () => getLineInputMetrics(result?.output ?? ""),
@@ -64,26 +73,56 @@ export function DuplicateLinesWorkspace() {
   const mode = MODE_CONTENT[options.mode];
 
   useEffect(() => {
+    mounted.current = true;
+    const activeDownloadTimers = downloadTimers.current;
     const close = (event: KeyboardEvent) =>
       event.key === "Escape" && setFullscreen(false);
     document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
+    return () => {
+      mounted.current = false;
+      inputOperation.current += 1;
+      document.removeEventListener("keydown", close);
+      if (notificationTimer.current !== null)
+        window.clearTimeout(notificationTimer.current);
+      activeDownloadTimers.forEach((url, timer) => {
+        window.clearTimeout(timer);
+        URL.revokeObjectURL(url);
+      });
+      activeDownloadTimers.clear();
+    };
   }, []);
 
   const notify = (text: string) => {
+    if (notificationTimer.current !== null)
+      window.clearTimeout(notificationTimer.current);
     setMessage(text);
-    window.setTimeout(() => setMessage(""), 2400);
+    notificationTimer.current = window.setTimeout(() => {
+      if (mounted.current) setMessage("");
+      notificationTimer.current = null;
+    }, 2400);
   };
   const invalidate = () => {
     if (result) setStaleResult(true);
     setResult(null);
   };
-  const replaceInput = (text: string, showStale = false) => {
+  const replaceInput = (
+    text: string,
+    showStale = false,
+    invalidatePending = true,
+  ) => {
+    const validation = validateTextInput(text);
+    if (validation) {
+      setError(validation);
+      return false;
+    }
+    if (invalidatePending) inputOperation.current += 1;
     if (showStale) setStaleResult((current) => current || Boolean(result));
     else setStaleResult(false);
+    lastValidInput.current = text;
     setInput(text);
     setResult(null);
     setError("");
+    return true;
   };
   const changeOptions = (next: Partial<DuplicateLineOptions>) => {
     setOptions((current) => ({ ...current, ...next }));
@@ -103,9 +142,13 @@ export function DuplicateLinesWorkspace() {
     notify(`${mode.label} generated.`);
   };
   const paste = async () => {
+    const operation = ++inputOperation.current;
     try {
-      replaceInput(await navigator.clipboard.readText());
+      const text = await navigator.clipboard.readText();
+      if (!mounted.current || operation !== inputOperation.current) return;
+      replaceInput(text, false, false);
     } catch {
+      if (!mounted.current || operation !== inputOperation.current) return;
       setError(
         "Clipboard access is unavailable. Press Ctrl+V in the original text editor instead.",
       );
@@ -131,39 +174,50 @@ export function DuplicateLinesWorkspace() {
     anchor.href = url;
     anchor.download = mode.file;
     anchor.click();
-    URL.revokeObjectURL(url);
+    const timer = window.setTimeout(() => {
+      URL.revokeObjectURL(url);
+      downloadTimers.current.delete(timer);
+    }, 0);
+    downloadTimers.current.set(timer, url);
   };
   const upload = async (file?: File) => {
     if (!file) return;
+    const operation = ++inputOperation.current;
     const validation = validateTextFile(file);
     if (validation) return setError(validation);
     try {
-      replaceInput(await file.text());
-      notify("Text file loaded.");
+      const text = await file.text();
+      if (!mounted.current || operation !== inputOperation.current) return;
+      if (replaceInput(text, false, false)) notify("Text file loaded.");
     } catch {
+      if (!mounted.current || operation !== inputOperation.current) return;
       setError("The selected text file could not be read.");
     }
   };
   const reset = () => {
+    inputOperation.current += 1;
+    lastValidInput.current = "";
     setInput("");
     setOptions(DEFAULT_DUPLICATE_OPTIONS);
     setResult(null);
     setStaleResult(false);
     setFullscreen(false);
     setError("");
+    setMessage("");
+    if (notificationTimer.current !== null) {
+      window.clearTimeout(notificationTimer.current);
+      notificationTimer.current = null;
+    }
   };
 
   return (
     <section className="tool-workspace-section duplicate-workspace">
       <div className="wrap">
         <div className={`wsp cc-w ${fullscreen ? "fs" : ""}`}>
-          {(error || input.length > LARGE_INPUT_CHARACTERS) && (
+          {error && (
             <div className="alert" role="alert">
               <Icon name="alert" size={18} />
-              <span>
-                {error ||
-                  "Large input detected. Processing may feel slower on some devices."}
-              </span>
+              <span>{error}</span>
               {error && (
                 <button
                   className="ib sm"
@@ -280,7 +334,25 @@ export function DuplicateLinesWorkspace() {
               title="Original Text"
               value={input}
               metrics={inputMetrics}
-              onChange={(value) => replaceInput(value, true)}
+              onChange={(value) => {
+                if (composing.current) {
+                  inputOperation.current += 1;
+                  setInput(value);
+                  setResult(null);
+                  setError("");
+                  return;
+                }
+                replaceInput(value, true);
+              }}
+              onCompositionStart={() => {
+                composing.current = true;
+                lastValidInput.current = input;
+              }}
+              onCompositionEnd={(value) => {
+                composing.current = false;
+                if (!replaceInput(value, true))
+                  setInput(lastValidInput.current);
+              }}
               placeholder="Paste or type your text here, with each entry on a new line..."
               label="Original text"
               actions={
@@ -299,7 +371,6 @@ export function DuplicateLinesWorkspace() {
                   <Action
                     label="Clear"
                     icon="trash"
-                    disabled={!input}
                     onClick={() => replaceInput("")}
                   />
                   <Action
@@ -384,7 +455,8 @@ export function DuplicateLinesWorkspace() {
           <Icon name="shieldCheck" size={20} />
           <span>
             Your text is processed only in browser memory and is never uploaded
-            or persisted. TXT files are limited to 1 MB.
+            or persisted. Input and TXT files are limited to 1 MiB of UTF-8 text
+            ({MAX_TEXT_INPUT_BYTES.toLocaleString()} bytes).
           </span>
         </div>
       </div>
@@ -407,7 +479,7 @@ function DuplicateStatistics({
 }) {
   const cards = [
     ["Original Lines", result.originalLines, "list"],
-    ["Unique Lines", result.uniqueLines, "check"],
+    ["Distinct Lines", result.uniqueLines, "check"],
     ["Duplicate Occurrences", result.duplicateOccurrences, "layers"],
     ["Empty Lines Removed", result.emptyLinesRemoved, "trash"],
   ] as const;
@@ -486,6 +558,8 @@ function EditorPanel({
   metrics,
   actions,
   onChange,
+  onCompositionStart,
+  onCompositionEnd,
   readOnly,
   placeholder,
   label,
@@ -495,6 +569,8 @@ function EditorPanel({
   metrics: ReturnType<typeof getLineInputMetrics>;
   actions: React.ReactNode;
   onChange?: (value: string) => void;
+  onCompositionStart?: () => void;
+  onCompositionEnd?: (value: string) => void;
   readOnly?: boolean;
   placeholder: string;
   label: string;
@@ -511,6 +587,10 @@ function EditorPanel({
         className="wta"
         value={value}
         onChange={(event) => onChange?.(event.target.value)}
+        onCompositionStart={onCompositionStart}
+        onCompositionEnd={(event) =>
+          onCompositionEnd?.(event.currentTarget.value)
+        }
         placeholder={placeholder}
         aria-label={label}
         readOnly={readOnly}

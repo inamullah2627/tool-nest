@@ -810,7 +810,7 @@ const removeDuplicateLinesArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "An online cleaner is convenient for ordinary non-sensitive lists because it avoids formulas and scripts. ToolNest includes Remove Duplicate Lines in its text-tools catalog, but the processing interface is still planned. Until it becomes operational, use a trusted local editor or one of the manual methods below.",
+      "An online cleaner is convenient for ordinary non-sensitive lists because it avoids formulas and scripts. ToolNest's Remove Duplicate Lines tool is operational and processes plain-text lists locally in your browser with controls for matching, occurrence retention, output modes, and sorting.",
     ],
   },
   { type: "tool-cta", toolId: "remove-duplicate-lines" },

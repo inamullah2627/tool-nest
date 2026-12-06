@@ -41,7 +41,7 @@ export const DEFAULT_DUPLICATE_OPTIONS: DuplicateLineOptions = {
 
 export function splitTextLines(text: string): string[] {
   if (!text) return [];
-  const lines = text.split(/\r\n|\n/u);
+  const lines = text.split(/\r\n|\r|\n/u);
   if (lines.length > 1 && lines.at(-1) === "") lines.pop();
   return lines;
 }
@@ -60,7 +60,6 @@ export function processDuplicateLines(
     ? lines.filter((line) => !isEmpty(line))
     : lines;
   const groups = new Map<string, Group>();
-  const seen = new Set<string>();
 
   candidates.forEach((line, index) => {
     const comparable = options.ignoreSurroundingWhitespace ? line.trim() : line;
@@ -71,7 +70,6 @@ export function processDuplicateLines(
       existing.lastIndex = index;
       existing.lastLine = line;
     } else {
-      seen.add(key);
       groups.set(key, {
         count: 1,
         firstIndex: index,
@@ -92,8 +90,12 @@ export function processDuplicateLines(
     .map((group) => ({
       line: keepLast ? group.lastLine : group.firstLine,
       order: keepLast ? group.lastIndex : group.firstIndex,
-    }))
-    .sort((a, b) => a.order - b.order);
+    }));
+
+  // Map insertion order already represents first-occurrence order. Last
+  // occurrences need an explicit order pass because updating a Map entry does
+  // not move it to the end.
+  if (keepLast) retained.sort((a, b) => a.order - b.order);
 
   const selectedSort = options.sort;
   if (selectedSort !== "preserve") {
@@ -106,8 +108,8 @@ export function processDuplicateLines(
     output: outputLines.join("\n"),
     outputLines,
     originalLines: lines.length,
-    uniqueLines: seen.size,
-    duplicateOccurrences: candidates.length - seen.size,
+    uniqueLines: groups.size,
+    duplicateOccurrences: candidates.length - groups.size,
     emptyLinesRemoved: options.removeEmptyLines ? emptyLineCount : 0,
     totalLinesRemoved,
     removalPercentage: lines.length

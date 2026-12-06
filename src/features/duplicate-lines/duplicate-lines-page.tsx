@@ -11,112 +11,146 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { buildFaqPageSchema } from "@/lib/seo/structured-data";
 
 const tool = tools.find((item) => item.slug === "remove-duplicate-lines")!;
-const sample =
-  "Apple\nBanana\nOrange\nApple\nMango\nBanana\nGrapes\nOrange\nPineapple\nMango";
-const cleaned = "Apple\nBanana\nOrange\nMango\nGrapes\nPineapple";
+const sample = "apple\nbanana\napple\norange\nbanana\ngrape";
+const cleaned = "apple\nbanana\norange\ngrape";
+const duplicateOnly = "apple\nbanana";
+const nonRepeated = "orange\ngrape";
 const steps: Array<[IconName, string, string]> = [
-  ["edit", "Enter Your Text", "Paste a list or upload a local TXT file."],
+  [
+    "edit",
+    "Enter or Paste Your Text",
+    "Type, paste or upload one local TXT file up to 1 MiB.",
+  ],
   [
     "sliders",
-    "Choose Removal Options",
-    "Configure matching, occurrence, sorting and output mode.",
+    "Choose Duplicate Removal Options",
+    "Configure matching, occurrence retention, output mode and ordering.",
+  ],
+  [
+    "layers",
+    "Process Your Text",
+    "Run the manual processor and review the resulting line statistics.",
   ],
   [
     "copy",
-    "Remove and Copy",
-    "Process the lines, review statistics and export the result.",
+    "Copy or Download the Result",
+    "Copy the read-only output or save it as a UTF-8 TXT file.",
   ],
 ];
 const features: Array<[IconName, string, string]> = [
   [
-    "zap",
-    "Efficient Duplicate Removal",
-    "Clean large line-based lists with Map and Set processing.",
-  ],
-  [
-    "case",
-    "Case Matching",
-    "Treat Apple and apple as different lines or as duplicates.",
-  ],
-  [
-    "align",
-    "Whitespace Handling",
-    "Ignore surrounding spaces and optionally remove empty lines.",
-  ],
-  [
     "list",
-    "Five Sorting Options",
-    "Preserve order or sort alphabetically or by Unicode length.",
+    "Preserve Original Line Order",
+    "Keep retained lines in the order of their selected first or last occurrences.",
   ],
   [
     "layers",
-    "Three Output Modes",
-    "Return unique, duplicate-only or non-repeated lines.",
+    "Keep First or Last Occurrence",
+    "Choose which original version represents each matching group.",
+  ],
+  [
+    "case",
+    "Case-Sensitive and Case-Insensitive Matching",
+    "Keep case significant or compare lines with JavaScript lowercase mapping.",
+  ],
+  [
+    "align",
+    "Ignore Surrounding Whitespace",
+    "Ignore leading and trailing whitespace for matching without rewriting retained text.",
+  ],
+  [
+    "layers",
+    "Extract Duplicate or Non-Repeated Lines",
+    "Return all distinct keys, only repeated keys or only keys occurring once.",
+  ],
+  [
+    "list",
+    "Sort and Organize Lines",
+    "Preserve retained order or sort by character order or Unicode code-point length.",
+  ],
+  [
+    "check",
+    "Detailed Line Statistics",
+    "Review original, distinct, repeated, empty, output and removed-line counts.",
   ],
   [
     "shieldCheck",
-    "Browser-Based Processing",
-    "Keep entered text in the current browser page.",
+    "Private Browser-side Processing",
+    "Process entered text and local TXT contents in browser memory without uploading them.",
   ],
 ];
 const faqs = [
   [
-    "What is a duplicate line remover?",
-    "It compares complete text lines and removes or extracts entries according to their occurrence count.",
+    "How do I remove duplicate lines online?",
+    "Enter, paste or upload plain text, choose the matching and output options, then select Remove Duplicate Lines. Processing is manual rather than live.",
   ],
   [
-    "Can I preserve the original order?",
-    "Yes. Preserve Original Order retains first-occurrence order when keeping first, or last-occurrence order when keeping last.",
+    "Does the tool preserve the original line order?",
+    "Yes. Preserve Original Order uses the positions of retained first or last occurrences. Choosing an explicit sort overrides that order.",
   ],
   [
-    "What is case-insensitive matching?",
-    "Apple and apple share the same comparison key, while the retained line keeps its original capitalization.",
+    "What is the difference between keeping the first and last occurrence?",
+    "Keep First retains the first original line in each matching group. Keep Last retains the final original line and uses its last position when original order is selected.",
   ],
   [
-    "How are surrounding spaces handled?",
-    "When ignored, spaces are removed only from the comparison key. The retained original line is not trimmed or rewritten.",
+    "Can I remove duplicate lines without matching letter case?",
+    "Yes. Turn off Case Sensitive. Comparison uses JavaScript toLowerCase(), while retained text keeps its original capitalization; this is not locale-specific case folding.",
   ],
   [
-    "What are Duplicate Lines Only and Non-Repeated Lines Only?",
-    "Duplicate Lines Only returns one representative of every line appearing more than once. Non-Repeated returns only lines appearing exactly once.",
+    "Can I ignore spaces when comparing duplicate lines?",
+    "You can ignore leading and trailing whitespace during comparison. Retained output is not trimmed, and internal spaces and tabs remain significant.",
   ],
   [
-    "How are empty lines counted?",
-    "Blank and whitespace-only lines are counted as empty. If removal is enabled, they are excluded before duplicate grouping and reported separately.",
+    "What is the difference between distinct and non-repeated lines?",
+    "Distinct lines are the different comparison keys, including keys that occur many times. Non-repeated lines are keys that occur exactly once.",
   ],
   [
-    "Are trailing newlines counted as extra lines?",
-    "A single final newline terminates the last line and does not create an extra entry. Additional trailing blank lines remain countable entries.",
+    "Can I extract only duplicate lines from text?",
+    "Yes. Duplicate Lines Only returns one retained representative for each comparison key occurring more than once, not every repeated copy.",
   ],
   [
-    "Can I sort the output?",
-    "Yes. Options are original order, A–Z, Z–A, shortest first and longest first. Ties use deterministic character ordering.",
+    "Can I remove empty lines and sort the results?",
+    "Yes. Empty and whitespace-only lines can be removed before grouping. Results can preserve occurrence order or use ascending, descending, shortest-first or longest-first ordering.",
   ],
   [
-    "Can I upload a text file?",
-    "Yes. Plain TXT files up to 1 MB are read locally.",
+    "How are duplicate occurrences and removed lines calculated?",
+    "Duplicate Occurrences counts repeated candidate copies beyond one per distinct key. Lines Removed compares original lines with final output, so it can also include empty-line and output-mode filtering.",
   ],
   [
-    "Does it parse CSV columns?",
-    "No. Every complete line is treated as one value; quoted CSV fields and individual columns are not parsed.",
+    "Does the duplicate line remover support Unicode text?",
+    "It preserves Unicode in retained lines and counts characters by code point. It does not normalize composed sequences, ignore zero-width characters or provide locale-aware case and sorting rules.",
   ],
   [
-    "Is my text uploaded or saved?",
-    "No. Text remains in browser memory and is neither uploaded nor persisted by this tool.",
+    "Can I remove duplicate lines from a TXT or CSV file?",
+    "You can upload one plain TXT file up to 1 MiB. CSV columns and quoted fields are not parsed; pasted CSV content is treated only as ordinary whole lines.",
+  ],
+  [
+    "Is my text uploaded or stored?",
+    "No. This tool processes text and TXT contents in browser memory without uploading or persisting them. Refreshing can lose your work; recent tool IDs, favorites and theme may still be stored locally.",
   ],
 ] as const;
 
 export function DuplicateLinesPage() {
   const [openFaq, setOpenFaq] = useState(0);
   const related = tools
-    .filter((item) => item.category === "text" && item.id !== tool.id)
-    .slice(0, 4);
+    .filter(
+      (item) =>
+        item.category === "text" &&
+        item.id !== tool.id &&
+        item.implementationStatus === "operational",
+    )
+    .sort(
+      (a, b) =>
+        ["word-counter", "case-converter", "text-cleaner"].indexOf(a.id) -
+        ["word-counter", "case-converter", "text-cleaner"].indexOf(b.id),
+    )
+    .slice(0, 3);
   return (
     <ToolPageLayout
       tool={tool}
       icon="list"
-      heading="Remove Duplicate Lines"
-      description="Remove repeated lines, extract duplicates or keep non-repeated entries with precise matching and sorting controls."
+      heading="Remove Duplicate Lines Online"
+      description="Remove duplicate lines from text and lists with our free online duplicate line remover. Keep the first or last occurrence, customize matching options, sort your results, and process text privately in your browser."
     >
       <DuplicateLinesWorkspace />
       <section className="tool-section">
@@ -124,7 +158,7 @@ export function DuplicateLinesPage() {
           <div className="sh c">
             <h2>How to Remove Duplicate Lines Online</h2>
           </div>
-          <div className="steps">
+          <div className="steps s4">
             {steps.map(([icon, title, text], index) => (
               <div className="st" key={title}>
                 <div className="nm">
@@ -141,7 +175,7 @@ export function DuplicateLinesPage() {
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">
-            <h2>Powerful Duplicate Line Removal Features</h2>
+            <h2>Duplicate Line Remover Features</h2>
           </div>
           <div className="fcg f3">
             {features.map(([icon, title, text]) => (
@@ -159,77 +193,110 @@ export function DuplicateLinesPage() {
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">
-            <h2>Duplicate Line Removal Example</h2>
+            <h2>Duplicate Line Removal Examples</h2>
           </div>
           <div className="cmp dlx">
+            <CodeExample title="Input · 6 lines" code={sample} />
             <CodeExample
-              title="Before Removing Duplicates · 10 lines"
-              code={sample}
-            />
-            <CodeExample
-              title="After Removing Duplicates · 6 lines"
+              title="Remove Duplicate Lines · 4 lines"
               code={cleaned}
             />
           </div>
           <p className="dlc">
-            Four repeated occurrences are removed while the first original
-            occurrence of each fruit remains in its original order.
+            With default settings, two repeated copies are removed while the
+            first original occurrence of each value remains in order.
+          </p>
+          <div className="cmp dlx">
+            <CodeExample
+              title="Duplicate Lines Only · 2 lines"
+              code={duplicateOnly}
+            />
+            <CodeExample
+              title="Non-Repeated Lines Only · 2 lines"
+              code={nonRepeated}
+            />
+          </div>
+          <p className="dlc">
+            Duplicate-only mode returns one representative for apple and banana,
+            not every repeated copy. Non-repeated mode returns orange and grape
+            because each occurs exactly once.
           </p>
         </div>
       </section>
       <section className="tool-section">
         <div className="wrap">
           <div className="edu">
-            <h2>Understanding Duplicate Line Removal</h2>
-            <h3>How duplicate detection works</h3>
+            <h2>Understanding Duplicate Lines and Text Deduplication</h2>
+            <h3>What Are Duplicate Lines?</h3>
             <p>
-              Each line receives a comparison key. Depending on the settings,
-              that key can ignore surrounding spaces and letter case. Map
-              entries store counts plus first and last occurrences, while a Set
-              tracks distinct comparison keys efficiently.
+              Duplicate lines are complete plain-text lines that share the same
+              comparison key. They can be adjacent or separated by other
+              entries. This duplicate line remover is useful for copied lists,
+              repeated keywords, URLs, email-address lines, product names,
+              plain-text records and repeated entries in TXT files. URLs and
+              email addresses are treated only as text; they are not normalized
+              or validated.
             </p>
-            <h3>Original content and order</h3>
+            <h3>Distinct Lines vs Non-Repeated Lines</h3>
             <p>
-              Comparison normalization never rewrites retained content. Keeping
-              first returns the first original line and its occurrence order.
-              Keeping last returns the last original line and orders retained
-              entries by their last positions unless sorting is selected.
+              Remove Duplicate Lines returns one representative for every
+              distinct comparison key. Duplicate Lines Only keeps one
+              representative for keys occurring more than once. Non-Repeated
+              Lines Only keeps only keys occurring exactly once. A distinct line
+              is therefore not necessarily non-repeated.
             </p>
-            <h3>Three output modes</h3>
-            <ul>
-              <li>
-                <strong>Unique Lines:</strong> one representative of every
-                distinct line.
-              </li>
-              <li>
-                <strong>Duplicate Lines Only:</strong> one representative of
-                every line occurring more than once.
-              </li>
-              <li>
-                <strong>Non-Repeated Lines Only:</strong> only lines occurring
-                exactly once.
-              </li>
-            </ul>
-            <h3>Statistics</h3>
+            <h3>Case and Whitespace Matching</h3>
             <p>
-              Duplicate occurrences count repeated copies beyond the first
-              representative. Empty lines removed are counted separately and
-              never added to duplicate occurrences. Total removal and percentage
-              compare original input entries with final output entries,
-              including filtering caused by the selected output mode.
+              Matching is case-sensitive by default. When disabled, comparison
+              uses JavaScript <code>toLowerCase()</code>, while the retained
+              first or last line preserves its original capitalization. This is
+              not locale-specific or full Unicode case folding. Ignoring
+              surrounding whitespace trims only comparison keys: retained lines
+              keep their original spaces, while internal spaces and tabs remain
+              significant. Empty and whitespace-only lines can be filtered
+              independently before grouping.
             </p>
-            <h3>Line-ending conventions</h3>
+            <h3>How Line Sorting Works</h3>
             <p>
-              LF and CRLF inputs are accepted and output uses LF. A single
-              terminal newline is treated as a terminator, not another line.
-              Whitespace-only lines count as empty, and Unicode characters are
-              preserved exactly in retained lines.
+              Preserve Original Order follows retained first-occurrence
+              positions or, in keep-last mode, retained last-occurrence
+              positions. Explicit sorting overrides that order. A–Z and Z–A use
+              deterministic UTF-16 code-unit comparison, so they are neither
+              locale-aware nor natural numeric sorts and 10 can appear before 2.
+              Shortest and longest ordering measure Unicode code points, not
+              grapheme clusters; equal lengths use character ordering and then
+              retained occurrence order.
+            </p>
+            <h3>Practical Uses of Duplicate Line Removal</h3>
+            <p>
+              Use the tool to clean keyword research copied as plain text,
+              repeated URLs, email-address lists, product-name lists, student
+              notes, data-entry batches and line-based records. It does not
+              parse spreadsheet cells, CSV columns, duplicate words or duplicate
+              sentences. Input is limited to 1 MiB of UTF-8 text and processing
+              starts only when you select the action button.
+            </p>
+            <p>
+              LF, CRLF and CR input are accepted, while generated output uses
+              LF. Unicode content is preserved, but composed and decomposed
+              sequences may remain distinct and zero-width characters remain
+              significant. The tool does not preserve rich-text formatting or
+              original newline separators.
+            </p>
+            <p>
+              Statistics separate original lines, distinct comparison keys,
+              repeated copies, removed empty lines and final output lines. Lines
+              Removed and Removed Percentage compare the original count with the
+              final mode output, so they include empty-line and output-mode
+              filtering rather than representing only duplicate removal.
             </p>
             <div className="callout">
               <Icon name="info" size={20} />
               <p>
-                This is a whole-line tool, not a structured CSV parser. Sorting
-                changes output order only when explicitly selected.
+                Entered text and TXT contents stay in browser memory and are not
+                persisted by this tool. Refreshing can lose your text; recent
+                tool IDs, favorites and theme preferences may still be stored
+                locally by the site.
               </p>
             </div>
           </div>
@@ -282,7 +349,7 @@ export function DuplicateLinesPage() {
           <div className="cta">
             <span className="mono-d category-mono-left">≠</span>
             <span className="mono-d category-mono-right">≡</span>
-            <h2>Explore More Text Tools</h2>
+            <h2>Discover More Text Tools</h2>
             <p>
               Discover free utilities that simplify text editing, formatting and
               everyday productivity.
