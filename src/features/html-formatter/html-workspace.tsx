@@ -12,15 +12,16 @@ import {
   type HtmlIndent,
   type HtmlWrapLength,
 } from "@/lib/html/processor";
+import { highlightHtmlLines } from "@/lib/html/highlight";
 
 const sample =
-  '<div class="container"><h1>Hello ToolNest</h1><p>Format your HTML code easily.</p><ul><li>Fast</li><li>Free</li><li>Simple</li></ul></div>';
+  '<article class="card"><h2>HTML Formatter</h2><p>Make <strong>markup</strong> easier to read.</p></article>';
 const defaults: HtmlFormatOptions = {
   indent: 2,
   wrapLength: 0,
   preserveLineBreaks: false,
   indentInnerHtml: true,
-  formatEmbedded: true,
+  formatEmbedded: false,
 };
 
 export function HtmlWorkspace() {
@@ -74,7 +75,9 @@ export function HtmlWorkspace() {
       return;
     }
     if (inputMetrics.bytes > MAX_HTML_FILE_BYTES) {
-      setError("Input exceeds the 2 MB processing limit.");
+      setError(
+        "Input exceeds the 2 MiB (2,097,152 UTF-8 bytes) processing limit.",
+      );
       setOutput("");
       setStatus("error");
       return;
@@ -282,6 +285,14 @@ export function HtmlWorkspace() {
               />
             </div>
           )}
+          <div className="html-processing-notice" role="note">
+            <Icon name="alert" size={18} />
+            <span>
+              Malformed HTML may be normalized by the processing libraries.
+              Formatting and minification can also change whitespace or document
+              structure in some cases, so review and test important output.
+            </span>
+          </div>
           <div className="wg">
             <div className="wp">
               <PanelHeader title="HTML Input">
@@ -399,7 +410,8 @@ export function HtmlWorkspace() {
           <Icon name="shieldCheck" size={20} />
           <span>
             Processing happens locally in your browser. HTML is never uploaded,
-            rendered or executed. Files are limited to 2 MB.
+            rendered or executed. Input is limited to 2 MiB (2,097,152 UTF-8
+            bytes).
           </span>
         </div>
       </div>
@@ -503,54 +515,27 @@ function StatusBar({
   );
 }
 function HighlightedHtml({ code, wrap }: { code: string; wrap: boolean }) {
+  const lines = highlightHtmlLines(code);
   return (
     <pre
       className={`oc code-output ${wrap ? "wrap" : ""}`}
       aria-label="Read-only HTML output"
+      tabIndex={0}
     >
-      {code.split("\n").map((line, index) => (
-        <span className="code-line" key={`${index}-${line}`}>
+      {lines.map((line, index) => (
+        <span className="code-line" key={index}>
           <span className="line-number">{index + 1}</span>
-          <code>{highlightHtml(line)}</code>
+          <code>
+            {line.map((token, tokenIndex) => (
+              <span className={`t-${token.kind}`} key={tokenIndex}>
+                {token.value}
+              </span>
+            ))}
+          </code>
         </span>
       ))}
     </pre>
   );
-}
-function highlightHtml(line: string) {
-  const parts = line.split(/(<!--[\s\S]*?-->|<![^>]*>|<\/?[A-Za-z][^>]*>)/gu);
-  return parts.filter(Boolean).map((part, index) => {
-    if (!part.startsWith("<")) return <span key={index}>{part}</span>;
-    if (part.startsWith("<!--") || part.startsWith("<!"))
-      return (
-        <span className="t-z" key={index}>
-          {part}
-        </span>
-      );
-    const tokens = part
-      .split(/("[^"]*"|'[^']*'|[\w:@.-]+|\s+|.)/gu)
-      .filter(Boolean);
-    return (
-      <span key={index}>
-        {tokens.map((token, tokenIndex) => (
-          <span
-            className={
-              /^['"]/.test(token)
-                ? "t-s"
-                : /^[A-Za-z_:][\w:.-]*$/u.test(token)
-                  ? tokenIndex <= 2
-                    ? "t-k"
-                    : "t-n"
-                  : "t-z"
-            }
-            key={`${tokenIndex}-${token}`}
-          >
-            {token}
-          </span>
-        ))}
-      </span>
-    );
-  });
 }
 function lineNumbers(text: string) {
   return Array.from(

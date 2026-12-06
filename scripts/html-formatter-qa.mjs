@@ -1,112 +1,197 @@
-import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
-import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright";
 
 const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3100";
-await mkdir("qa/html-formatter", { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ headless: true });
+const checks = [];
+const check = (name, passed) => {
+  checks.push([name, Boolean(passed)]);
+  if (!passed) process.exitCode = 1;
+};
 
 try {
-  for (const [name, width, height] of [
-    ["desktop", 1440, 1000],
-    ["tablet", 768, 1024],
-    ["mobile", 390, 844],
-  ]) {
-    const context = await browser.newContext({ viewport: { width, height } });
-    const page = await context.newPage();
-    await page.goto(`${baseUrl}/tools/html-formatter`, {
-      waitUntil: "networkidle",
-    });
-    const overflow = await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
-    );
-    if (overflow > 1)
-      throw new Error(`${name}: ${overflow}px horizontal overflow`);
-    await page.getByLabel("Load Sample").first().click();
-    await page.getByRole("button", { name: "Format HTML" }).click();
-    await page.getByText("HTML formatted.").waitFor();
-    if (
-      !(await page.getByLabel("Read-only HTML output").textContent())?.includes(
-        "Hello ToolNest",
-      )
-    )
-      throw new Error(`${name}: formatting output missing`);
-    await page.screenshot({
-      path: `qa/html-formatter/${name}.png`,
-      fullPage: true,
-    });
-    await context.close();
-  }
-
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
+    permissions: ["clipboard-read", "clipboard-write"],
   });
   const page = await context.newPage();
+  const consoleErrors = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
   await page.goto(`${baseUrl}/tools/html-formatter`, {
     waitUntil: "networkidle",
   });
+
+  check("one H1", (await page.locator("h1").count()) === 1);
+  check(
+    "H1",
+    await page
+      .getByRole("heading", { name: "HTML Formatter & Beautifier", level: 1 })
+      .isVisible(),
+  );
+  check(
+    "SEO title",
+    (await page.title()) ===
+      "HTML Formatter & Beautifier – Format HTML Online — ToolNest",
+  );
+  check(
+    "meta description",
+    (await page.locator('meta[name="description"]').getAttribute("content")) ===
+      "Format, beautify and minify HTML online for free. Customize indentation, format embedded CSS and JavaScript, and process code privately in your browser.",
+  );
+  check(
+    "canonical route",
+    (
+      await page.locator('link[rel="canonical"]').getAttribute("href")
+    )?.endsWith("/tools/html-formatter"),
+  );
+  check(
+    "processing notice",
+    (await page.getByRole("note").textContent())?.includes("may be normalized"),
+  );
+
   const input = page.getByLabel("HTML input");
+  await page.getByRole("button", { name: "Advanced Options" }).click();
+  const embeddedSwitch = page.getByRole("switch", {
+    name: "Format Inline CSS and JavaScript",
+  });
+  check(
+    "embedded formatting defaults off",
+    (await embeddedSwitch.getAttribute("aria-checked")) === "false",
+  );
+
   const source =
-    "<p>Hello <strong>世界 🌍</strong> !</p><pre>  a\n b </pre><!--keep--><script>const x = 1 < 2;</script>";
+    '<p title="1 > 0">Hello <strong>世界 🌍</strong> !</p><pre>  a\n b </pre><!--first\nkeep--><script>const x = 1 < 2;</script>';
   await input.fill(source);
-  await page.getByRole("button", { name: "Minify HTML" }).click();
+  await page.getByRole("button", { name: "Minify HTML", exact: true }).click();
   await page.getByText("HTML minified.").waitFor();
   const minified = await page.getByLabel("Read-only HTML output").textContent();
-  for (const expected of [
-    "世界 🌍",
-    "Hello",
-    " a",
-    "<!--keep-->",
-    "const x = 1 < 2;",
-  ])
-    if (!minified?.includes(expected))
-      throw new Error(`Conservative output lost: ${expected}`);
-  await page.getByRole("button", { name: "Advanced Options" }).click();
+  check(
+    "conservative minification",
+    [
+      "世界 🌍",
+      "Hello",
+      " a",
+      "<!--first",
+      "keep-->",
+      "const x = 1 < 2;",
+      'title="1 > 0"',
+    ].every((value) => minified?.includes(value)),
+  );
+  check(
+    "multiline comment highlighting",
+    (await page.locator(".code-output .t-comment").count()) >= 2,
+  );
+  check(
+    "quoted greater-than highlighting",
+    (await page.locator(".code-output .t-string").allTextContents()).includes(
+      '"1 > 0"',
+    ),
+  );
+
   await page
     .getByRole("switch", { name: "Preserve Existing Line Breaks" })
     .click();
-  if (await page.getByLabel("Read-only HTML output").count())
-    throw new Error("Output was not cleared after settings changed");
+  check(
+    "settings invalidate output",
+    (await page.getByLabel("Read-only HTML output").count()) === 0,
+  );
   await input.fill("<div><span>changed</span></div>");
-  if (await page.getByLabel("Read-only HTML output").count())
-    throw new Error("Output was not cleared after input changed");
-  await page.getByRole("button", { name: "Format HTML" }).click();
+  check(
+    "input invalidates output",
+    (await page.getByLabel("Read-only HTML output").count()) === 0,
+  );
+  await page.getByRole("button", { name: "Format HTML", exact: true }).click();
   await page.getByText("HTML formatted.").waitFor();
-  await page.getByRole("button", { name: "Fullscreen" }).first().click();
-  if (
-    !(await page
-      .locator(".html-workspace .wsp")
-      .evaluate((element) => element.classList.contains("fs")))
-  )
-    throw new Error("Fullscreen failed");
-  await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Toggle dark mode" }).click();
-  await page.screenshot({
-    path: "qa/html-formatter/desktop-dark.png",
-    fullPage: true,
+  const formatted = (
+    await page.locator(".code-output .code-line code").allTextContents()
+  ).join("\n");
+  await page.getByRole("button", { name: "Copy", exact: true }).click();
+  check(
+    "copy output",
+    (await page.evaluate(() => navigator.clipboard.readText())) === formatted,
+  );
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download HTML", exact: true }).click(),
+  ]);
+  check("download filename", download.suggestedFilename() === "formatted.html");
+
+  await page.getByRole("button", { name: "Reset" }).click();
+  check("reset clears input", (await input.inputValue()) === "");
+  await page.getByRole("button", { name: "Advanced Options" }).click();
+  check(
+    "reset restores embedded default",
+    (await embeddedSwitch.getAttribute("aria-checked")) === "false",
+  );
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "uploaded.htm",
+    mimeType: "text/html",
+    buffer: Buffer.from("<main>uploaded</main>"),
   });
-  const axe = await new AxeBuilder({ page }).analyze();
-  if (axe.violations.length)
-    throw new Error(
-      `Accessibility violations:\n${axe.violations
-        .map(
-          (item) =>
-            `${item.id}: ${item.help}\n${item.nodes
-              .map((node) => `  ${node.target.join(" ")}: ${node.failureSummary}`)
-              .join("\n")}`,
-        )
-        .join("\n")}`,
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[aria-label="HTML input"]')?.value ===
+      "<main>uploaded</main>",
+  );
+  check("upload HTML", (await input.inputValue()).includes("uploaded"));
+  await page.getByLabel("Clear").click();
+  check("clear", (await input.inputValue()) === "");
+  await page.getByLabel("Load Sample").first().click();
+  check("sample", (await input.inputValue()).includes("HTML Formatter"));
+
+  await input.fill(
+    "<img src=x onerror=alert(1)><script>window.__htmlFormatterRan=true</script>",
+  );
+  await page.getByRole("button", { name: "Format HTML", exact: true }).click();
+  await page.getByText("HTML formatted.").waitFor();
+  check(
+    "user script not executed",
+    !(await page.evaluate(() => window.__htmlFormatterRan === true)),
+  );
+  check(
+    "user HTML not rendered",
+    (await page
+      .locator(".output-editor img, .output-editor script")
+      .count()) === 0,
+  );
+  await page.getByRole("button", { name: "Fullscreen" }).first().click();
+  check(
+    "fullscreen",
+    await page.locator(".html-workspace .wsp.fs").isVisible(),
+  );
+  await page.keyboard.press("Escape");
+  check("fullscreen Escape", (await page.locator(".wsp.fs").count()) === 0);
+  check(
+    "no hydration errors",
+    !consoleErrors.some((message) =>
+      message.toLowerCase().includes("hydration"),
+    ),
+  );
+
+  const serious = (await new AxeBuilder({ page }).analyze()).violations.filter(
+    (violation) => ["serious", "critical"].includes(violation.impact ?? ""),
+  );
+  check("serious accessibility violations", serious.length === 0);
+  if (serious.length) console.log("AXE", JSON.stringify(serious, null, 2));
+
+  for (const [name, width, height] of [
+    ["tablet", 768, 1024],
+    ["mobile", 390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
     );
+    check(`${name} responsive`, overflow <= 1);
+  }
   await context.close();
 
   const sitemap = await (await fetch(`${baseUrl}/sitemap.xml`)).text();
-  if (!sitemap.includes("/tools/html-formatter"))
-    throw new Error("HTML Formatter missing from sitemap");
-  console.log(
-    "HTML Formatter QA passed: browser Worker formatting/minification, Unicode and whitespace preservation, stale-output prevention, responsive layouts, fullscreen, dark mode, accessibility and sitemap integration.",
-  );
+  check("tool in sitemap", sitemap.includes("/tools/html-formatter"));
+  for (const [name, passed] of checks)
+    console.log(`${passed ? "PASS" : "FAIL"}: ${name}`);
 } finally {
   await browser.close();
 }

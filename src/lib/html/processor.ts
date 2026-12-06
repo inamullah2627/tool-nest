@@ -78,12 +78,14 @@ export function validateHtmlFile(file: Pick<File, "name" | "type" | "size">) {
   if (!extensionAllowed || !mimeAllowed)
     return "Unsupported file. Choose an .html or .htm file.";
   if (file.size > MAX_HTML_FILE_BYTES)
-    return "This file exceeds the 2 MB size limit. Choose a smaller HTML file.";
+    return "This file exceeds the 2 MiB (2,097,152 UTF-8 bytes) size limit. Choose a smaller HTML file.";
   return null;
 }
 
 function ensureProcessable(input: string) {
   if (!input.trim()) throw new Error("Enter HTML before processing.");
   if (getHtmlMetrics(input).bytes > MAX_HTML_FILE_BYTES)
-    throw new Error("Input exceeds the 2 MB processing limit.");
+    throw new Error(
+      "Input exceeds the 2 MiB (2,097,152 UTF-8 bytes) processing limit.",
+    );
 }

@@ -12,56 +12,61 @@ import { buildFaqPageSchema } from "@/lib/seo/structured-data";
 
 const tool = tools.find((item) => item.slug === "html-formatter")!;
 const sample =
-  '<div class="container"><h1>Hello ToolNest</h1><p>Format your HTML code easily.</p></div>';
+  '<article class="card"><h2>HTML Formatter</h2><p>Make <strong>markup</strong> easier to read.</p></article>';
 const formatted =
-  '<div class="container">\n  <h1>Hello ToolNest</h1>\n  <p>Format your HTML code easily.</p>\n</div>';
+  '<article class="card">\n  <h2>HTML Formatter</h2>\n  <p>Make <strong>markup</strong> easier to read.</p>\n</article>';
 const steps: Array<[IconName, string, string]> = [
   [
     "edit",
-    "Enter Your HTML",
-    "Paste HTML into the editor or upload an .html or .htm file.",
+    "Paste or Upload HTML",
+    "Enter a fragment or complete document, or load a local .html or .htm file up to 2 MiB.",
   ],
   [
     "sliders",
-    "Choose Formatting Options",
-    "Select indentation, wrapping and conservative preservation options.",
+    "Choose Your Formatting Settings",
+    "Select two spaces, four spaces or tabs, then adjust wrapping and optional embedded-code formatting.",
   ],
   [
     "zap",
-    "Format and Copy",
-    "Format or minify locally, then copy or download the result.",
+    "Format or Minify HTML",
+    "Use the separate action that matches your goal: readable pretty print or compact HTML.",
+  ],
+  [
+    "download",
+    "Copy or Download Your HTML",
+    "Review the read-only output, copy it to the clipboard or download it as an HTML file.",
   ],
 ];
 const features: Array<[IconName, string, string]> = [
   [
     "spark",
-    "HTML Beautification",
-    "Add consistent indentation and line breaks.",
+    "HTML Beautifier and Pretty Print",
+    "Add consistent indentation and line breaks so nested markup is easier to follow.",
   ],
   [
     "min",
-    "Conservative Minification",
-    "Reduce safe whitespace without removing comments, tags or attributes.",
+    "HTML Minifier",
+    "Collapse eligible whitespace while retaining comments, quotes, empty attributes and optional tags.",
   ],
   [
     "sliders",
-    "Custom Formatting",
-    "Choose indentation, line wrapping and preservation settings.",
+    "Custom HTML Indentation",
+    "Choose two spaces, four spaces or tabs and control line wrapping and existing line breaks.",
   ],
   [
     "code",
-    "Syntax Highlighting",
-    "Review tags, attributes and values in readable colors.",
+    "Embedded CSS and JavaScript Formatting",
+    "Optionally reorganize code inside style and script elements; this setting is off by default.",
   ],
   [
     "download",
-    "File Actions",
-    "Upload HTML and copy or download processed output.",
+    "Code Size and Compression Statistics",
+    "Compare line, character and UTF-8 byte counts and see the reduction for smaller minified output.",
   ],
   [
     "shieldCheck",
-    "Browser Processing",
-    "Keep source code in browser memory without rendering it.",
+    "Private Browser-side Processing",
+    "Process HTML in a Web Worker without sending, storing, rendering or executing the entered code.",
   ],
 ];
 const faqs = [
@@ -70,51 +75,59 @@ const faqs = [
     "It rewrites HTML with consistent indentation and line breaks so the document structure is easier to read.",
   ],
   [
-    "Does formatting repair invalid HTML?",
-    "No. Formatting changes code layout; it is not an HTML validator or repair engine.",
+    "How do I format HTML online for free?",
+    "Paste or upload HTML, select your indentation settings, and choose Format HTML. The tool is free and does not require registration.",
   ],
   [
-    "What does conservative minification change?",
-    "It collapses safe whitespace while retaining comments, attributes, optional tags and embedded CSS or JavaScript source.",
+    "What is the difference between HTML formatting and minification?",
+    "Formatting adds indentation and line breaks for readability. Minification removes eligible whitespace to create a smaller, less readable result.",
   ],
   [
-    "Are inline spaces and preformatted text preserved?",
-    "The processors account for inline text and preserve content inside pre and textarea elements, but you should review output for template-specific behavior.",
+    "Can I format embedded CSS and JavaScript?",
+    "Yes. Enable the advanced embedded-code option to format style and script content. It may rewrite code layout and is disabled by default.",
   ],
   [
-    "Can it format CSS and JavaScript inside HTML?",
-    "Yes. Embedded formatting can be enabled for style and script elements. Disable it for unsupported template or language syntax.",
-  ],
-  ["Which files can I upload?", "HTML and HTM files up to 2 MB are supported."],
-  [
-    "Is code uploaded or executed?",
-    "No. Processing happens locally in a Web Worker. Input is displayed as text and is never rendered as active HTML.",
+    "Can I upload and download HTML files?",
+    "Yes. Load a local .html or .htm file and download processed output as formatted.html or minified.html.",
   ],
   [
-    "Does minification remove comments?",
-    "No. Comments are retained by the conservative defaults because some projects use comments as directives or template markers.",
+    "Is my HTML code uploaded or stored?",
+    "No. Entered HTML is processed in browser memory by a Web Worker and is not sent to a server or persisted by this tool.",
   ],
   [
-    "Can I format template syntax?",
-    "Common Django, ERB, Handlebars and PHP-style template markers are recognized by the formatter. Framework-specific edge cases may still require ignore or preserve directives.",
+    "Does formatting or minification change how HTML behaves?",
+    "It can in edge cases because whitespace and malformed structure may be normalized. Review and test important output in its target application.",
   ],
   [
-    "Can I use it on mobile?",
-    "Yes. The editors stack responsively, although large documents are more comfortable on a desktop screen.",
+    "Can an HTML formatter fix invalid HTML?",
+    "This tool is not a validator or dedicated repair utility. Processing libraries may normalize some malformed markup, but complete detection or repair is not guaranteed.",
+  ],
+  [
+    "What is the maximum HTML file size supported?",
+    "Input and uploaded files are limited to 2 MiB (2,097,152 UTF-8 bytes).",
+  ],
+  [
+    "Does the HTML minifier remove comments or minify CSS and JavaScript?",
+    "No. The configured minifier retains comments and does not minify embedded CSS or JavaScript. It also retains attribute quotes, empty attributes, optional tags, attribute order, class order and encoded entities.",
   ],
 ] as const;
 
 export function HtmlFormatterPage() {
   const [openFaq, setOpenFaq] = useState(0);
   const related = tools
-    .filter((item) => item.category === "developer" && item.id !== tool.id)
+    .filter(
+      (item) =>
+        item.category === "developer" &&
+        item.id !== tool.id &&
+        item.implementationStatus === "operational",
+    )
     .slice(0, 3);
   return (
     <ToolPageLayout
       tool={tool}
       icon="html"
-      heading="HTML Formatter"
-      description="Format, beautify and conservatively minify HTML code directly in your browser."
+      heading="HTML Formatter & Beautifier"
+      description="Format, beautify and minify HTML online with our free HTML formatter. Customize indentation, organize embedded CSS and JavaScript, and make your markup easier to read. All code processing takes place directly in your browser."
     >
       <HtmlWorkspace />
       <section className="tool-section">
@@ -122,7 +135,7 @@ export function HtmlFormatterPage() {
           <div className="sh c">
             <h2>How to Format HTML Online</h2>
           </div>
-          <div className="steps">
+          <div className="steps s4">
             {steps.map(([icon, title, text], index) => (
               <div className="st" key={title}>
                 <div className="nm">
@@ -139,7 +152,7 @@ export function HtmlFormatterPage() {
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">
-            <h2>Powerful HTML Formatting Features</h2>
+            <h2>HTML Formatter Features</h2>
           </div>
           <div className="fcg f3">
             {features.map(([icon, title, text]) => (
@@ -157,55 +170,75 @@ export function HtmlFormatterPage() {
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">
-            <h2>HTML Formatting Example</h2>
+            <h2>HTML Formatting Before and After</h2>
           </div>
           <div className="cmp">
             <CodeExample title="Before Formatting" code={sample} />
             <CodeExample title="After Formatting" code={formatted} />
           </div>
           <p className="comparison-copy">
-            Formatting reorganizes whitespace for readability. It does not
-            render the code, validate document semantics or execute embedded
-            content.
+            This valid fragment shows the formatter adding line breaks and
+            two-space indentation while retaining meaningful spaces around the
+            inline strong element. The output is displayed as escaped text; it
+            is not rendered or executed.
           </p>
         </div>
       </section>
       <section className="tool-section">
         <div className="wrap">
           <div className="edu">
-            <h2>Understanding HTML Formatting</h2>
+            <h2>Understanding HTML Formatting and Minification</h2>
             <h3>What Is an HTML Formatter?</h3>
             <p>
               An HTML formatter applies consistent indentation and line breaks
-              while keeping elements, attributes and text intact. This makes
-              nested markup easier to inspect and maintain.
+              to make parent-child relationships easier to see. Developers,
+              students and WordPress users can inspect nested containers,
+              repeated components and copied snippets without manually spacing
+              every line. Formatting improves readability, but it does not
+              validate whether the markup is correct.
             </p>
-            <h3>Formatting and Minification</h3>
+            <h3>HTML Beautification vs Minification</h3>
             <p>
-              Formatting adds whitespace for people. Minification removes safe
-              whitespace for smaller delivery. ToolNest uses conservative
-              minification: comments, attribute quotes, optional tags and
-              embedded code are retained.
+              Beautification and pretty printing add whitespace for people.
+              Minification removes eligible whitespace to make delivery files
+              smaller. ToolNest uses conservative settings that retain comments,
+              attribute quotes, empty attributes, optional tags, attribute and
+              class order, and encoded entities. These choices reduce risk but
+              cannot guarantee identical behavior for every document.
             </p>
-            <h3>Whitespace-Sensitive Content</h3>
+            <h3>When Should You Format or Minify HTML?</h3>
             <p>
-              Spaces can affect inline text, and content inside pre or textarea
-              is intentionally significant. The selected libraries preserve
-              these cases, but templates and custom elements should always be
-              reviewed after processing.
+              Format HTML while reviewing templates, debugging nested elements,
+              teaching markup or preparing code for a pull request. Minify HTML
+              when a compact production artifact is useful. Keep readable source
+              in version control and test minified output in the page or system
+              where it will run; no fixed compression or performance gain is
+              promised.
             </p>
-            <h3>Templates and Embedded Code</h3>
+            <h3>HTML Whitespace and Embedded Code</h3>
             <p>
-              Common template markers are supported by the formatter. Embedded
-              CSS and JavaScript formatting is optional because
-              framework-specific script types and template expressions may
-              require their original layout.
+              Whitespace between inline elements can affect visible text, while
+              content inside pre and textarea is deliberately whitespace
+              sensitive. Embedded CSS and JavaScript formatting is optional and
+              disabled by default because enabling it rewrites code layout. HTML
+              minification does not minify embedded CSS or JavaScript under the
+              current configuration.
+            </p>
+            <h3>Processing Limitations</h3>
+            <p>
+              Both HTML fragments and complete documents are accepted, but the
+              tool is not a sanitizer, validator or universal template parser.
+              Malformed markup may be normalized, and formatting or minification
+              may change whitespace or structure in unusual HTML, SVG, custom
+              elements, templates or nonstandard script types. Review important
+              output and test it before production deployment.
             </p>
             <div className="callout">
               <Icon name="alert" size={20} />
               <p>
-                Formatting does not validate or repair HTML. Test processed
-                markup in the actual target project before deployment.
+                The formatter never renders entered HTML, but safe display does
+                not prove that processed markup is safe to publish. Validate,
+                review and test production code in its actual target project.
               </p>
             </div>
           </div>

@@ -15,7 +15,8 @@
     "qa:interactions": "node scripts/interaction-qa.mjs",
     "qa:quality": "node scripts/quality-audit.mjs",
     "qa:categories": "node scripts/category-qa.mjs",
-    "qa:json": "node scripts/json-formatter-qa.mjs"
+    "qa:json": "node scripts/json-formatter-qa.mjs",
+    "qa:html": "node scripts/html-formatter-qa.mjs"
   },
   "dependencies": {
     "csso": "^5.0.5",

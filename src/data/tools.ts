@@ -78,8 +78,15 @@ const entries: Array<
     "html-formatter",
     "HTML Formatter",
     "developer",
-    "Clean and organize HTML markup.",
-    ["html", "markup", "beautify"],
+    "Format, beautify and minify HTML code in your browser.",
+    [
+      "html formatter",
+      "html beautifier",
+      "html formatter online",
+      "html pretty print",
+      "html minifier",
+      "minify html",
+    ],
     true,
     "Formatter",
   ],
@@ -252,7 +259,13 @@ export const tools: Tool[] = [
               description:
                 "Format, beautify, validate and minify JSON online for free. Explore JSON in tree view, sort keys and process files privately in your browser.",
             }
-          : { title: name, description: shortDescription },
+          : slug === "html-formatter"
+            ? {
+                title: "HTML Formatter & Beautifier – Format HTML Online",
+                description:
+                  "Format, beautify and minify HTML online for free. Customize indentation, format embedded CSS and JavaScript, and process code privately in your browser.",
+              }
+            : { title: name, description: shortDescription },
     }),
   ),
   {
@@ -314,7 +327,13 @@ export const tools: Tool[] = [
       "Combine, reorder, select and rotate PDF pages locally in your browser.",
     category: "pdf",
     iconKey: "Layers",
-    keywords: ["pdf merger", "merge pdf", "combine pdf", "join pdf files", "reorder pdf"],
+    keywords: [
+      "pdf merger",
+      "merge pdf",
+      "combine pdf",
+      "join pdf files",
+      "reorder pdf",
+    ],
     group: "PDF Management",
     availability: "catalog",
     implementationStatus: "operational",
