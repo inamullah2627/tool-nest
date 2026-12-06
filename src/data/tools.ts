@@ -292,6 +292,13 @@ export const tools: Tool[] = [
                         description:
                           "Remove duplicate lines from text online for free. Keep first or last occurrences, ignore case, sort lines and extract unique or repeated entries privately.",
                       }
+                    : slug === "text-cleaner"
+                      ? {
+                          title:
+                            "Free Online Text Cleaner – Clean & Format Text",
+                          description:
+                            "Clean text online for free with 18 options. Remove extra spaces, line breaks, HTML tags and unwanted characters privately in your browser.",
+                        }
                     : { title: name, description: shortDescription },
     }),
   ),

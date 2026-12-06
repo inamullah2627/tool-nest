@@ -57,7 +57,7 @@ describe("text cleaner", () => {
     ).toHaveLength(3);
     expect(
       Object.values(optionsFromPreset("web")).filter(Boolean),
-    ).toHaveLength(4);
+    ).toHaveLength(5);
     expect(
       Object.values(optionsFromPreset("single-line")).filter(Boolean),
     ).toHaveLength(3);
@@ -110,5 +110,27 @@ describe("text cleaner", () => {
 
   it("exposes every required operation", () => {
     expect(CLEANING_OPTIONS).toHaveLength(18);
+  });
+
+  it("keeps quoted greater-than characters inside fallback HTML attributes", () => {
+    expect(
+      cleanText('<span title="a>b">D</span>', only("html")).output,
+    ).toBe("D");
+    expect(
+      cleanText("<span title='a>b'>D</span>", only("html")).output,
+    ).toBe("D");
+    expect(
+      cleanText('<div\n data-note="a>b"><b>D</b></div>', only("html"))
+        .output,
+    ).toBe("D\n");
+  });
+
+  it("makes the published Web Content preset remove blank lines", () => {
+    expect(
+      cleanText(
+        "<p>  Welcome   to ToolNest!  </p>\n\nA clean   browser-based tool.",
+        optionsFromPreset("web"),
+      ).output,
+    ).toBe("Welcome to ToolNest!\nA clean browser-based tool.");
   });
 });

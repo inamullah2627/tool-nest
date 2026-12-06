@@ -13,7 +13,10 @@ import {
   type CleaningPreset,
   type CleaningResult,
 } from "@/lib/text/text-cleaner";
-import { validateTextFile } from "@/lib/text/word-counter";
+import {
+  validateTextFile,
+  validateTextInput,
+} from "@/lib/text/word-counter";
 
 const SAMPLE = `<h2>  Welcome   to   the ToolNest Blog!!  </h2>
 <p>Our guides &amp; tutorials help you work faster — try them today 🚀</p>
@@ -23,11 +26,10 @@ Questions?   Email support@example.com
 
 Thanks for reading!!
 Thanks for reading!!`;
-const LARGE_INPUT = 200_000;
 
 const PRESETS: Array<[CleaningPreset, string, string]> = [
   ["basic", "Basic Cleanup", "Spaces · trim · empty lines"],
-  ["web", "Web Content Cleanup", "HTML · entities · spaces"],
+  ["web", "Web Content Cleanup", "HTML · entities · spaces · empty lines"],
   ["single-line", "Single Line Text", "Line breaks to spaces"],
   ["custom", "Custom Cleanup", "Choose your own options"],
 ];
@@ -83,7 +85,7 @@ const GROUPS: Array<{
       [
         "symbols",
         "Remove Special Characters",
-        "Remove Unicode symbols but retain emoji for its own option.",
+        "Remove Unicode symbols while retaining extended pictographs for the emoji option.",
       ],
       [
         "emoji",
@@ -164,33 +166,74 @@ export function TextCleanerWorkspace() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
+  const mounted = useRef(false);
+  const inputRequest = useRef(0);
+  const notificationTimer = useRef<number | null>(null);
+  const downloadTimers = useRef<Set<number>>(new Set());
+  const downloadUrls = useRef<Set<string>>(new Set());
+  const composing = useRef(false);
+  const lastValidInput = useRef("");
   const inputMetrics = useMemo(() => textMetrics(input), [input]);
   const outputMetrics = useMemo(
-    () => textMetrics(result?.output ?? ""),
+    () =>
+      result
+        ? {
+            characters: result.cleanedCharacters,
+            lines: result.output ? result.output.split("\n").length : 0,
+            bytes: result.cleanedBytes,
+          }
+        : { characters: 0, lines: 0, bytes: 0 },
     [result],
   );
   const selected = CLEANING_OPTIONS.filter((option) => options[option]).length;
 
   useEffect(() => {
+    mounted.current = true;
+    const activeDownloadTimers = downloadTimers.current;
+    const activeDownloadUrls = downloadUrls.current;
     const close = (event: KeyboardEvent) =>
       event.key === "Escape" && setFullscreen(false);
     document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
+    return () => {
+      mounted.current = false;
+      inputRequest.current += 1;
+      document.removeEventListener("keydown", close);
+      if (notificationTimer.current !== null)
+        window.clearTimeout(notificationTimer.current);
+      activeDownloadTimers.forEach((timer) => window.clearTimeout(timer));
+      activeDownloadUrls.forEach((url) => URL.revokeObjectURL(url));
+      activeDownloadTimers.clear();
+      activeDownloadUrls.clear();
+    };
   }, []);
 
   const notify = (text: string) => {
+    if (notificationTimer.current !== null)
+      window.clearTimeout(notificationTimer.current);
     setMessage(text);
-    window.setTimeout(() => setMessage(""), 2400);
+    notificationTimer.current = window.setTimeout(() => {
+      if (mounted.current) setMessage("");
+      notificationTimer.current = null;
+    }, 2400);
   };
   const invalidate = () => {
     if (result) setStale(true);
     setResult(null);
   };
   const replaceInput = (value: string) => {
+    const validation = validateTextInput(value);
+    if (validation) {
+      setError(validation);
+      return false;
+    }
+    inputRequest.current += 1;
     setInput(value);
+    lastValidInput.current = value;
     setResult(null);
     setStale(false);
     setError("");
+    setMessage("");
+    return true;
   };
   const selectPreset = (value: CleaningPreset) => {
     setPreset(value);
@@ -220,9 +263,13 @@ export function TextCleanerWorkspace() {
     notify("Text cleaned.");
   };
   const paste = async () => {
+    const request = ++inputRequest.current;
     try {
-      replaceInput(await navigator.clipboard.readText());
+      const value = await navigator.clipboard.readText();
+      if (!mounted.current || request !== inputRequest.current) return;
+      replaceInput(value);
     } catch {
+      if (!mounted.current || request !== inputRequest.current) return;
       setError(
         "Clipboard access is unavailable. Paste into the original text editor manually.",
       );
@@ -241,12 +288,15 @@ export function TextCleanerWorkspace() {
   };
   const upload = async (file?: File) => {
     if (!file) return;
+    const request = ++inputRequest.current;
     const validation = validateTextFile(file);
     if (validation) return setError(validation);
     try {
-      replaceInput(await file.text());
-      notify("Text file loaded.");
+      const value = await file.text();
+      if (!mounted.current || request !== inputRequest.current) return;
+      if (replaceInput(value)) notify("Text file loaded.");
     } catch {
+      if (!mounted.current || request !== inputRequest.current) return;
       setError("The selected text file could not be read.");
     }
   };
@@ -259,28 +309,40 @@ export function TextCleanerWorkspace() {
     anchor.href = url;
     anchor.download = "cleaned-text.txt";
     anchor.click();
-    URL.revokeObjectURL(url);
+    downloadUrls.current.add(url);
+    const timer = window.setTimeout(() => {
+      URL.revokeObjectURL(url);
+      downloadUrls.current.delete(url);
+      downloadTimers.current.delete(timer);
+    }, 0);
+    downloadTimers.current.add(timer);
   };
   const reset = () => {
+    inputRequest.current += 1;
+    if (notificationTimer.current !== null) {
+      window.clearTimeout(notificationTimer.current);
+      notificationTimer.current = null;
+    }
     setInput("");
+    lastValidInput.current = "";
     setPreset("basic");
     setOptions(optionsFromPreset("basic"));
     setResult(null);
     setStale(false);
     setFullscreen(false);
     setError("");
+    setMessage("");
   };
 
   return (
     <section className="tool-workspace-section text-cleaner-workspace">
       <div className="wrap">
         <div className={`wsp cc-w ${fullscreen ? "fs" : ""}`}>
-          {(error || input.length > LARGE_INPUT) && (
+          {error && (
             <div className="alert" role="alert">
               <Icon name="alert" size={18} />
               <span>
-                {error ||
-                  "Large input detected. Cleaning may feel slower on some devices."}
+                {error}
               </span>
               {error && (
                 <button
@@ -407,6 +469,35 @@ export function TextCleanerWorkspace() {
               label="Original text"
               metrics={inputMetrics}
               onChange={(value) => {
+                inputRequest.current += 1;
+                if (composing.current) {
+                  setInput(value);
+                  return;
+                }
+                const validation = validateTextInput(value);
+                if (validation) {
+                  setError(validation);
+                  return;
+                }
+                setInput(value);
+                lastValidInput.current = value;
+                invalidate();
+                setError("");
+              }}
+              onCompositionStart={() => {
+                composing.current = true;
+                inputRequest.current += 1;
+                invalidate();
+              }}
+              onCompositionEnd={(value) => {
+                composing.current = false;
+                const validation = validateTextInput(value);
+                if (validation) {
+                  setInput(lastValidInput.current);
+                  setError(validation);
+                  return;
+                }
+                lastValidInput.current = value;
                 setInput(value);
                 invalidate();
                 setError("");
@@ -511,7 +602,7 @@ export function TextCleanerWorkspace() {
           <Icon name="shieldCheck" size={18} />
           <b>
             Your text is processed only in browser memory and is never uploaded
-            or persisted. TXT files are limited to 1 MB.
+            or persisted. Text and TXT files are limited to 1 MiB of UTF-8 data.
           </b>
         </div>
         {message && (
@@ -533,6 +624,8 @@ function Editor({
   metrics,
   readOnly,
   onChange,
+  onCompositionStart,
+  onCompositionEnd,
   actions,
 }: {
   title: string;
@@ -542,6 +635,8 @@ function Editor({
   metrics: ReturnType<typeof textMetrics>;
   readOnly?: boolean;
   onChange?: (value: string) => void;
+  onCompositionStart?: () => void;
+  onCompositionEnd?: (value: string) => void;
   actions: React.ReactNode;
 }) {
   return (
@@ -556,6 +651,10 @@ function Editor({
         className="wta"
         value={value}
         onChange={(event) => onChange?.(event.target.value)}
+        onCompositionStart={onCompositionStart}
+        onCompositionEnd={(event) =>
+          onCompositionEnd?.(event.currentTarget.value)
+        }
         placeholder={placeholder}
         aria-label={label}
         readOnly={readOnly}

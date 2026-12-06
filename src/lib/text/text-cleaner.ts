@@ -59,7 +59,7 @@ export const CLEANING_OPTIONS: CleaningOption[] = [
 
 export const PRESET_OPTIONS: Record<CleaningPreset, CleaningOption[] | null> = {
   basic: ["spaces", "trim", "empty"],
-  web: ["html", "entities", "spaces", "trim"],
+  web: ["html", "entities", "spaces", "trim", "empty"],
   "single-line": ["breaks", "spaces", "trim"],
   custom: null,
 };
@@ -105,7 +105,16 @@ const EMAIL_PATTERN =
   /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu;
 
 function codePoints(value: string) {
-  return Array.from(value).length;
+  let count = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const first = value.charCodeAt(index);
+    if (first >= 0xd800 && first <= 0xdbff && index + 1 < value.length) {
+      const second = value.charCodeAt(index + 1);
+      if (second >= 0xdc00 && second <= 0xdfff) index += 1;
+    }
+    count += 1;
+  }
+  return count;
 }
 function utf8Bytes(value: string) {
   return new TextEncoder().encode(value).byteLength;
@@ -197,7 +206,7 @@ export function stripHtmlInert(value: string) {
     return " ";
   });
   if (typeof document === "undefined") {
-    const stripped = replaceCount(safe, /<\/?[A-Za-z][^<>]*>/gu, "");
+    const stripped = stripHtmlFallback(safe);
     const decoded = decodeEntityFallback(stripped.output);
     return { output: decoded.output, count: count + stripped.count };
   }
@@ -210,6 +219,55 @@ export function stripHtmlInert(value: string) {
     )
     .forEach((node) => node.remove());
   return { output: template.content.textContent ?? "", count: count + tags };
+}
+
+/**
+ * Removes ordinary HTML tags without treating a `>` inside a quoted
+ * attribute value as the end of the tag. This is intentionally a conservative
+ * text extractor, not an HTML sanitizer or a complete HTML parser.
+ */
+function stripHtmlFallback(value: string) {
+  const output: string[] = [];
+  let count = 0;
+  let textStart = 0;
+  let index = value.indexOf("<");
+
+  while (index !== -1) {
+    if (!/[A-Za-z/]/u.test(value[index + 1] ?? "")) {
+      index = value.indexOf("<", index + 1);
+      continue;
+    }
+
+    let cursor = index + 1;
+    let quote = "";
+    for (; cursor < value.length; cursor += 1) {
+      const character = value[cursor];
+      if (quote) {
+        if (character === quote) quote = "";
+      } else if (character === '"' || character === "'") {
+        quote = character;
+      } else if (character === ">") {
+        break;
+      }
+    }
+
+    if (cursor >= value.length || value[cursor] !== ">") {
+      break;
+    }
+
+    const tag = value.slice(index, cursor + 1);
+    if (!/^<\/?[A-Za-z][\s\S]*>$/u.test(tag)) {
+      index = value.indexOf("<", index + 1);
+      continue;
+    }
+    output.push(value.slice(textStart, index));
+    count += 1;
+    textStart = cursor + 1;
+    index = value.indexOf("<", textStart);
+  }
+
+  output.push(value.slice(textStart));
+  return { output: output.join(""), count };
 }
 
 export function cleanText(
@@ -284,7 +342,9 @@ export function cleanText(
     let count = 0;
     lines = lines.map((line) => {
       const output = line.replace(/[^\S\n]+$/gu, "");
-      count += codePoints(line) - codePoints(output);
+      // ECMAScript whitespace characters are single UTF-16 code units, so the
+      // length difference is also the exact removed code-point count.
+      count += line.length - output.length;
       return output;
     });
     operationCounts.trailing = count;
@@ -293,7 +353,7 @@ export function cleanText(
     let count = 0;
     lines = lines.map((line) => {
       const output = line.trim();
-      count += codePoints(line) - codePoints(output);
+      count += line.length - output.length;
       return output;
     });
     operationCounts.trim = count;
@@ -302,7 +362,7 @@ export function cleanText(
     let count = 0;
     lines = lines.map((line) =>
       line.replace(/[^\S\n]{2,}/gu, (match) => {
-        count += codePoints(match) - 1;
+        count += match.length - 1;
         return " ";
       }),
     );
