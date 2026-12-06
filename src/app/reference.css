@@ -5517,6 +5517,57 @@ footer .tag {
 .word-workspace.fs .wta {
   height: calc(100vh - 108px);
 }
+.word-example blockquote {
+  margin: 24px 0;
+  padding: 20px 22px;
+  border-inline-start: 4px solid var(--c);
+  border-radius: 0 12px 12px 0;
+  background: var(--el);
+  color: var(--h);
+  white-space: pre-line;
+}
+.example-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 22px 0;
+}
+.example-stats span {
+  padding: 12px;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--m);
+  font-size: 13px;
+}
+.example-stats b {
+  display: block;
+  color: var(--h);
+  font-size: 17px;
+}
+.table-scroll {
+  overflow-x: auto;
+  margin: 22px 0 30px;
+}
+.word-time-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  background: var(--card);
+}
+.word-time-table th,
+.word-time-table td {
+  padding: 12px 16px;
+  border: 1px solid var(--bd);
+  text-align: left;
+}
+.word-time-table thead th {
+  background: var(--el);
+  color: var(--h);
+}
+.word-time-table tbody th {
+  color: var(--h);
+}
 .ar {
   display: flex;
   justify-content: space-between;
@@ -5528,6 +5579,11 @@ footer .tag {
 .ar span,
 .kn {
   color: var(--m);
+}
+.word-workspace .ar span,
+.word-workspace .kn,
+.word-workspace .kd {
+  color: var(--b);
 }
 .ar b {
   max-width: 55%;
@@ -5589,6 +5645,9 @@ footer .tag {
     border-left: 0;
     border-top: 1px solid var(--bd);
   }
+  .example-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (max-width: 560px) {
   .wst {
@@ -5599,6 +5658,9 @@ footer .tag {
   }
   .sc > b {
     font-size: 23px;
+  }
+  .example-stats {
+    grid-template-columns: 1fr;
   }
 }
 

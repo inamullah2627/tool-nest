@@ -1,4 +1,5 @@
 export const MAX_TEXT_FILE_BYTES = 1024 * 1024;
+export const MAX_TEXT_INPUT_BYTES = MAX_TEXT_FILE_BYTES;
 export const READING_WORDS_PER_MINUTE = 200;
 export const SPEAKING_WORDS_PER_MINUTE = 130;
 
@@ -51,17 +52,59 @@ export function segmentWords(text: string): string[] {
       .filter((part) => part.isWordLike)
       .map((part) => part.segment);
   }
+  return segmentWordsFallback(text);
+}
+
+export function segmentWordsFallback(text: string): string[] {
   return text.match(/[\p{L}\p{M}\p{N}]+(?:['’\-][\p{L}\p{M}\p{N}]+)*/gu) ?? [];
 }
 
-function countSentences(text: string): number {
+const TITLE_ABBREVIATION = /(?:Dr|Mr|Mrs|Ms|Prof|Sr|Jr|St)\.$/u;
+const SINGLE_INITIAL = /^\p{Lu}\.$/u;
+const INITIAL_SEQUENCE = /^(?:\p{Lu}\.\s*){2,}$/u;
+const UNLIKELY_SURNAME = /^(?:He|She|They|It|We|I|This|That|Then|Next)\b/u;
+
+function shouldJoinSentenceSegments(current: string, next: string): boolean {
+  const currentText = current.trim();
+  const nextText = next.trim();
+  if (TITLE_ABBREVIATION.test(currentText)) {
+    return Boolean(nextText) && !UNLIKELY_SURNAME.test(nextText);
+  }
+  if (SINGLE_INITIAL.test(currentText)) return SINGLE_INITIAL.test(nextText);
+  return (
+    INITIAL_SEQUENCE.test(currentText) &&
+    /^\p{Lu}[\p{L}\p{M}'’-]*/u.test(nextText)
+  );
+}
+
+export function countSentences(text: string): number {
   if (!/[\p{L}\p{N}]/u.test(text)) return 0;
   const Segmenter = getSegmenter();
   if (Segmenter) {
-    return Array.from(
+    const segments = Array.from(
       new Segmenter(undefined, { granularity: "sentence" }).segment(text),
-    ).filter((part) => /[\p{L}\p{N}]/u.test(part.segment)).length;
+    )
+      .map((part) => part.segment)
+      .filter((part) => /[\p{L}\p{N}]/u.test(part));
+    const joined: string[] = [];
+    for (let index = 0; index < segments.length; index += 1) {
+      let sentence = segments[index];
+      while (
+        index + 1 < segments.length &&
+        shouldJoinSentenceSegments(sentence, segments[index + 1])
+      ) {
+        sentence += segments[index + 1];
+        index += 1;
+      }
+      joined.push(sentence);
+    }
+    return joined.length;
   }
+  return countSentencesFallback(text);
+}
+
+export function countSentencesFallback(text: string): number {
+  if (!/[\p{L}\p{N}]/u.test(text)) return 0;
   return (text.match(/[^.!?。！？]+(?:[.!?。！？]+|$)/gu) ?? []).filter(
     (part) => /[\p{L}\p{N}]/u.test(part),
   ).length;
@@ -71,6 +114,23 @@ const normalizedWord = (word: string) => word.toLocaleLowerCase();
 const wordLength = (word: string) =>
   Array.from(word).filter((character) => /[\p{L}\p{M}\p{N}]/u.test(character))
     .length;
+
+export function getUtf8ByteLength(text: string): number {
+  return new TextEncoder().encode(text).length;
+}
+
+export function validateTextInput(text: string): string | null {
+  if (getUtf8ByteLength(text) <= MAX_TEXT_INPUT_BYTES) return null;
+  return "Text exceeds the 1 MiB (1,048,576 UTF-8 bytes) limit. Shorten the text and try again.";
+}
+
+export function estimateDurationSeconds(
+  wordCount: number,
+  wordsPerMinute: number,
+): number {
+  if (!Number.isFinite(wordCount) || wordCount <= 0) return 0;
+  return Math.ceil((wordCount / wordsPerMinute) * 60);
+}
 
 export function analyzeText(text: string): TextAnalysis {
   const words = segmentWords(text);
@@ -106,12 +166,14 @@ export function analyzeText(text: string): TextAnalysis {
     averageWordLength: wordCount ? totalWordCharacters / wordCount : 0,
     averageSentenceLength: sentenceCount ? wordCount / sentenceCount : 0,
     longestWord,
-    readingTimeSeconds: wordCount
-      ? Math.ceil((wordCount / READING_WORDS_PER_MINUTE) * 60)
-      : 0,
-    speakingTimeSeconds: wordCount
-      ? Math.ceil((wordCount / SPEAKING_WORDS_PER_MINUTE) * 60)
-      : 0,
+    readingTimeSeconds: estimateDurationSeconds(
+      wordCount,
+      READING_WORDS_PER_MINUTE,
+    ),
+    speakingTimeSeconds: estimateDurationSeconds(
+      wordCount,
+      SPEAKING_WORDS_PER_MINUTE,
+    ),
   };
 }
 

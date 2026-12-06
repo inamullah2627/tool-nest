@@ -271,7 +271,14 @@ export const tools: Tool[] = [
                   description:
                     "Minify, compress and beautify CSS online for free. Preserve license comments, compare file sizes and process CSS privately in your browser.",
                 }
-              : { title: name, description: shortDescription },
+              : slug === "word-counter"
+                ? {
+                    title:
+                      "Free Online Word Counter – Count Words & Characters",
+                    description:
+                      "Count words, characters, sentences and paragraphs online for free. Check reading time, speaking time and keyword frequency privately in your browser.",
+                  }
+                : { title: name, description: shortDescription },
     }),
   ),
   {
