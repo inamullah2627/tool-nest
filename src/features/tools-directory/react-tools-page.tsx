@@ -1,22 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DesignFooter, DesignHeader } from "@/components/design/site-shell";
 import { Icon } from "@/components/design/icon";
 import { usePreferences } from "@/components/providers/app-providers";
-import { categories, categoryMap, tools } from "@/data/tools";
+import {
+  categories,
+  categoryMap,
+  plannedCategoryTools,
+  tools,
+} from "@/data/tools";
 import type { CategoryId } from "@/types/tool";
 import { categoryIcons, ExactToolCard } from "@/features/home/react-home-page";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildFaqPageSchema } from "@/lib/seo/structured-data";
 
 type QuickFilter = "all" | "favorites" | "recent";
-const upcoming = {
-  image: ["Image Compressor", "WebP Converter", "Image Resizer"],
-  pdf: ["PDF Merger", "PDF Splitter", "PDF Compressor"],
-  calculators: ["Age Calculator", "BMI Calculator", "Loan Calculator"],
-} as const;
+const operationalTools = tools.filter(
+  (tool) => tool.implementationStatus === "operational",
+);
+const upcomingTools = [
+  ...tools.filter((tool) => tool.implementationStatus !== "operational"),
+  ...plannedCategoryTools,
+];
 const faqs = [
   [
     "Are all ToolNest tools free to use?",
@@ -56,16 +63,12 @@ export function ReactToolsPage({
   initialAvailability,
 }: ReactToolsPageProps) {
   const { favorites, recent } = usePreferences();
-  const availableToolCount = tools.filter(
-    (tool) => tool.implementationStatus === "operational",
-  ).length;
-  const activeCategoryCount = categories.filter(
-    (category) => category.active,
-  ).length;
+  const availableToolCount = operationalTools.length;
+  const activeCategoryCount = new Set(
+    operationalTools.map((tool) => tool.category),
+  ).size;
   const [query, setQuery] = useState(initialQuery);
-  const [category, setCategory] = useState<"all" | CategoryId>(
-    initialCategory,
-  );
+  const [category, setCategory] = useState<"all" | CategoryId>(initialCategory);
   const [quick, setQuick] = useState<QuickFilter>("all");
   const [availability, setAvailability] = useState<"now" | "soon">(
     initialAvailability,
@@ -74,8 +77,31 @@ export function ReactToolsPage({
   const [view, setView] = useState<"grid" | "list">("grid");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
+      if (event.key === "Escape" && filtersOpen) {
+        setFiltersOpen(false);
+        filterButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [filtersOpen]);
+
+  useEffect(() => {
+    if (filtersOpen) drawerCloseRef.current?.focus();
+  }, [filtersOpen]);
+
   const filtered = useMemo(() => {
-    let result = [...tools];
+    let result = [...operationalTools];
     if (category !== "all")
       result = result.filter((tool) => tool.category === category);
     if (quick === "favorites")
@@ -101,6 +127,24 @@ export function ReactToolsPage({
     if (sort === "za") result.sort((a, b) => b.name.localeCompare(a.name));
     return result;
   }, [category, quick, query, sort, favorites, recent]);
+  const filteredUpcoming = useMemo(() => {
+    let result = [...upcomingTools];
+    if (category !== "all") {
+      result = result.filter((tool) => tool.category === category);
+    }
+    const needle = query.toLowerCase().trim();
+    if (needle) {
+      result = result.filter((tool) =>
+        [tool.name, tool.shortDescription, categoryMap[tool.category].name]
+          .join(" ")
+          .toLowerCase()
+          .includes(needle),
+      );
+    }
+    if (sort === "az") result.sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === "za") result.sort((a, b) => b.name.localeCompare(a.name));
+    return result;
+  }, [category, query, sort]);
   const reset = () => {
     setQuery("");
     setCategory("all");
@@ -117,12 +161,12 @@ export function ReactToolsPage({
           ["developer", "Developer Tools", "code"],
           ["text", "Text Tools", "type"],
           ["seo", "SEO Tools", "search"],
+          ["image", "Image Tools", "image"],
+          ["pdf", "PDF Tools", "file"],
+          ["calculators", "Calculators", "calc"],
         ]}
         current={category}
-        onChange={(value) => {
-          setCategory(value as typeof category);
-          setAvailability("now");
-        }}
+        onChange={(value) => setCategory(value as typeof category)}
       />
       <FilterGroup
         title="Quick Access"
@@ -242,6 +286,7 @@ export function ReactToolsPage({
                   <Icon name="search" size={22} />
                 </span>
                 <input
+                  ref={searchRef}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   type="text"
@@ -284,7 +329,7 @@ export function ReactToolsPage({
             <div className="cn">
               <CategoryButton
                 label="All Tools"
-                sub="15 tools"
+                sub={`${availableToolCount} tools`}
                 icon="grid"
                 active={category === "all" && availability === "now"}
                 onClick={() => {
@@ -296,12 +341,15 @@ export function ReactToolsPage({
                 <CategoryButton
                   key={item.id}
                   label={item.name}
-                  sub={item.active ? "5 tools" : "Coming Soon"}
+                  sub={formatToolCount(
+                    operationalTools.filter((tool) => tool.category === item.id)
+                      .length,
+                  )}
                   icon={categoryIcons[item.id]}
                   color={item.color}
                   active={category === item.id && availability === "now"}
                   onClick={() =>
-                    item.active
+                    operationalTools.some((tool) => tool.category === item.id)
                       ? (setCategory(item.id), setAvailability("now"))
                       : setAvailability("soon")
                   }
@@ -323,7 +371,9 @@ export function ReactToolsPage({
                       {resultTitle}
                     </h2>
                     <span style={{ fontSize: 14, color: "var(--m)" }}>
-                      {availability === "soon" ? 9 : filtered.length}{" "}
+                      {availability === "soon"
+                        ? filteredUpcoming.length
+                        : filtered.length}{" "}
                       {availability === "soon" ? "upcoming " : ""}tools
                     </span>
                   </div>
@@ -331,6 +381,7 @@ export function ReactToolsPage({
                     style={{ display: "flex", gap: 10, alignItems: "center" }}
                   >
                     <button
+                      ref={filterButtonRef}
                       className="btn fbtn"
                       onClick={() => setFiltersOpen(true)}
                     >
@@ -366,7 +417,11 @@ export function ReactToolsPage({
                   </div>
                 </div>
                 {availability === "soon" ? (
-                  <UpcomingGrid view={view} />
+                  filteredUpcoming.length ? (
+                    <UpcomingGrid tools={filteredUpcoming} view={view} />
+                  ) : (
+                    <EmptyState reset={reset} quick={quick} />
+                  )
                 ) : filtered.length ? (
                   <div className={`tg ${view === "list" ? "lv" : ""}`}>
                     {filtered.map((tool) => (
@@ -427,7 +482,12 @@ export function ReactToolsPage({
       </main>
       <DesignFooter />
       {filtersOpen && (
-        <div className="drawer open">
+        <div
+          className="drawer open"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tools-filter-title"
+        >
           <button
             className="bk"
             aria-label="Close filters"
@@ -442,8 +502,18 @@ export function ReactToolsPage({
                 marginBottom: 12,
               }}
             >
-              <h3 style={{ fontSize: 20 }}>Filters</h3>
-              <button className="ib" onClick={() => setFiltersOpen(false)}>
+              <h3 id="tools-filter-title" style={{ fontSize: 20 }}>
+                Filters
+              </h3>
+              <button
+                ref={drawerCloseRef}
+                className="ib"
+                aria-label="Close filters"
+                onClick={() => {
+                  setFiltersOpen(false);
+                  filterButtonRef.current?.focus();
+                }}
+              >
                 <Icon name="x" />
               </button>
             </div>
@@ -453,13 +523,21 @@ export function ReactToolsPage({
               onClick={() => setFiltersOpen(false)}
               style={{ width: "100%", justifyContent: "center", marginTop: 16 }}
             >
-              Show {availability === "soon" ? 9 : filtered.length} tools
+              Show{" "}
+              {availability === "soon"
+                ? filteredUpcoming.length
+                : filtered.length}{" "}
+              tools
             </button>
           </aside>
         </div>
       )}
     </div>
   );
+}
+
+function formatToolCount(count: number) {
+  return `${count} ${count === 1 ? "tool" : "tools"}`;
 }
 
 function FilterGroup({
@@ -524,31 +602,35 @@ function CategoryButton({
     </button>
   );
 }
-function UpcomingGrid({ view }: { view: "grid" | "list" }) {
+function UpcomingGrid({
+  tools,
+  view,
+}: {
+  tools: typeof upcomingTools;
+  view: "grid" | "list";
+}) {
   return (
     <div className={`tg ${view === "list" ? "lv" : ""}`}>
-      {Object.entries(upcoming).flatMap(([categoryId, names]) =>
-        names.map((name) => {
-          const category = categoryMap[categoryId as CategoryId];
-          return (
-            <article
-              className="tc"
-              style={{ "--c": category.color } as React.CSSProperties}
-              key={name}
-            >
-              <div className="top">
-                <span className="cico">
-                  <Icon name={categoryIcons[category.id]} />
-                </span>
-                <span className="soon">Coming Soon</span>
-              </div>
-              <h3>{name}</h3>
-              <p>Planned for an upcoming release.</p>
-              <span className="cat">{category.shortName} Tools</span>
-            </article>
-          );
-        }),
-      )}
+      {tools.map((tool) => {
+        const category = categoryMap[tool.category];
+        return (
+          <article
+            className="tc"
+            style={{ "--c": category.color } as React.CSSProperties}
+            key={tool.id}
+          >
+            <div className="top">
+              <span className="cico">
+                <Icon name={categoryIcons[category.id]} />
+              </span>
+              <span className="soon">Coming Soon</span>
+            </div>
+            <h3>{tool.name}</h3>
+            <p>{tool.shortDescription}</p>
+            <span className="cat">{category.shortName} Tools</span>
+          </article>
+        );
+      })}
     </div>
   );
 }
@@ -602,7 +684,9 @@ function ComingSoon() {
         </div>
         <div className="bento">
           {categories
-            .filter((item) => !item.active)
+            .filter((item) =>
+              plannedCategoryTools.some((tool) => tool.category === item.id),
+            )
             .map((category) => (
               <div
                 className="bc off"
@@ -642,13 +726,13 @@ function ComingSoon() {
                     marginTop: "auto",
                   }}
                 >
-                  {upcoming[category.id as keyof typeof upcoming].map(
-                    (name) => (
-                      <span className="mini" key={name}>
-                        {name}
+                  {plannedCategoryTools
+                    .filter((tool) => tool.category === category.id)
+                    .map((tool) => (
+                      <span className="mini" key={tool.id}>
+                        {tool.name}
                       </span>
-                    ),
-                  )}
+                    ))}
                 </div>
               </div>
             ))}
@@ -677,8 +761,8 @@ function Editorial() {
             </p>
             <p>
               Every tool is free and does not require registration. We are
-              starting with Developer, Text and SEO tools, with more categories
-              planned over time.
+              expanding our Developer, Text, SEO, Image, PDF and Calculator
+              collections over time.
             </p>
             <ul>
               {[

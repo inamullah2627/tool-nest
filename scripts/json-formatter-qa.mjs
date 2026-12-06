@@ -22,6 +22,23 @@ check(
     .getByRole("heading", { name: "JSON Formatter & Validator" })
     .isVisible(),
 );
+check("one H1", (await page.locator("h1").count()) === 1);
+check(
+  "SEO title",
+  (await page.title()) ===
+    "JSON Formatter & Validator – Beautify JSON Online — ToolNest",
+);
+check(
+  "meta description",
+  (await page.locator('meta[name="description"]').getAttribute("content")) ===
+    "Format, beautify, validate and minify JSON online for free. Explore JSON in tree view, sort keys and process files privately in your browser.",
+);
+check(
+  "canonical route",
+  (await page.locator('link[rel="canonical"]').getAttribute("href"))?.endsWith(
+    "/tools/json-formatter",
+  ),
+);
 
 const input = page.getByLabel("JSON input");
 await input.fill('{"z":1,"nested":{"b":2,"a":1},"items":[3,1,2]}');
@@ -30,6 +47,13 @@ await page.getByText("JSON formatted.").waitFor();
 check(
   "format JSON",
   (await page.getByLabel("Read-only JSON output").textContent())?.includes(
+    '"nested"',
+  ),
+);
+await page.getByRole("button", { name: "Copy", exact: true }).click();
+check(
+  "copy output",
+  (await page.evaluate(() => navigator.clipboard.readText())).includes(
     '"nested"',
   ),
 );
@@ -63,6 +87,27 @@ check(
     "\n",
   ),
 );
+await page.getByRole("switch", { name: "Sort Keys" }).click();
+await page.getByText("JSON minified.").waitFor();
+check(
+  "sort keys preserves minify mode",
+  !(await page.getByLabel("Read-only JSON output").textContent()).includes(
+    "\n",
+  ),
+);
+
+await input.fill('{"same":"same"}');
+await page.getByRole("button", { name: "Format JSON", exact: true }).click();
+await page.getByText("JSON formatted.").waitFor();
+check(
+  "identical key and value highlighting",
+  (await page.locator(".code-output .t-k").allTextContents()).includes(
+    '"same"',
+  ) &&
+    (await page.locator(".code-output .t-s").allTextContents()).includes(
+      '"same"',
+    ),
+);
 
 await input.fill('{"broken":true,}');
 check(
@@ -70,8 +115,25 @@ check(
   (await page.locator(".code-output").count()) === 0,
 );
 await page.getByRole("button", { name: "Format JSON", exact: true }).click();
-await page.getByRole("heading", { name: "Invalid JSON" }).waitFor();
-check("invalid JSON error", await page.locator(".wsp .alert").isVisible());
+const syntaxHeading = page.getByRole("heading", { name: "JSON syntax error" });
+await syntaxHeading.waitFor();
+check("syntax error classification", await syntaxHeading.isVisible());
+
+await input.fill('{"id":9007199254740993}');
+await page.getByRole("button", { name: "Validate JSON", exact: true }).click();
+await page
+  .getByRole("heading", { name: "JSON data-safety restriction" })
+  .waitFor();
+check(
+  "data-safety error classification",
+  await page
+    .getByText(/outside JavaScript/)
+    .first()
+    .isVisible(),
+);
+
+await page.getByRole("button", { name: "Clear Input and Output" }).click();
+check("clear input and output", (await input.inputValue()) === "");
 
 await page.getByRole("button", { name: "Load Sample" }).first().click();
 await page.getByRole("button", { name: "Format JSON", exact: true }).click();
@@ -112,6 +174,16 @@ await page.waitForFunction(() =>
   ),
 );
 check("upload JSON", (await input.inputValue()).includes("uploaded"));
+
+await input.fill(`{"value":"${"a".repeat(2 * 1024 * 1024)}"}`);
+await page.getByRole("button", { name: "Format JSON", exact: true }).click();
+check(
+  "UTF-8 input size limit",
+  await page
+    .getByText(/2 MiB \(2,097,152 UTF-8 bytes\) processing limit/)
+    .first()
+    .isVisible(),
+);
 
 await page.setViewportSize({ width: 390, height: 844 });
 const mobileOverflow = await page.evaluate(() => ({

@@ -19,7 +19,12 @@ export type JsonSuccess = {
 
 export type JsonFailure = {
   ok: false;
-  error: { message: string; line?: number; column?: number };
+  error: {
+    message: string;
+    kind: "input" | "syntax" | "data-safety";
+    line?: number;
+    column?: number;
+  };
 };
 
 export type JsonProcessResult = JsonSuccess | JsonFailure;
@@ -44,7 +49,10 @@ export function processJson(
   options: JsonProcessOptions,
 ): JsonProcessResult {
   if (!input.trim()) {
-    return { ok: false, error: { message: "Enter JSON before processing." } };
+    return {
+      ok: false,
+      error: { message: "Enter JSON before processing.", kind: "input" },
+    };
   }
 
   try {
@@ -69,6 +77,7 @@ export function processJson(
       ok: false,
       error: {
         message: cleanJsonError(parsedError.message),
+        kind: error instanceof DataSafetyError ? "data-safety" : "syntax",
         ...location,
       },
     };
@@ -105,7 +114,7 @@ export function validateJsonFile(file: Pick<File, "name" | "type" | "size">) {
     return "Unsupported file. Choose a .json file.";
   }
   if (file.size > MAX_JSON_FILE_BYTES) {
-    return "This file exceeds the 2 MB size limit. Choose a smaller JSON file.";
+    return "This file exceeds the 2 MiB (2,097,152 UTF-8 bytes) size limit. Choose a smaller JSON file.";
   }
   return null;
 }
@@ -242,9 +251,11 @@ function tokenize(input: string): Token[] {
 }
 
 function getJsonErrorOffset(message: string, input: string) {
-  const position = message.match(/position\s+(\d+)/i);
+  const position = message.match(/(?:position|offset|character)\s+(\d+)/i);
   if (position) return Number(position[1]);
-  const lineColumn = message.match(/line\s+(\d+)\s+column\s+(\d+)/i);
+  const lineColumn = message.match(
+    /line\s+(\d+)(?:\s*[,;:]?\s*|\s+at\s+)column\s+(\d+)/i,
+  );
   if (lineColumn) {
     const lines = input.split("\n");
     return (
@@ -260,7 +271,9 @@ function getJsonErrorOffset(message: string, input: string) {
 }
 
 function getLineAndColumn(input: string, offset: number) {
-  const before = input.slice(0, Math.max(0, offset)).split("\n");
+  const before = input
+    .slice(0, Math.min(input.length, Math.max(0, offset)))
+    .split("\n");
   return { line: before.length, column: before.at(-1)!.length + 1 };
 }
 

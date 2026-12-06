@@ -3,10 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/design/icon";
 import { usePreferences } from "@/components/providers/app-providers";
+import { highlightJsonLine } from "@/lib/json/highlight";
 import {
   getTextMetrics,
   MAX_JSON_FILE_BYTES,
   type JsonIndent,
+  type JsonMode,
   type JsonProcessResult,
   type JsonValue,
   validateJsonFile,
@@ -22,6 +24,7 @@ export function JsonWorkspace() {
   const [value, setValue] = useState<JsonValue>();
   const [error, setError] = useState<{
     message: string;
+    kind: "input" | "syntax" | "data-safety";
     line?: number;
     column?: number;
   } | null>(null);
@@ -35,6 +38,7 @@ export function JsonWorkspace() {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const fileInput = useRef<HTMLInputElement>(null);
   const inputLines = useRef<HTMLPreElement>(null);
+  const previousMode = useRef<JsonMode>("format");
 
   const inputMetrics = useMemo(() => getTextMetrics(input), [input]);
   const outputMetrics = useMemo(() => getTextMetrics(output), [output]);
@@ -58,20 +62,25 @@ export function JsonWorkspace() {
   };
 
   const run = (
-    mode: "format" | "minify" | "validate",
+    mode: JsonMode,
     overrides?: { sortKeys?: boolean; indent?: JsonIndent },
   ) => {
     if (!input.trim()) {
-      setError({ message: "Enter JSON before processing." });
+      setError({ message: "Enter JSON before processing.", kind: "input" });
       return;
     }
     if (new TextEncoder().encode(input).length > MAX_JSON_FILE_BYTES) {
-      setError({ message: "Input exceeds the 2 MB processing limit." });
+      setError({
+        message:
+          "Input exceeds the 2 MiB (2,097,152 UTF-8 bytes) processing limit.",
+        kind: "input",
+      });
       setOutput("");
       setValue(undefined);
       return;
     }
     setProcessing(true);
+    previousMode.current = mode;
     setError(null);
     const worker = new Worker(
       new URL("../../workers/json-processor.worker.ts", import.meta.url),
@@ -104,6 +113,7 @@ export function JsonWorkspace() {
       setError({
         message:
           "The browser could not process this JSON. Try a smaller document.",
+        kind: "input",
       });
       setOutput("");
       setValue(undefined);
@@ -156,13 +166,16 @@ export function JsonWorkspace() {
     if (!file) return;
     const validationError = validateJsonFile(file);
     if (validationError) {
-      setError({ message: validationError });
+      setError({ message: validationError, kind: "input" });
       return;
     }
     try {
       updateInput(await file.text());
     } catch {
-      setError({ message: "The selected file could not be read." });
+      setError({
+        message: "The selected file could not be read.",
+        kind: "input",
+      });
     }
   };
   const collapseAll = () =>
@@ -242,7 +255,7 @@ export function JsonWorkspace() {
               checked={sortKeys}
               onChange={(next) => {
                 setSortKeys(next);
-                if (valid) run("format", { sortKeys: next });
+                if (valid) run(previousMode.current, { sortKeys: next });
               }}
             />
             <Switch
@@ -266,7 +279,7 @@ export function JsonWorkspace() {
                   onClick={loadSample}
                 />
                 <IconButton
-                  label="Clear"
+                  label="Clear Input and Output"
                   icon="trash"
                   disabled={!input && !output}
                   onClick={() => updateInput("")}
@@ -413,8 +426,9 @@ export function JsonWorkspace() {
           <Icon name="shieldCheck" size={20} />
           <span>
             Processing happens in your browser. JSON is never uploaded or saved.
-            Files are limited to 2 MB. Integers outside JavaScript&apos;s safe
-            range and duplicate keys are rejected to prevent silent data loss.
+            The limit is 2 MiB (2,097,152 UTF-8 bytes), with a maximum nesting
+            depth of 256 levels. Integers outside JavaScript&apos;s safe range
+            and duplicate keys are rejected to prevent silent data loss.
           </span>
         </div>
       </div>
@@ -520,14 +534,25 @@ function StatusBar({
 function EmptyOutput({
   error,
 }: {
-  error: { message: string; line?: number; column?: number };
+  error: {
+    message: string;
+    kind: "input" | "syntax" | "data-safety";
+    line?: number;
+    column?: number;
+  };
 }) {
   return (
     <div className="pad es0">
       <span className="ei er">
         <Icon name="alert" size={26} />
       </span>
-      <h4>Invalid JSON</h4>
+      <h4>
+        {error.kind === "data-safety"
+          ? "JSON data-safety restriction"
+          : error.kind === "syntax"
+            ? "JSON syntax error"
+            : "JSON input error"}
+      </h4>
       <p className="er">{error.message}</p>
       {error.line && (
         <code>
@@ -556,27 +581,23 @@ function HighlightedCode({ code, wrap }: { code: string; wrap: boolean }) {
 }
 
 function highlightLine(line: string) {
-  const tokens = line.split(
-    /("(?:\\.|[^"\\])*")(?=\s*:)|("(?:\\.|[^"\\])*")|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,
-  );
-  return tokens
-    .filter((token) => token !== undefined && token !== "")
-    .map((token, index) => {
-      const className = /^"/.test(token)
-        ? line.includes(`${token}:`)
-          ? "t-k"
-          : "t-s"
-        : /^(true|false|null)$/.test(token)
-          ? "t-b"
-          : /^-?\d/.test(token)
-            ? "t-n"
-            : undefined;
-      return (
-        <span className={className} key={`${index}-${token}`}>
-          {token}
-        </span>
-      );
-    });
+  return highlightJsonLine(line).map((token, index) => {
+    const className =
+      token.kind === "key"
+        ? "t-k"
+        : token.kind === "string"
+          ? "t-s"
+          : token.kind === "literal"
+            ? "t-b"
+            : token.kind === "number"
+              ? "t-n"
+              : undefined;
+    return (
+      <span className={className} key={`${index}-${token.text}`}>
+        {token.text}
+      </span>
+    );
+  });
 }
 
 function TreeNode({

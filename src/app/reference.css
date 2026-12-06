@@ -5016,7 +5016,7 @@ footer .tag {
   padding: 12px 16px;
   border-bottom: 1px solid color-mix(in srgb, var(--er) 30%, var(--bd));
   background: color-mix(in srgb, var(--er) 10%, transparent);
-  color: var(--er);
+  color: color-mix(in srgb, var(--er) 82%, var(--h));
   font: 500 14px var(--bf);
 }
 .alert span {

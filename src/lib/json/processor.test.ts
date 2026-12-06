@@ -39,9 +39,15 @@ describe("JSON processing", () => {
   it("rejects empty input", () =>
     expect(run("  ")).toMatchObject({ ok: false }));
   it("rejects invalid JSON and trailing commas", () =>
-    expect(run('{"a":1,}')).toMatchObject({ ok: false }));
+    expect(run('{"a":1,}')).toMatchObject({
+      ok: false,
+      error: { kind: "syntax", line: 1 },
+    }));
   it("rejects unsafe large integers instead of rounding them", () =>
-    expect(run('{"id":9007199254740993}')).toMatchObject({ ok: false }));
+    expect(run('{"id":9007199254740993}')).toMatchObject({
+      ok: false,
+      error: { kind: "data-safety", line: 1, column: 7 },
+    }));
   it("rejects high-precision decimals instead of rounding them", () =>
     expect(run('{"value":0.12345678901234567}')).toMatchObject({ ok: false }));
   it("rejects duplicate object keys instead of overwriting data", () =>
@@ -53,5 +59,11 @@ describe("JSON processing", () => {
         type: "application/json",
         size: MAX_JSON_FILE_BYTES + 1,
       }),
-    ).toContain("2 MB"));
+    ).toContain("2 MiB (2,097,152 UTF-8 bytes)"));
+
+  it("reports multiline duplicate-key locations without inventing them", () =>
+    expect(run('{\n  "a": 1,\n  "a": 2\n}')).toMatchObject({
+      ok: false,
+      error: { kind: "data-safety", line: 3, column: 3 },
+    }));
 });

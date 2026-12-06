@@ -15,86 +15,105 @@ const steps: Array<[IconName, string, string]> = [
   [
     "upload",
     "Paste or Upload JSON",
-    "Add JSON data using the input editor or upload a JSON file.",
+    "Paste JSON into the editable input or load a local .json file up to 2 MiB.",
   ],
   [
     "sliders",
-    "Choose Your Settings",
-    "Select indentation and optional formatting preferences.",
+    "Choose Your Formatting Settings",
+    "Select two spaces, four spaces or tabs, then optionally sort object keys or wrap long lines.",
   ],
   [
     "zap",
-    "Format or Validate",
-    "Choose the required action to process your JSON.",
+    "Format, Validate or Minify JSON",
+    "Pretty print your data, check its syntax manually or remove unnecessary whitespace.",
   ],
   [
     "download",
-    "Copy or Download",
-    "Copy the result or download the formatted JSON file.",
+    "Copy or Download Your JSON",
+    "Copy the read-only result to your clipboard or download it as formatted.json.",
   ],
 ];
 const features: Array<[IconName, string, string]> = [
-  ["spark", "JSON Beautification", "Make compact JSON easier to read."],
+  [
+    "spark",
+    "JSON Beautifier and Pretty Print",
+    "Turn compact JSON into readable, consistently indented output.",
+  ],
   [
     "shieldCheck",
-    "JSON Validation",
-    "Identify invalid JSON syntax without changing the input.",
+    "JSON Validator and Syntax Checker",
+    "Run a manual syntax check and see an error location when the browser provides one.",
   ],
-  ["min", "JSON Minification", "Remove unnecessary whitespace."],
-  ["sliders", "Custom Indentation", "Choose 2 spaces, 4 spaces or tabs."],
-  ["share", "JSON Tree View", "Explore nested objects and arrays."],
-  ["download", "Copy and Download", "Export processed JSON easily."],
+  ["min", "JSON Minifier", "Remove whitespace to create compact JSON output."],
+  [
+    "share",
+    "Interactive JSON Tree Viewer",
+    "Explore nested data with per-node, Expand All and Collapse All controls.",
+  ],
+  [
+    "sliders",
+    "JSON Key Sorting",
+    "Sort object keys recursively while preserving array element order.",
+  ],
+  [
+    "shieldCheck",
+    "Private Browser-side Processing",
+    "Process JSON in a browser Web Worker without uploading the entered data.",
+  ],
 ];
 const faqs = [
   [
     "What is a JSON formatter?",
-    "A JSON formatter rewrites JSON text with consistent indentation and line breaks so its structure is easier to read. It changes whitespace only, not the data.",
+    "A JSON formatter parses JSON and serializes it with consistent indentation and line breaks. ToolNest can also normalize number or escape representations, and optional key sorting changes object property order.",
   ],
   [
-    "How do I format JSON online?",
-    "Paste JSON into the input editor or upload a .json file, choose your indentation, then select Format JSON.",
+    "How do I format JSON online for free?",
+    "Paste JSON into the input editor or load a .json file, choose your indentation, then select Format JSON. No registration is required.",
   ],
   [
     "What is the difference between formatting and minifying JSON?",
     "Formatting adds indentation and line breaks. Minifying removes unnecessary whitespace. Both represent the same data.",
   ],
   [
-    "How can I check whether my JSON is valid?",
-    "Select Validate JSON. Valid syntax produces output; otherwise the tool reports the parsing error and location when available.",
+    "How can I check if my JSON is valid?",
+    "Select Validate JSON to run a manual syntax check. Invalid syntax produces a parser message and a line and column only when a reliable location is available.",
   ],
   [
-    "Does formatting change my JSON data?",
-    "Whitespace changes do not alter data. Sort Keys changes object property order only. Duplicate keys and unsafe integers are rejected to avoid silent data loss.",
+    "Can I upload and format a JSON file?",
+    "Yes. Load a local .json file up to 2 MiB (2,097,152 UTF-8 bytes), then format, validate or minify it in your browser.",
   ],
   [
-    "Can I upload and download JSON files?",
-    "Yes. Upload .json files up to 2 MB and download the valid processed result as formatted.json.",
+    "Is my JSON data uploaded or stored?",
+    "The formatter processes entered JSON in a browser Web Worker. It does not send or persist that JSON; ToolNest may store recent-tool and favorite-tool IDs locally.",
   ],
   [
-    "Is my JSON data sent to a server?",
-    "No. Processing happens in a browser Web Worker. Input is neither uploaded nor stored in LocalStorage.",
+    "What is the maximum JSON file size supported?",
+    "The input limit is 2 MiB, equal to 2,097,152 UTF-8 bytes. JSON nested beyond 256 levels is also rejected.",
   ],
   [
-    "What is JSON Tree View?",
-    "Tree View shows objects and arrays as an expandable hierarchy with Expand All and Collapse All controls.",
+    "Can I view JSON in a collapsible tree structure?",
+    "Yes. After successful processing, choose Tree to explore objects and arrays and use individual toggles, Expand All or Collapse All.",
   ],
   [
-    "Can I use the JSON formatter on mobile devices?",
-    "Yes. The editors stack on smaller screens, though larger screens are more comfortable for large documents.",
+    "Does the JSON formatter preserve large numbers and duplicate keys?",
+    "It rejects duplicate object keys, unsafe integers and certain high-precision numbers instead of silently overwriting or rounding them. Quote large identifiers when every digit must be retained.",
   ],
 ] as const;
 
 export function JsonFormatterPage() {
   const [openFaq, setOpenFaq] = useState(0);
   const related = tools.filter(
-    (item) => item.category === "developer" && item.id !== tool.id,
+    (item) =>
+      item.category === "developer" &&
+      item.id !== tool.id &&
+      item.implementationStatus === "operational",
   );
   return (
     <ToolPageLayout
       tool={tool}
       icon="braces"
       heading="JSON Formatter & Validator"
-      description="Format, beautify, minify and validate your JSON data with a fast and easy-to-use online JSON formatter."
+      description="Format, beautify, validate and minify JSON online with our free JSON formatter. Customize indentation, sort keys and explore nested data in an interactive tree view. All JSON processing takes place directly in your browser."
     >
       <JsonWorkspace />
       <section className="tool-section">
@@ -119,7 +138,7 @@ export function JsonFormatterPage() {
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">
-            <h2>Everything You Need to Work with JSON</h2>
+            <h2>JSON Formatter Features</h2>
           </div>
           <div className="fcg f3">
             {features.map(([icon, title, text]) => (
@@ -137,26 +156,27 @@ export function JsonFormatterPage() {
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">
-            <h2>See the Difference</h2>
+            <h2>JSON Formatting Before and After</h2>
           </div>
           <div className="cmp">
             <CodeExample
               title="Before Formatting"
               code={
-                '{"name":"ToolNest","free":true,"features":["Format","Validate"]}'
+                '{"service":"catalog","active":true,"limits":{"files":5,"formats":["JSON","CSV"]}}'
               }
             />
             <CodeExample
               title="After Formatting"
               code={
-                '{\n  "name": "ToolNest",\n  "free": true,\n  "features": [\n    "Format",\n    "Validate"\n  ]\n}'
+                '{\n  "service": "catalog",\n  "active": true,\n  "limits": {\n    "files": 5,\n    "formats": [\n      "JSON",\n      "CSV"\n    ]\n  }\n}'
               }
             />
           </div>
           <p className="comparison-copy">
-            Formatting changes whitespace only. Keys and values remain
-            unchanged, so the structure becomes easier to read without changing
-            the data.
+            Pretty printing makes nested objects and arrays easier to scan.
+            Parsing and serialization may normalize numeric representations and
+            JSON escaping. If Sort Keys is enabled, object property order also
+            changes; array element order is preserved.
           </p>
         </div>
       </section>
@@ -166,27 +186,66 @@ export function JsonFormatterPage() {
             <h2>Understanding JSON Formatting</h2>
             <h3>What Is a JSON Formatter?</h3>
             <p>
-              A JSON formatter rewrites JSON text with consistent indentation
-              and line breaks so its structure is easy to read.
+              A JSON formatter parses JavaScript Object Notation and serializes
+              it into a consistent, readable layout. This JSON formatter online
+              can pretty print compact API responses with two spaces, four
+              spaces or tabs. The read-only result includes line numbers and
+              syntax highlighting, while the original input stays available for
+              correction if processing fails.
             </p>
             <h3>What Is JSON?</h3>
             <p>
               JSON is a lightweight text format for structured data. It supports
               objects, arrays, strings, numbers, booleans and null. Strings and
-              property names must use double quotes.
+              property names must use double quotes. Developers commonly use
+              JSON in REST and GraphQL responses, configuration files, browser
+              storage and communication between services because the same data
+              model is supported across many programming languages.
             </p>
             <h3>Formatting, Minification and Validation</h3>
             <p>
               Formatting adds whitespace for readability, minification removes
               it for compact delivery, and validation checks whether the text
-              follows JSON grammar.
+              follows JSON grammar. ToolNest validation is manual: choose
+              Validate JSON when you are ready to check the input. Formatting
+              and minification also require valid syntax before output is
+              produced. None of these actions performs JSON Schema validation or
+              automatically repairs malformed input.
+            </p>
+            <p>
+              Use pretty-printed output during debugging and code review, then
+              use the JSON minifier when compact text is more convenient for a
+              request body or fixture. The JSON key sorter recursively orders
+              object properties for easier comparison, but intentionally leaves
+              array elements in their original sequence.
+            </p>
+            <h3>Common JSON Syntax Errors</h3>
+            <p>
+              Frequent errors include a trailing comma after the final property,
+              a property name without double quotation marks, mismatched braces
+              or brackets, and JavaScript-only values such as undefined, NaN or
+              single-quoted strings. Valid literals are lowercase true, false
+              and null. When the browser supplies a reliable parser position,
+              the syntax checker reports its line and column; otherwise it shows
+              the parser message without inventing a location.
             </p>
             <h3>Numeric Precision and Duplicate Keys</h3>
             <p>
               JavaScript numbers use IEEE-754 precision. This tool rejects
-              integers outside the safe range and duplicate object keys instead
-              of silently rounding or overwriting data. Represent larger
-              identifiers as quoted strings.
+              integers outside the safe range, certain numbers with more than 15
+              significant digits and duplicate object keys instead of silently
+              rounding or overwriting data. These are ToolNest data-safety
+              restrictions, not additional rules in the JSON specification.
+              Represent large identifiers or exact decimal text as quoted
+              strings when every character must be retained.
+            </p>
+            <p>
+              Files and pasted input are limited to 2 MiB, equal to 2,097,152
+              UTF-8 bytes, and nesting is limited to 256 levels. Processing runs
+              in a dedicated browser Web Worker so a supported document does not
+              need to be submitted to a server. The entered JSON is not
+              persisted by this formatter, although ToolNest can store
+              recent-tool and favorite-tool identifiers locally.
             </p>
             <div className="callout">
               <Icon name="alert" size={20} />

@@ -63,7 +63,14 @@ const entries: Array<
     "JSON Formatter",
     "developer",
     "Format, beautify and validate JSON data.",
-    ["json", "beautify", "validate"],
+    [
+      "json formatter",
+      "json beautifier",
+      "json validator",
+      "json pretty print",
+      "json minifier",
+      "json tree viewer",
+    ],
     true,
     "Formatter",
   ],
@@ -238,7 +245,14 @@ export const tools: Tool[] = [
           ? "operational"
           : "planned",
       featured,
-      seo: { title: name, description: shortDescription },
+      seo:
+        slug === "json-formatter"
+          ? {
+              title: "JSON Formatter & Validator – Beautify JSON Online",
+              description:
+                "Format, beautify, validate and minify JSON online for free. Explore JSON in tree view, sort keys and process files privately in your browser.",
+            }
+          : { title: name, description: shortDescription },
     }),
   ),
   {
