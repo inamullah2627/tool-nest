@@ -170,7 +170,12 @@ export function DesignHeader() {
                 <p>{category.description}</p>
                 <span className="l">
                   {tools
-                    .filter((tool) => tool.category === category.id)
+                    .filter(
+                      (tool) =>
+                        tool.category === category.id &&
+                        (pathname !== "/" ||
+                          tool.implementationStatus === "operational"),
+                    )
                     .slice(0, 3)
                     .map((tool) => (
                       <span key={tool.id}>{tool.name}</span>

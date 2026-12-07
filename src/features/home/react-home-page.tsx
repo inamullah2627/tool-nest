@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { usePreferences } from "@/components/providers/app-providers";
 import { categories, categoryMap, tools } from "@/data/tools";
 import type { CategoryId, Tool } from "@/types/tool";
@@ -24,35 +24,59 @@ const popularIds = [
   "word-counter",
   "css-minifier",
   "meta-tag-generator",
-  "base64-encoder-decoder",
   "case-converter",
-  "keyword-density-checker",
   "url-slug-generator",
+  "image-compressor",
+  "pdf-merger",
 ];
+const operationalTools = tools.filter(
+  (tool) => tool.implementationStatus === "operational",
+);
+
+const homeCategoryDescriptions: Record<CategoryId, string> = {
+  developer:
+    "Format and validate JSON, beautify HTML, and minify CSS with browser-based developer utilities.",
+  text: "Count words, change text case, remove duplicate lines, and clean up unwanted formatting.",
+  seo: "Generate meta tags, create SEO-friendly URL slugs, and prepare social sharing tags.",
+  image:
+    "Compress JPG, PNG, and WebP images, with quality and target file-size options for JPG and WebP.",
+  pdf: "Combine PDF files, reorder documents, select pages, and rotate pages before merging.",
+  calculators:
+    "Calculate date differences, count business days, and add or subtract time from a date.",
+};
+
 const faqs = [
   [
-    "Is ToolNest completely free?",
-    "Yes. The tools on ToolNest are free to use, and there are no subscription plans. We may show unobtrusive advertising in the future to help cover running costs.",
+    "What is ToolNest?",
+    "ToolNest is a collection of free browser-based online tools for code, text, SEO, images, PDFs, and date calculations.",
+  ],
+  [
+    "Are ToolNest tools free to use?",
+    "Yes. You can use all currently available tools without paying for a subscription.",
   ],
   [
     "Do I need to create an account?",
-    "No. You can open a tool and start using it right away, without registering.",
+    "No. Open any available tool and start using it without registering or signing in.",
   ],
   [
-    "Is my data safe when using ToolNest?",
-    "Where a tool supports it, processing happens directly in your browser. Even so, we recommend avoiding passwords, private keys or other highly sensitive information in any online tool.",
+    "What types of online tools are available?",
+    "Format JSON with Developer Tools, count words with Text Tools, or create meta tags with SEO Tools. Image Tools includes an image compressor, PDF Tools includes a PDF merger, and Calculators includes a date difference calculator.",
   ],
   [
-    "Can I use ToolNest on mobile devices?",
-    "Yes. The interface is responsive and designed to work on phones, tablets and desktop screens.",
+    "Are my files and text uploaded to a server?",
+    "The current tools process supported files and text locally in your browser. Loading the site still sends normal web requests, which the hosting provider may log.",
   ],
   [
-    "Are new tools added regularly?",
-    "We plan to keep expanding the collection, starting with Developer, Text and SEO tools, with Image, PDF and Calculator categories to follow.",
+    "Are there file-size or input limits?",
+    "Yes. Limits vary with the tool, input format, and browser resources. Open the tool you want to use for its supported formats, file sizes, and any batch limits.",
   ],
   [
-    "Can I suggest a new tool?",
-    "Absolutely. Use the Suggest a Tool link to tell us what would make your work easier, and we will consider it for future releases.",
+    "Can I use ToolNest on my phone?",
+    "Yes. ToolNest works in browsers on phones, tablets, and computers. Processing large files may depend on the memory available on your device and your browser's capabilities.",
+  ],
+  [
+    "Do I need to install any software?",
+    "No. Open ToolNest in a supported browser to use the tools without installing a separate app or extension.",
   ],
 ] as const;
 
@@ -77,9 +101,11 @@ const detailedToolIcons: Partial<Record<Tool["iconKey"], IconName>> = {
 export function ExactToolCard({
   tool,
   detailedIcon = false,
+  contextualLinkName = false,
 }: {
   tool: Tool;
   detailedIcon?: boolean;
+  contextualLinkName?: boolean;
 }) {
   const { favorites, toggleFavorite } = usePreferences();
   const category = categoryMap[tool.category];
@@ -124,7 +150,11 @@ export function ExactToolCard({
       <p>{tool.shortDescription}</p>
       <span className="cat">{category.shortName} Tools</span>
       {tool.implementationStatus === "operational" ? (
-        <Link className="use" href={`/tools/${tool.slug}`}>
+        <Link
+          className="use"
+          href={`/tools/${tool.slug}`}
+          aria-label={contextualLinkName ? `Use Tool: ${tool.name}` : undefined}
+        >
           Use Tool <Icon name="arrow" size={16} />
         </Link>
       ) : (
@@ -143,7 +173,7 @@ function CategoryBento() {
   return (
     <div className="bento">
       {categories.map((category) => {
-        const count = tools.filter(
+        const count = operationalTools.filter(
           (tool) => tool.category === category.id,
         ).length;
         const sizes: Record<CategoryId, React.CSSProperties> = {
@@ -173,7 +203,7 @@ function CategoryBento() {
               {!category.active && <span className="soon">Coming Soon</span>}
             </div>
             <h3 style={{ zIndex: 1 }}>{category.name}</h3>
-            <p style={{ zIndex: 1 }}>{category.description}</p>
+            <p style={{ zIndex: 1 }}>{homeCategoryDescriptions[category.id]}</p>
             {category.id === "developer" && (
               <pre className="code">
                 <b>{"{"}</b>
@@ -211,7 +241,8 @@ function CategoryBento() {
             )}
             {category.active && (
               <span className="go">
-                Browse {count} tools <Icon name="arrow" size={18} />
+                Browse {count} {count === 1 ? "tool" : "tools"}{" "}
+                <Icon name="arrow" size={18} />
               </span>
             )}
           </>
@@ -235,16 +266,43 @@ function CategoryBento() {
   );
 }
 
-export function ReactHomePage() {
+export function ReactHomePage({ guides }: { guides: ReactNode }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [tab, setTab] = useState<"all" | CategoryId>("all");
+  const [filter, setFilter] = useState<"all" | CategoryId>("all");
   const [openFaq, setOpenFaq] = useState(0);
+  const searchRef = useRef<HTMLInputElement>(null);
   const shown =
-    tab === "all" ? tools : tools.filter((tool) => tool.category === tab);
+    filter === "all"
+      ? operationalTools
+      : operationalTools.filter((tool) => tool.category === filter);
+
+  useEffect(() => {
+    function focusSearch(event: KeyboardEvent) {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.shiftKey ||
+        !(event.ctrlKey || event.metaKey) ||
+        event.key.toLowerCase() !== "k" ||
+        document.querySelector("dialog[open]") ||
+        !searchRef.current
+      )
+        return;
+
+      event.preventDefault();
+      searchRef.current.focus();
+    }
+
+    document.addEventListener("keydown", focusSearch);
+    return () => document.removeEventListener("keydown", focusSearch);
+  }, []);
+
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    router.push(`/tools${query ? `?q=${encodeURIComponent(query)}` : ""}`);
+    const search = query.trim();
+    router.push(`/tools${search ? `?q=${encodeURIComponent(search)}` : ""}`);
   };
   return (
     <div className="page-home">
@@ -301,16 +359,17 @@ export function ReactHomePage() {
           <div className="wrap">
             <span className="eyebrow">
               <Icon name="zap" size={14} />
-              Your Everyday Digital Toolkit
+              Your Browser-Based Toolkit
             </span>
             <h1>
-              Every Tool You Need.
-              <br />
-              <span className="gt">All in One Nest.</span>
+              Free Online Tools <br />
+              <span className="gt">for Everyday Tasks</span>
             </h1>
             <p className="lead">
-              Discover a growing collection of free online tools to simplify
-              your work, boost productivity, and get things done faster.
+              ToolNest brings free online tools together in one place. Format
+              code, clean up text, create SEO tags, compress images, merge PDF
+              files, and calculate the time between dates directly in your
+              browser.
             </p>
             <form className="sw" onSubmit={submit}>
               <div className="sb">
@@ -318,6 +377,7 @@ export function ReactHomePage() {
                   <Icon name="search" size={22} />
                 </span>
                 <input
+                  ref={searchRef}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   type="text"
@@ -326,7 +386,7 @@ export function ReactHomePage() {
                   aria-label="Search for a tool"
                 />
                 <kbd>Ctrl + K</kbd>
-                <button className="btn pr">
+                <button type="submit" className="btn pr" aria-label="Search">
                   <span>Search</span>
                   <Icon name="arrow" size={16} />
                 </button>
@@ -352,27 +412,24 @@ export function ReactHomePage() {
               ))}
             </div>
             <div className="trust">
-              {[
-                "100% Free",
-                "No Registration",
-                "Fast & Lightweight",
-                "Privacy Focused",
-              ].map((label) => (
-                <span key={label}>
-                  <Icon name="check" size={16} />
-                  {label}
-                </span>
-              ))}
+              {["Free to Use", "No Registration", "Runs in Your Browser"].map(
+                (label) => (
+                  <span key={label}>
+                    <Icon name="check" size={16} />
+                    {label}
+                  </span>
+                ),
+              )}
             </div>
           </div>
         </section>
         <section id="categories" style={{ paddingTop: 24 }}>
           <div className="wrap">
             <div className="sh">
-              <h2>Find the Right Tool for Every Task</h2>
+              <h2>Browse Tools by Category</h2>
               <p>
-                Explore our collection of tools organized around the way you
-                work.
+                Find the right tool for your task, from formatting code and
+                editing text to working with images, PDFs, and dates.
               </p>
             </div>
             <CategoryBento />
@@ -381,16 +438,21 @@ export function ReactHomePage() {
         <section id="popular" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <div className="sh">
-              <h2>Popular Tools</h2>
-              <p>Quick access to useful tools for everyday tasks.</p>
+              <h2>Popular Online Tools</h2>
+              <p>
+                Start with these tools to format data, prepare a page for
+                publishing, or get a file ready to share.
+              </p>
             </div>
             <div className="tg">
-              {popularIds.map((id) => (
-                <ExactToolCard
-                  tool={tools.find((tool) => tool.id === id)!}
-                  key={id}
-                />
-              ))}
+              {popularIds.map((id) => {
+                const tool = operationalTools.find((item) => item.id === id);
+                return (
+                  tool && (
+                    <ExactToolCard tool={tool} contextualLinkName key={id} />
+                  )
+                );
+              })}
             </div>
           </div>
         </section>
@@ -403,30 +465,38 @@ export function ReactHomePage() {
         >
           <div className="wrap">
             <div className="sh">
-              <h2>Your Complete Online Toolkit</h2>
+              <h2>Explore Our Online Toolkit</h2>
             </div>
-            <div className="tabs" role="tablist">
+            <div
+              className="tabs home-tool-filters"
+              role="group"
+              aria-label="Filter tools by category"
+            >
               {[
-                ["all", "All Tools"],
-                ["developer", "Developer"],
-                ["text", "Text"],
-                ["seo", "SEO"],
-              ].map(([id, label]) => (
+                { id: "all" as const, shortName: "All Tools" },
+                ...categories,
+              ].map(({ id, shortName }) => (
                 <button
                   key={id}
-                  role="tab"
-                  aria-selected={tab === id}
-                  onClick={() => setTab(id as typeof tab)}
+                  type="button"
+                  aria-pressed={filter === id}
+                  aria-controls="home-tool-results"
+                  onClick={() => setFilter(id)}
                 >
-                  {label}
+                  {shortName}
                 </button>
               ))}
             </div>
-            <div className="rg">
+            <div className="rg" id="home-tool-results">
               {shown.map((tool) => {
                 const category = categoryMap[tool.category];
-                const content = (
-                  <>
+                return (
+                  <Link
+                    className="rw"
+                    href={`/tools/${tool.slug}`}
+                    style={{ "--c": category.color } as React.CSSProperties}
+                    key={tool.id}
+                  >
                     <span className="cico">
                       <Icon name={categoryIcons[tool.category]} />
                     </span>
@@ -434,32 +504,8 @@ export function ReactHomePage() {
                       <div className="n">{tool.name}</div>
                       <span className="cat">{category.shortName}</span>
                     </div>
-                    {tool.implementationStatus === "operational" ? (
-                      <Icon name="arrow" size={16} />
-                    ) : (
-                      <span className="rw-status">Coming Soon</span>
-                    )}
-                  </>
-                );
-
-                return tool.implementationStatus === "operational" ? (
-                  <Link
-                    className="rw"
-                    href={`/tools/${tool.slug}`}
-                    style={{ "--c": category.color } as React.CSSProperties}
-                    key={tool.id}
-                  >
-                    {content}
+                    <Icon name="arrow" size={16} />
                   </Link>
-                ) : (
-                  <div
-                    className="rw rw-unavailable"
-                    style={{ "--c": category.color } as React.CSSProperties}
-                    key={tool.id}
-                    aria-label={`${tool.name} is coming soon`}
-                  >
-                    {content}
-                  </div>
                 );
               })}
             </div>
@@ -473,42 +519,37 @@ export function ReactHomePage() {
         <section id="about">
           <div className="wrap">
             <div className="sh">
-              <h2>Built to Make Your Life Easier</h2>
+              <h2>Why Use ToolNest?</h2>
             </div>
             <div className="fx">
               {[
                 [
                   "gift",
-                  "Completely Free",
-                  "Access useful tools without subscriptions.",
-                  "price: free",
+                  "Free to Use",
+                  "Use any available tool without paying for a subscription.",
                 ],
                 [
                   "shield",
-                  "Privacy Focused",
-                  "Designed to process supported tasks directly in your browser.",
-                  "in-browser",
-                ],
-                [
-                  "zap",
-                  "Lightning Fast",
-                  "Lightweight interfaces built for everyday productivity.",
-                  "lightweight UI",
+                  "Browser-Based Processing",
+                  "The tools process supported inputs and files on your device. The site still makes normal web requests to load pages and assets.",
                 ],
                 [
                   "user",
                   "No Account Required",
-                  "Start using tools without unnecessary registration.",
-                  "open → use",
+                  "Open a tool and get started without signing in or creating a profile.",
                 ],
-              ].map(([icon, title, copy, tag]) => (
+                [
+                  "zap",
+                  "Simple, Focused Tools",
+                  "Pick a tool for the task at hand. For example, the Image Compressor lets you adjust quality before you download an image to share elsewhere.",
+                ],
+              ].map(([icon, title, copy]) => (
                 <div className="ft" key={title}>
                   <div className="ti">
                     <Icon name={icon as IconName} size={26} />
                   </div>
                   <h3>{title}</h3>
                   <p>{copy}</p>
-                  <span className="mini">{tag}</span>
                 </div>
               ))}
             </div>
@@ -517,24 +558,24 @@ export function ReactHomePage() {
         <section id="how" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <div className="sh c">
-              <h2>Simple Tools. Instant Results.</h2>
+              <h2>How to Use ToolNest</h2>
             </div>
             <div className="steps">
               {[
                 [
                   "cursor",
                   "Choose a Tool",
-                  "Find the right tool using search or categories.",
+                  "Search for a specific utility or browse the categories. For a list with repeated entries, try Remove Duplicate Lines under Text Tools.",
                 ],
                 [
                   "edit",
                   "Enter Your Data",
-                  "Paste your text, enter information or select a file.",
+                  "Paste text or code, select a supported file, or enter the values your chosen tool needs. Check the tool for supported formats and limits.",
                 ],
                 [
                   "check",
                   "Get Your Results",
-                  "Copy, download or use your results.",
+                  "Run the tool if needed, then review the output. Copy it to your clipboard or download it when that option is available.",
                 ],
               ].map(([icon, title, copy], index) => (
                 <div className="st" key={title}>
@@ -549,7 +590,7 @@ export function ReactHomePage() {
             </div>
           </div>
         </section>
-        <BlogSection />
+        {guides}
         <section id="faq" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <div className="sh c">
@@ -564,12 +605,15 @@ export function ReactHomePage() {
                 >
                   <button
                     aria-expanded={openFaq === index}
+                    aria-controls={`home-faq-answer-${index}`}
                     onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
                   >
                     {question}
                     <Icon name="plus" size={20} />
                   </button>
-                  <p className="qa">{answer}</p>
+                  <p className="qa" id={`home-faq-answer-${index}`}>
+                    {answer}
+                  </p>
                 </div>
               ))}
             </div>
@@ -578,10 +622,10 @@ export function ReactHomePage() {
         <section style={{ padding: 0 }}>
           <div className="wrap">
             <div className="cta">
-              <h2>Everything You Need to Work Smarter.</h2>
+              <h2>Find the Right Tool for Your Next Task</h2>
               <p>
-                Explore free online tools designed to simplify your everyday
-                digital tasks.
+                Explore ToolNest&apos;s collection of free online tools and
+                choose the utility that fits your task.
               </p>
               <Link href="/tools" className="btn w">
                 Explore All Tools
@@ -595,154 +639,5 @@ export function ReactHomePage() {
       </main>
       <DesignFooter />
     </div>
-  );
-}
-
-function BlogSection() {
-  const posts = [
-    [
-      "developer",
-      "How to Format and Validate JSON Like a Pro",
-      "Learn how clean formatting and validation help you catch errors early and read data with ease.",
-      "5 min read",
-    ],
-    [
-      "text",
-      "10 Essential Online Tools for Content Creators",
-      "A practical shortlist of utilities that speed up writing, editing and publishing workflows.",
-      "6 min read",
-    ],
-    [
-      "seo",
-      "A Beginner’s Guide to Website Meta Tags",
-      "Understand which meta tags matter, what they do, and how to write them for search and sharing.",
-      "4 min read",
-    ],
-  ] as const;
-  return (
-    <section id="blog" style={{ paddingTop: 0 }}>
-      <div className="wrap">
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-            gap: 16,
-            flexWrap: "wrap",
-            marginBottom: 48,
-          }}
-        >
-          <div className="sh" style={{ margin: 0 }}>
-            <h2>Learn, Explore and Work Smarter</h2>
-          </div>
-          <Link href="/blog" className="btn">
-            View All Articles
-          </Link>
-        </div>
-        <div className="bg3">
-          {posts.map(([categoryId, title, copy, time], index) => {
-            const category = categoryMap[categoryId];
-            return (
-              <article
-                className="post"
-                style={{ "--c": category.color } as React.CSSProperties}
-                key={title}
-              >
-                <BlogArt index={index} />
-                <div className="bd">
-                  <div className="meta">
-                    <b>{category.shortName}</b>
-                    <span>{time}</span>
-                  </div>
-                  <h3>{title}</h3>
-                  <p>{copy}</p>
-                  <span className="rd">
-                    Read Article <Icon name="arrow" size={16} />
-                  </span>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function BlogArt({ index }: { index: number }) {
-  if (index === 0)
-    return (
-      <svg
-        className="th"
-        viewBox="0 0 400 200"
-        preserveAspectRatio="xMidYMid slice"
-        role="img"
-        aria-label="Abstract illustration"
-      >
-        <rect width="400" height="200" fill="var(--sub)" />
-        <g fill="#4F46E5">
-          <rect x="60" y="34" width="120" height="14" rx="7" />
-          <rect x="84" y="62" width="170" height="14" rx="7" opacity=".7" />
-          <rect x="84" y="90" width="110" height="14" rx="7" fill="#8B5CF6" />
-          <rect x="108" y="118" width="190" height="14" rx="7" opacity=".5" />
-          <rect x="60" y="146" width="80" height="14" rx="7" />
-        </g>
-        <circle cx="330" cy="60" r="34" fill="#8B5CF6" opacity=".25" />
-      </svg>
-    );
-  if (index === 1)
-    return (
-      <svg
-        className="th"
-        viewBox="0 0 400 200"
-        preserveAspectRatio="xMidYMid slice"
-        role="img"
-        aria-label="Abstract illustration"
-      >
-        <rect width="400" height="200" fill="var(--sub)" />
-        <circle cx="150" cy="100" r="62" fill="#9333EA" opacity=".25" />
-        <circle cx="220" cy="100" r="62" fill="#4F46E5" opacity=".25" />
-        <circle cx="290" cy="100" r="62" fill="#059669" opacity=".25" />
-        <g fill="none" stroke="var(--p)" strokeWidth="3" strokeLinecap="round">
-          <path d="M120 100h60M190 80v40M250 100h80" />
-        </g>
-      </svg>
-    );
-  return (
-    <svg
-      className="th"
-      viewBox="0 0 400 200"
-      preserveAspectRatio="xMidYMid slice"
-      role="img"
-      aria-label="Abstract illustration"
-    >
-      <rect width="400" height="200" fill="var(--sub)" />
-      <rect
-        x="70"
-        y="32"
-        width="260"
-        height="136"
-        rx="14"
-        fill="var(--card)"
-        stroke="var(--bd)"
-        strokeWidth="2"
-      />
-      <path d="M70 62h260" stroke="var(--bd)" strokeWidth="2" />
-      <g fill="#8B5CF6">
-        <circle cx="92" cy="47" r="5" />
-        <circle cx="110" cy="47" r="5" opacity=".6" />
-      </g>
-      <g fontFamily="JetBrains Mono,monospace" fontSize="12" fill="var(--m)">
-        <text x="92" y="92">
-          &lt;title&gt;
-        </text>
-        <text x="92" y="116" fill="#059669">
-          &lt;meta name=&quot;…&quot;&gt;
-        </text>
-        <text x="92" y="140">
-          &lt;link rel=&quot;…&quot;&gt;
-        </text>
-      </g>
-    </svg>
   );
 }

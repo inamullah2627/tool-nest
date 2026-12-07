@@ -1393,7 +1393,8 @@ a.bc:hover .go svg,
   color: var(--b);
   transition: 0.2s;
 }
-.tabs button[aria-selected="true"] {
+.tabs button[aria-selected="true"],
+.home-tool-filters button[aria-pressed="true"] {
   background: var(--card);
   color: var(--p);
   box-shadow: var(--sh);
@@ -2544,6 +2545,42 @@ a.bc:hover .go svg,
   max-width: 260px;
 }
 /* blog */
+.page-home #blog {
+  padding-top: 0;
+}
+.home-guides-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 48px;
+}
+.home-guides-heading .sh {
+  margin: 0;
+}
+@media (max-width: 360px) {
+  .page-home .hero h1 {
+    font-size: 32px;
+  }
+}
+.home-guide-image {
+  position: relative;
+}
+.home-guide-image img {
+  object-fit: cover;
+}
+.page-home #blog .post .meta {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px 12px;
+}
+.page-home #blog .post .meta b {
+  color: var(--b);
+}
+.page-home #blog .rd {
+  align-self: flex-start;
+}
 .bg3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
