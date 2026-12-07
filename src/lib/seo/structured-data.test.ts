@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { tools } from "../../data/tools";
 import {
   buildBreadcrumbSchema,
@@ -60,5 +60,31 @@ describe("structured data", () => {
         },
       ],
     });
+  });
+
+  it("uses the configured origin for operational PDF Merger structured data", async () => {
+    const origin = "https://toolnest-audit.invalid";
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", origin);
+    vi.resetModules();
+    try {
+      const { buildWebApplicationSchema, buildBreadcrumbSchema } =
+        await import("./structured-data");
+      const tool = tools.find((item) => item.slug === "pdf-merger")!;
+      const path = "/tools/pdf-merger";
+      expect(tool.implementationStatus).toBe("operational");
+      expect(buildWebApplicationSchema(tool)).toMatchObject({
+        name: "PDF Merger",
+        url: origin + path,
+        provider: { "@id": origin + "/#organization" },
+        offers: { price: 0 },
+      });
+      expect(
+        buildBreadcrumbSchema([{ name: tool.name, path }]).itemListElement[0]
+          .item,
+      ).toBe(origin + path);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 });

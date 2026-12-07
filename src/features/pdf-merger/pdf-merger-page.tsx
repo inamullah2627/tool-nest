@@ -1,25 +1,304 @@
-"use client";
-import Link from "next/link";
-import {useState} from "react";
-import {Icon,type IconName} from "@/components/design/icon";
-import {ToolPageLayout} from "@/components/tools/tool-page-layout";
-import {tools} from "@/data/tools";
-import {PdfMergerWorkspace} from "./pdf-merger-workspace";
-import {JsonLd} from "@/components/seo/json-ld";
-import {buildFaqPageSchema} from "@/lib/seo/structured-data";
-const tool=tools.find(x=>x.slug==="pdf-merger")!;
-const steps:Array<[IconName,string,string]>=[["upload","Select Your PDF Files","Choose two or more PDF documents from your device or drag and drop them into the upload area."],["list","Arrange Your Documents","Reorder documents, select the pages you want to include and adjust page rotation if needed."],["download","Merge and Download","Combine the selected documents and download your merged PDF file."]];
-const features:Array<[IconName,string,string]>=[["layers","Merge Multiple PDF Files","Combine up to 20 PDF documents into one file."],["swap","Drag-and-Drop File Reordering","Reorder with drag and drop, or with accessible move buttons."],["list","Custom Page Selection","Include all pages, a custom range, or only odd or even pages."],["eye","PDF Preview and Rotation","Preview documents and rotate them before merging."],["file","Preserve Original Page Sizes","Pages are copied without stretching, cropping or rasterizing."],["shieldCheck","Browser-Based Processing","Designed so your PDFs are processed in your browser."]];
-const examples:Array<[IconName,string,string]>=[["file","Combine multiple invoices into one PDF","invoice-jan.pdf (2 pages) · invoice-feb.pdf (2 pages) · invoice-mar.pdf (3 pages)"],["layers","Merge reports and supporting documents","report.pdf (12 pages) · appendix-a.pdf (5 pages)"],["image","Combine scanned documents","scan-001.pdf (1 page) · scan-002.pdf (1 page) · scan-003.pdf (2 pages)"],["edit","Merge academic assignments","cover-page.pdf (1 page) · essay.pdf (8 pages) · references.pdf (2 pages)"],["user","Combine resumes, cover letters and certificates","cover-letter.pdf (1 page) · resume.pdf (2 pages) · certificate.pdf (1 page)"],["shieldCheck","Organize contracts and business documents","agreement.pdf (6 pages) · schedule.pdf (3 pages) · terms.pdf (4 pages)"]];
-const related:Array<[string,string,IconName,string]>=[["PDF Splitter","Separate PDF pages.","scissors","PDF Management"],["PDF Compressor","Reduce PDF file size.","min","Compression"],["PDF Page Organizer","Rearrange PDF pages.","grid","PDF Management"],["PDF to JPG","Convert PDF pages into images.","image","Conversion"],["JPG to PDF","Convert JPG images into a PDF document.","file","Conversion"]];
-const faqs=[['What is a PDF Merger?','A PDF merger combines pages from several PDF documents into one PDF file.'],['How do I combine multiple PDF files into one?','Select or drag in two or more PDFs, arrange them, choose any pages to include, then click Merge PDFs and download the result.'],['Can I merge PDF files for free?','Yes. This tool is free to use and does not require registration.'],['How many PDF files can I merge at once?','Up to 20 files per batch, with a limit of 25 MB per file and 100 MB combined. There are also page-count safety limits.'],['Can I change the order of PDF files before merging?','Yes. Drag documents, use the move buttons, or sort by name, size or page count.'],['Can I merge only selected pages from a PDF?','Yes. Choose all pages, a custom range, or odd or even pages for each document.'],['Can I rotate PDF pages before merging?','Yes. Rotate each document in 90° steps without changing the original file.'],['Does merging PDFs reduce document quality?','Pages are copied without conversion to images, so page content is not re-encoded.'],['Can I merge PDFs with different page sizes?','Yes. Each page keeps its original size and orientation.'],['Can I merge password-protected PDF files?','No. Encrypted or password-protected PDFs are rejected.'],['Will merging PDFs reduce their file size?','Not necessarily. Merging is not compression, so the result may be larger or smaller.'],['Are digital signatures preserved when merging PDFs?','They may not be. Signatures, forms, bookmarks and attachments may not carry over.'],['Can I merge PDFs on my mobile device?','Yes, where the browser supports it, though large files may be slow on some devices.'],['Do I need Adobe Acrobat to merge PDF files?','No. The tool runs in your web browser.'],['Are my PDF files uploaded to a server?','No. PDF inspection, preview and merging happen locally in your browser.'],['Can I merge PDF files without creating an account?','Yes. No account or registration is required.']] as const;
-export function PdfMergerPage(){const[open,setOpen]=useState(0);return <ToolPageLayout tool={tool} icon="layers" heading="PDF Merger" description="Merge multiple PDF files into one document. Arrange files in your preferred order and combine them using our free, secure, browser-based PDF Merger." trustItems={["Free to Use","No Registration Required","Browser-Based Processing"]}>
- <PdfMergerWorkspace/>
- <section className="tool-section"><div className="wrap"><div className="sh c"><h2>How to Merge PDF Files Online</h2></div><div className="steps">{steps.map(([icon,title,text],i)=><div className="st" key={title}><div className="nm"><Icon name={icon} size={28}/><b>0{i+1}</b></div><h3>{title}</h3><p>{text}</p></div>)}</div></div></section>
- <section className="tool-section"><div className="wrap"><div className="sh c"><h2>Powerful PDF Merging Features</h2></div><div className="features-grid">{features.map(([icon,title,text])=><article className="feature-card" key={title}><span className="cico"><Icon name={icon}/></span><h3>{title}</h3><p>{text}</p></article>)}</div></div></section>
- <section className="tool-section pdf-examples"><div className="wrap"><div className="sh c"><h2>Common PDF Merging Examples</h2></div><div className="features-grid">{examples.map(([icon,title,text])=><article className="feature-card" key={title}><span className="cico"><Icon name={icon}/></span><h3>{title}</h3><p className="pdf-example-files">{text}</p></article>)}</div><p className="pdf-example-note">These file names and page counts are illustrative examples, not documents you have uploaded.</p></div></section>
- <section className="tool-section"><div className="wrap"><div className="pdf-education"><h2>Understanding PDF Merging</h2><h3>What Is a PDF Merger?</h3><p>A PDF merger combines the pages of several PDF documents into one PDF file, in the order you choose.</p><h3>How to Combine PDF Files Online</h3><p>Select your PDF files, arrange them in the order you want, choose which pages to include, then merge and download the result. Everything happens in your browser.</p><h3>How to Merge PDFs in a Specific Order</h3><p>Drag documents into position, or use the move buttons and sorting options. Documents appear in the merged PDF in the same order they are listed.</p><h3>How to Merge Selected Pages from Multiple PDFs</h3><p>Open a document&apos;s page selection and choose all pages, a custom range such as <code>1-5, 8, 10-12</code>, or odd or even pages. Each page is included once, in its original order.</p><h3>Can You Merge PDFs Without Losing Quality?</h3><p>This tool copies pages into the new document rather than converting them to images, so page content is not re-encoded or rasterized. Advanced document-level features may not be preserved.</p><h3>How to Combine PDF Files Without Adobe Acrobat</h3><p>A browser-based merger lets you combine PDFs without installing desktop PDF editing software.</p><h3>PDF Merger vs. PDF Compressor</h3><p>A merger joins documents together. A compressor reduces the size of a PDF. Merging does not compress files, so the result can be larger or smaller than the originals.</p><h3>Common Uses of a PDF Merger</h3><ul><li>Business documentation</li><li>Academic assignments</li><li>Job applications</li><li>Invoices and receipts</li><li>Project reports</li><li>Personal records</li><li>Scanned documents</li></ul><h3>Best Practices for Merging PDF Documents</h3><p>Review the page order, keep your original files, check the output page count, and confirm that any important features still work after merging.</p><div className="callout"><Icon name="info" size={20}/><p>Password-protected or encrypted PDFs cannot be merged here, because this tool does not unlock or bypass encryption.</p></div></div></div></section>
- <section className="tool-section"><div className="wrap"><div className="related-heading"><div className="sh"><h2>Related PDF Tools</h2></div><Link className="btn" href="/tools/category/pdf">View All PDF Tools</Link></div><div className="pdf-related-grid">{related.map(([title,text,icon,group])=><article className="tc" key={title}><div className="top"><span className="cico"><Icon name={icon}/></span><span className="soon">Coming Soon</span></div><h3>{title}</h3><p>{text}</p><span className="cat">{group}</span></article>)}</div></div></section>
- <section className="tool-section"><div className="wrap"><div className="sh c"><JsonLd data={buildFaqPageSchema(faqs)}/><h2>PDF Merger FAQs</h2></div><div className="faq">{faqs.map(([q,a],i)=><div className={`qi ${open===i?"open":""}`} key={q}><button aria-expanded={open===i} onClick={()=>setOpen(open===i?-1:i)}>{q}<Icon name="plus" size={20}/></button><p className="qa">{a}</p></div>)}</div></div></section>
- <section className="tool-cta"><div className="wrap"><div className="cta"><span className="mono-d category-mono-left">{'{ }'}</span><span className="mono-d category-mono-right">{'</>'}</span><h2>Explore More PDF Tools</h2><p>Discover free online utilities that help you merge, split, compress, convert and organize PDF documents.</p><Link className="btn w" href="/tools/category/pdf">Explore PDF Tools</Link><Link className="sl" href="/tools">View All Tools</Link></div></div></section>
- </ToolPageLayout>}
+﻿import Link from "next/link";
+import { Icon } from "@/components/design/icon";
+import { JsonLd } from "@/components/seo/json-ld";
+import { ToolPageLayout } from "@/components/tools/tool-page-layout";
+import { plannedCategoryTools, tools } from "@/data/tools";
+import { buildFaqPageSchema } from "@/lib/seo/structured-data";
+import { PdfMergerWorkspace } from "./pdf-merger-workspace";
+
+const tool = tools.find((item) => item.slug === "pdf-merger")!;
+const planned = plannedCategoryTools.filter(
+  (item) =>
+    item.category === "pdf" &&
+    !tools.some(
+      (entry) =>
+        entry.slug === item.slug &&
+        entry.implementationStatus === "operational",
+    ),
+);
+
+export const pdfMergerFaq = [
+  [
+    "What is a PDF merger?",
+    "A PDF merger takes pages from separate PDF files and puts them into one document. You can combine complete files or keep only the pages you need from each.",
+  ],
+  [
+    "How do I combine multiple PDF files into one document?",
+    "Add at least two PDFs, put the source files in order, and check the Merge Summary. Select Merge PDFs, then preview or download the new file.",
+  ],
+  [
+    "Can I merge PDF files online for free without an account?",
+    "Yes. ToolNest’s PDF merger is free to use and requires no registration.",
+  ],
+  [
+    "How many PDF files and pages can I merge at once?",
+    "Add 2–20 PDFs. Each can contain up to 1,000 original pages and be up to 25 MiB. The full batch can contain up to 3,000 original pages and 100 MiB.",
+  ],
+  [
+    "Can I change the order of PDF documents before merging?",
+    "Yes. Drag the document rows, use their move buttons, or sort by filename, size, or original page count. Reverse Order flips the document list.",
+  ],
+  [
+    "Can I merge only selected pages from each PDF?",
+    "Yes. Open Page selection on any document and choose a custom range, Odd Pages, or Even Pages. Other documents can keep their own settings.",
+  ],
+  [
+    "How do custom PDF page ranges work?",
+    "Use commas between page numbers and an ASCII hyphen for an ascending range. The selection 3,1,5,3 produces pages 3, 1, and 5 in that order. Repeated pages are included once.",
+  ],
+  [
+    "Can I merge only odd or even PDF pages?",
+    "Yes. Counting starts at page 1 in each source, regardless of any printed page numbers or custom PDF labels. A one-page document has no even pages.",
+  ],
+  [
+    "Can I rotate PDF pages before merging?",
+    "Yes. Each rotation adds a 90-degree turn to all selected pages from that document. The original file remains untouched.",
+  ],
+  [
+    "Does merging PDFs reduce document quality?",
+    "ToolNest copies PDF pages without converting them to images. This keeps existing text and graphics as PDF content. Document-level features can change or be lost.",
+  ],
+  [
+    "Can I combine PDFs with different page sizes?",
+    "Yes. Portrait, landscape, and other page sizes can coexist in the output. The merger keeps the original page dimensions.",
+  ],
+  [
+    "Can I merge password-protected PDF files?",
+    "No. Encrypted and password-protected PDFs are unsupported. Use an unencrypted source that you are authorized to use.",
+  ],
+  [
+    "Will merging PDFs reduce their file size?",
+    "The output may be larger or smaller than the combined inputs. The result depends on the pages and resources copied into the new PDF.",
+  ],
+  [
+    "Are forms, bookmarks and digital signatures preserved?",
+    "Interactive forms, bookmarks, and internal links may be lost or stop working. A newly generated PDF cannot be relied upon to preserve the validity of an original digital signature.",
+  ],
+  [
+    "Are my PDF files uploaded to a server?",
+    "No. File inspection, preview, and merging run in your browser. Downloading saves the result from that browser session to your device.",
+  ],
+  [
+    "Can I merge PDFs on my phone without Adobe Acrobat?",
+    "Yes, with a supported browser and enough memory for the batch. Try fewer or smaller PDFs if previewing or merging a large batch is slow.",
+  ],
+] as const;
+
+export function PdfMergerPage() {
+  return (
+    <ToolPageLayout
+      tool={tool}
+      icon="layers"
+      heading="Free Online PDF Merger"
+      description="Use this free PDF merger to combine two or more documents in the order you choose. Keep entire files or pick the pages you need, then preview and download a single PDF. ToolNest reads and merges the files in your browser without uploading them to a processing server."
+      trustItems={[
+        "Free to Use",
+        "No Registration Required",
+        "Browser-Based Processing",
+      ]}
+    >
+      <PdfMergerWorkspace />
+      <section className="tool-section">
+        <div className="wrap">
+          <div className="sh c">
+            <h2>How to Merge PDF Files Online</h2>
+          </div>
+          <div className="pdf-education">
+            <ol>
+              <li>
+                Add at least two supported PDF documents from your device.
+              </li>
+              <li>
+                Arrange the source documents in the order you want them to
+                appear.
+              </li>
+              <li>
+                Choose all pages, a custom range, odd pages, or even pages for
+                each source.
+              </li>
+              <li>
+                Apply any rotation and set the output filename or optional PDF
+                metadata.
+              </li>
+              <li>
+                Open a source preview if you need to check its page numbers or
+                orientation.
+              </li>
+              <li>Select Merge PDFs and wait for the result.</li>
+              <li>Preview the merged PDF or download it to your device.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+      <section className="tool-section">
+        <div className="wrap pdf-education">
+          <h2>Combine Multiple PDF Files into One Document</h2>
+          <p>
+            The document at the top of the list contributes its selected pages
+            first. Each source then contributes its own selection, in order.
+            Check the document order and total selected pages in Merge Summary
+            before you combine the files. Give the result a recognizable
+            filename if you plan to send it or file it alongside the originals.
+          </p>
+          <h2>Merge Selected PDF Pages and Custom Page Ranges</h2>
+          <p>
+            Choose Custom Page Range for a source and enter page numbers such as{" "}
+            <code>1-4, 8, 10-12</code>. Ranges include both endpoints. The
+            merger follows the order you enter, so <code>3,1,5,3</code> adds
+            pages 3, 1, and 5. A page is kept at its first occurrence, even if
+            two ranges overlap. An invalid entry blocks the whole selection
+            until corrected.
+          </p>
+          <p>
+            Odd and even selections count physical page positions from the start
+            of each PDF. If a document has just one page, choose All Pages or
+            Odd Pages to include it.
+          </p>
+          <h2>Reorder, Sort and Rotate PDF Documents</h2>
+          <p>
+            Drag a document row or use the move buttons. On the reorder handle,
+            press <kbd>Alt</kbd> with the Up or Down arrow. Sorting works well
+            for consistently named files, and Reverse Order flips the current
+            document list. Use the rotation buttons if a scan came in sideways.
+            A rotation applies to all selected pages from that source.
+          </p>
+          <h2>Preview Your PDFs Before and After Merging</h2>
+          <p>
+            The source preview browses the whole document, which helps you find
+            the physical page numbers for a range. Use Previous, Next, and zoom
+            to inspect a page. After merging, open Preview Merged PDF to check
+            the final order and orientation before downloading. Fullscreen is
+            available in browsers that support it.
+          </p>
+          <h2>Merge PDF Files Without Uploading</h2>
+          <p>
+            ToolNest reads, previews, and combines your documents in the active
+            browser tab. The merger does not send PDF content to a processing
+            service or save a document history. Keep your original files and
+            download the result before closing the workspace.
+          </p>
+          <h2>Does Merging PDFs Affect Document Quality?</h2>
+          <p>
+            The merger copies PDF pages as PDF content. Existing text, vector
+            artwork and images stay in their page format, and mixed page sizes
+            keep their original dimensions. The result is a new PDF. Bookmarks,
+            form behavior, internal links, attachments, accessibility tags and
+            original metadata can be lost. Keep the original when you need its
+            signatures or document-level features.
+          </p>
+          <p>
+            You can set a new title, author, subject, and keywords under
+            Document Metadata. These values describe the downloaded PDF. The
+            merger can produce a larger or smaller file depending on the pages
+            and resources it copies.
+          </p>
+          <h2>PDF Merger Limits and Supported Files</h2>
+          <p>
+            Add at least two and up to 20 readable PDFs. Each file can be up to
+            25 MiB and contain up to 1,000 original pages. The combined limit is
+            100 MiB and 3,000 original pages, even when you select only a few
+            pages to copy.
+          </p>
+          <p>
+            Empty, zero-page, encrypted and unreadable PDFs are rejected. Large
+            scans and complex documents can take longer or need more memory,
+            especially on a phone.
+          </p>
+          <h2>Practical PDF Merging Examples</h2>
+          <h3>Put monthly invoices in order</h3>
+          <p>
+            Place January, February, then March in the list and leave each on
+            All Pages. The result follows that sequence, even if the files
+            arrived in a different order.
+          </p>
+          <h3>Add selected appendix pages</h3>
+          <p>
+            Put the report first and choose <code>1-4</code>. Put the appendix
+            second and choose <code>2,5,6</code>. The result has seven pages,
+            with four report pages followed by the three appendix pages.
+          </p>
+          <h3>Bring a specific page to the front</h3>
+          <p>
+            Use <code>3,1,5,3</code> on a five-page source to lead with page 3,
+            then follow it with pages 1 and 5. The second appearance of page 3
+            is ignored.
+          </p>
+          <h3>Choose odd and even pages from separate files</h3>
+          <p>
+            For two four-page sources, choose Odd Pages on the first and Even
+            Pages on the second. The result contains pages 1 and 3 from the
+            first, then pages 2 and 4 from the second.
+          </p>
+          <h3>Pair a portrait scan with a landscape diagram</h3>
+          <p>
+            Rotate the source with the sideways scan if needed. The two pages
+            can keep different dimensions in the same PDF, so the diagram need
+            not be resized to match the scan.
+          </p>
+        </div>
+      </section>
+      <section className="tool-section">
+        <div className="wrap">
+          <JsonLd data={buildFaqPageSchema(pdfMergerFaq)} />
+          <div className="sh c">
+            <h2>Frequently Asked Questions</h2>
+          </div>
+          <div className="faq pdf-faq">
+            {pdfMergerFaq.map(([question, answer], index) => (
+              <details className="qi" key={question} open={index === 0}>
+                <summary>
+                  {question}
+                  <Icon name="plus" size={20} />
+                </summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+      {planned.length > 0 && (
+        <section className="tool-section">
+          <div className="wrap">
+            <div className="related-heading">
+              <div className="sh">
+                <h2>Related PDF Tools</h2>
+              </div>
+              <Link className="btn" href="/tools/category/pdf">
+                View PDF Tools
+              </Link>
+            </div>
+            <div className="pdf-related-grid">
+              {planned.map((item) => (
+                <article className="tc" key={item.id}>
+                  <div className="top">
+                    <span className="cico">
+                      <Icon name="file" />
+                    </span>
+                    <span className="soon">Coming Soon</span>
+                  </div>
+                  <h3>{item.name}</h3>
+                  <p>{item.shortDescription}</p>
+                  <span className="cat">{item.group}</span>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+      <section className="tool-cta">
+        <div className="wrap">
+          <div className="cta">
+            <h2>Explore ToolNest</h2>
+            <p>Find the PDF Merger and see which PDF utilities are planned.</p>
+            <Link className="btn w" href="/tools/category/pdf">
+              Explore PDF Tools
+            </Link>
+            <Link className="sl" href="/tools">
+              View All Tools
+            </Link>
+          </div>
+        </div>
+      </section>
+    </ToolPageLayout>
+  );
+}
