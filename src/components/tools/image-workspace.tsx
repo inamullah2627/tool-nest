@@ -87,7 +87,7 @@ export function ImageWorkspacePanel({
   className?: string;
 }) {
   return (
-    <section className={`image-panel ${className}`}>
+    <section className={`image-panel ${className}`} aria-label={title}>
       <header>
         <b>{title}</b>
         {action}

@@ -1076,7 +1076,7 @@ const reduceImageSizeArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "A dedicated compressor can combine resizing, format conversion, quality adjustment, and metadata removal in one workflow. ToolNest lists an Image Compressor in its image-tools catalog, but its processing interface is still planned. Until it is operational, use a trusted local image editor or an established compressor that clearly explains how files are handled.",
+      "ToolNest's operational Image Compressor handles static JPG, PNG, and WebP files locally in your browser. You can adjust JPG or WebP quality, request a best-effort target size, resize images, process up to 20 files, and compare measured results before downloading. Browser re-encoding generally does not retain original EXIF or GPS metadata, while an unchanged original retained because it is smaller may keep that metadata.",
     ],
   },
   { type: "tool-cta", toolId: "image-compressor" },

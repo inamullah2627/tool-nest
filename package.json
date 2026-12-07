@@ -18,7 +18,8 @@
     "qa:json": "node scripts/json-formatter-qa.mjs",
     "qa:html": "node scripts/html-formatter-qa.mjs",
     "qa:word-counter": "node scripts/word-counter-qa.mjs",
-    "qa:meta-tags": "node scripts/meta-tag-generator-qa.mjs"
+    "qa:meta-tags": "node scripts/meta-tag-generator-qa.mjs",
+    "qa:image-compressor": "node scripts/image-compressor-qa.mjs"
   },
   "dependencies": {
     "csso": "^5.0.5",

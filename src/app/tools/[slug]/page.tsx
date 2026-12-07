@@ -39,7 +39,10 @@ export async function generateMetadata({
   const tool = implementedTools.find((item) => item.slug === slug);
   if (!tool) return {};
   return {
-    title: tool.seo.title,
+    title:
+      slug === "image-compressor"
+        ? { absolute: tool.seo.title }
+        : tool.seo.title,
     description: tool.seo.description,
     alternates: { canonical: `/tools/${tool.slug}` },
     openGraph: {

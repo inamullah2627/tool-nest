@@ -83,6 +83,58 @@ export function inspectImageHeader(bytes: Uint8Array): ImageHeader {
   };
 }
 
+export async function inspectImageFileHeader(file: Blob): Promise<ImageHeader> {
+  const initial = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const basic = inspectImageHeader(initial);
+  if (basic.format === "png") {
+    let offset = 8;
+    while (offset + 12 <= file.size) {
+      const header = new Uint8Array(
+        await file.slice(offset, offset + 8).arrayBuffer(),
+      );
+      if (header.length < 8) break;
+      const view = new DataView(
+        header.buffer,
+        header.byteOffset,
+        header.byteLength,
+      );
+      const length = view.getUint32(0, false);
+      const type = ascii(header, 4, 4);
+      if (type === "acTL") return { format: "png", animated: true };
+      if (type === "IDAT" || type === "IEND") break;
+      const next = offset + 12 + length;
+      if (!Number.isSafeInteger(next) || next <= offset || next > file.size)
+        break;
+      offset = next;
+    }
+    return { format: "png", animated: false };
+  }
+  if (basic.format === "webp") {
+    let offset = 12;
+    while (offset + 8 <= file.size) {
+      const header = new Uint8Array(
+        await file.slice(offset, offset + 9).arrayBuffer(),
+      );
+      if (header.length < 8) break;
+      const type = ascii(header, 0, 4);
+      const view = new DataView(
+        header.buffer,
+        header.byteOffset,
+        header.byteLength,
+      );
+      const size = view.getUint32(4, true);
+      if (type === "ANIM" || (type === "VP8X" && Boolean(header[8] & 0x02)))
+        return { format: "webp", animated: true };
+      const next = offset + 8 + size + (size % 2);
+      if (!Number.isSafeInteger(next) || next <= offset || next > file.size)
+        break;
+      offset = next;
+    }
+    return { format: "webp", animated: false };
+  }
+  return basic;
+}
+
 export function validateImageFile(file: Pick<File, "name" | "size">) {
   if (file.size <= 0) return "The selected file is empty.";
   if (file.size > MAX_IMAGE_BYTES)
@@ -160,6 +212,60 @@ export function shouldRetainOriginal(
   return sameFormat && sameDimensions && outputBytes >= originalBytes;
 }
 
+export function targetReachedForBlob(
+  blob: Pick<Blob, "size">,
+  targetBytes: number,
+) {
+  return targetBytes > 0 && blob.size <= targetBytes;
+}
+
+export function finalizeEncodedBlob(
+  original: Blob,
+  encoded: Blob,
+  options: {
+    preventLargerOutput: boolean;
+    sameFormat: boolean;
+    sameDimensions: boolean;
+    targetBytes?: number;
+  },
+) {
+  const retainedOriginal =
+    options.preventLargerOutput &&
+    shouldRetainOriginal(
+      original.size,
+      encoded.size,
+      options.sameFormat,
+      options.sameDimensions,
+    );
+  const blob = retainedOriginal ? original : encoded;
+  return {
+    blob,
+    retainedOriginal,
+    targetReached:
+      options.targetBytes === undefined
+        ? true
+        : targetReachedForBlob(blob, options.targetBytes),
+  };
+}
+
+interface EncodedCandidate {
+  blob: Blob;
+  quality: number;
+}
+
+export function selectTargetCandidate(
+  candidates: EncodedCandidate[],
+  targetBytes: number,
+) {
+  const withinTarget = candidates
+    .filter((candidate) => candidate.blob.size <= targetBytes)
+    .sort((a, b) => b.quality - a.quality || b.blob.size - a.blob.size);
+  if (withinTarget.length) return withinTarget[0];
+  return [...candidates].sort(
+    (a, b) => a.blob.size - b.blob.size || b.quality - a.quality,
+  )[0];
+}
+
 function canvasToBlob(
   canvas: HTMLCanvasElement,
   mime: string,
@@ -212,63 +318,73 @@ export async function compressDecodedImage(
   const format =
     settings.outputFormat === "keep" ? sourceFormat : settings.outputFormat;
   const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext("2d", { alpha: format !== "jpeg" });
-  if (!context) throw new Error("Canvas is unavailable in this browser.");
-  if (format === "jpeg") {
-    context.fillStyle = settings.backgroundColor || "#ffffff";
-    context.fillRect(0, 0, width, height);
-  }
-  context.imageSmoothingEnabled = true;
-  context.imageSmoothingQuality = "high";
-  context.drawImage(source, 0, 0, width, height);
-  signal?.throwIfAborted();
-  const mime = mimeFor(format);
-  let blob: Blob;
-  let targetReached = true;
-  if (
-    format !== "png" &&
-    settings.mode === "target" &&
-    settings.targetBytes > 0
-  ) {
-    let low = 0.1;
-    let high = Math.max(low, settings.quality / 100);
-    let best = await canvasToBlob(canvas, mime, high);
-    for (let iteration = 0; iteration < 7; iteration += 1) {
-      signal?.throwIfAborted();
-      const quality = (low + high) / 2;
-      const candidate = await canvasToBlob(canvas, mime, quality);
-      if (candidate.size <= settings.targetBytes) {
-        best = candidate;
-        low = quality;
-      } else {
-        if (candidate.size < best.size) best = candidate;
-        high = quality;
-      }
+  try {
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d", { alpha: format !== "jpeg" });
+    if (!context) throw new Error("Canvas is unavailable in this browser.");
+    if (format === "jpeg") {
+      context.fillStyle = settings.backgroundColor || "#ffffff";
+      context.fillRect(0, 0, width, height);
     }
-    blob = best;
-    targetReached = blob.size <= settings.targetBytes;
-  } else {
-    blob = await canvasToBlob(
-      canvas,
-      mime,
-      format === "png" ? undefined : settings.quality / 100,
-    );
-    if (settings.mode === "target" && settings.targetBytes > 0)
-      targetReached = blob.size <= settings.targetBytes;
-  }
-  const sameDimensions = width === sourceWidth && height === sourceHeight;
-  const retainedOriginal =
-    settings.preventLargerOutput &&
-    shouldRetainOriginal(
-      file.size,
-      blob.size,
-      format === sourceFormat,
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(source, 0, 0, width, height);
+    signal?.throwIfAborted();
+    const mime = mimeFor(format);
+    let blob: Blob;
+    if (
+      format !== "png" &&
+      settings.mode === "target" &&
+      settings.targetBytes > 0
+    ) {
+      let low = 0.1;
+      let high = Math.max(low, settings.quality / 100);
+      const candidates: EncodedCandidate[] = [
+        { blob: await canvasToBlob(canvas, mime, high), quality: high },
+      ];
+      for (let iteration = 0; iteration < 7; iteration += 1) {
+        signal?.throwIfAborted();
+        const quality = (low + high) / 2;
+        const candidate = await canvasToBlob(canvas, mime, quality);
+        candidates.push({ blob: candidate, quality });
+        if (candidate.size <= settings.targetBytes) low = quality;
+        else high = quality;
+      }
+      if (
+        !candidates.some(
+          (candidate) => candidate.blob.size <= settings.targetBytes,
+        )
+      ) {
+        signal?.throwIfAborted();
+        candidates.push({
+          blob: await canvasToBlob(canvas, mime, 0.1),
+          quality: 0.1,
+        });
+      }
+      blob = selectTargetCandidate(candidates, settings.targetBytes).blob;
+    } else {
+      blob = await canvasToBlob(
+        canvas,
+        mime,
+        format === "png" ? undefined : settings.quality / 100,
+      );
+    }
+    const sameDimensions = width === sourceWidth && height === sourceHeight;
+    const finalized = finalizeEncodedBlob(file, blob, {
+      preventLargerOutput: settings.preventLargerOutput,
+      sameFormat: format === sourceFormat,
       sameDimensions,
-    );
-  if (retainedOriginal) blob = file;
-  canvas.width = 1;
-  canvas.height = 1;
-  return { blob, width, height, format, retainedOriginal, targetReached };
+      targetBytes:
+        settings.mode === "target" && settings.targetBytes > 0
+          ? settings.targetBytes
+          : undefined,
+    });
+    blob = finalized.blob;
+    const { retainedOriginal, targetReached } = finalized;
+    return { blob, width, height, format, retainedOriginal, targetReached };
+  } finally {
+    canvas.width = 1;
+    canvas.height = 1;
+  }
 }

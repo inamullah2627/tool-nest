@@ -14,7 +14,7 @@ import {
   MAX_IMAGE_SIDE,
   batchReduction,
   compressDecodedImage,
-  inspectImageHeader,
+  inspectImageFileHeader,
   outputFilename,
   reductionPercent,
   validateImageFile,
@@ -69,7 +69,10 @@ function triggerDownload(blob: Blob, name: string) {
   anchor.href = url;
   anchor.download = name;
   anchor.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return {
+    url,
+    timer: window.setTimeout(() => URL.revokeObjectURL(url), 1000),
+  };
 }
 
 async function decode(file: File) {
@@ -88,7 +91,12 @@ async function decode(file: File) {
   const image = new Image();
   image.decoding = "async";
   image.src = url;
-  await image.decode();
+  try {
+    await image.decode();
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  }
   return {
     source: image as CanvasImageSource,
     width: image.naturalWidth,
@@ -176,12 +184,21 @@ export function ImageCompressorWorkspace() {
     null,
   );
   const abortRef = useRef<AbortController | null>(null);
+  const operationRef = useRef(0);
+  const downloadTimersRef = useRef<Array<{ timer: number; url: string }>>([]);
+  const fullscreenTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const fullscreenCloseRef = useRef<HTMLButtonElement | null>(null);
   const itemsRef = useRef(items);
   itemsRef.current = items;
 
   useEffect(
     () => () => {
+      operationRef.current += 1;
       abortRef.current?.abort();
+      downloadTimersRef.current.forEach(({ timer, url }) => {
+        window.clearTimeout(timer);
+        URL.revokeObjectURL(url);
+      });
       for (const item of itemsRef.current) {
         URL.revokeObjectURL(item.url);
         if (item.resultUrl && item.resultUrl !== item.url)
@@ -192,11 +209,21 @@ export function ImageCompressorWorkspace() {
   );
   useEffect(() => {
     if (!fullscreen) return;
+    const trigger = fullscreenTriggerRef.current;
+    fullscreenCloseRef.current?.focus();
     const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFullscreen(false);
+      if (event.key === "Escape") {
+        setFullscreen(false);
+      } else if (event.key === "Tab") {
+        event.preventDefault();
+        fullscreenCloseRef.current?.focus();
+      }
     };
     document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("keydown", close);
+      trigger?.focus();
+    };
   }, [fullscreen]);
 
   const selected = items.find((item) => item.id === selectedId) ?? items[0];
@@ -216,6 +243,7 @@ export function ImageCompressorWorkspace() {
   }
 
   async function addFiles(files: File[]) {
+    const operation = ++operationRef.current;
     setNotice("");
     const appendNotice = (message: string) =>
       setNotice((current) => (current ? `${current}\n${message}` : message));
@@ -234,10 +262,7 @@ export function ImageCompressorWorkspace() {
         continue;
       }
       try {
-        const headerBytes = new Uint8Array(
-          await file.slice(0, 128 * 1024).arrayBuffer(),
-        );
-        const header = inspectImageHeader(headerBytes);
+        const header = await inspectImageFileHeader(file);
         if (header.error || header.animated || !header.format)
           throw new Error(
             header.error ?? "Animated PNG and WebP images are not supported.",
@@ -268,7 +293,7 @@ export function ImageCompressorWorkspace() {
         );
       }
     }
-    if (additions.length) {
+    if (additions.length && operation === operationRef.current) {
       setItems((current) => [...current, ...additions]);
       setSelectedId((current) => current || additions[0].id);
       setStale(false);
@@ -276,6 +301,9 @@ export function ImageCompressorWorkspace() {
   }
 
   function removeItem(id: string) {
+    if (processing) abortRef.current?.abort();
+    operationRef.current += 1;
+    setProcessing(false);
     const item = items.find((entry) => entry.id === id);
     if (item) {
       URL.revokeObjectURL(item.url);
@@ -292,6 +320,7 @@ export function ImageCompressorWorkspace() {
     setNotice("");
     setProcessing(true);
     setStale(false);
+    const operation = ++operationRef.current;
     abortRef.current = new AbortController();
     const targets = onlyId
       ? items.filter((item) => item.id === onlyId)
@@ -310,6 +339,7 @@ export function ImageCompressorWorkspace() {
       let decoded: Awaited<ReturnType<typeof decode>> | undefined;
       try {
         decoded = await decode(item.file);
+        if (operation !== operationRef.current) break;
         setItems((current) =>
           current.map((entry) =>
             entry.id === item.id ? { ...entry, progress: 45 } : entry,
@@ -329,6 +359,10 @@ export function ImageCompressorWorkspace() {
         const resultUrl = result.retainedOriginal
           ? item.url
           : URL.createObjectURL(result.blob);
+        if (operation !== operationRef.current) {
+          if (resultUrl !== item.url) URL.revokeObjectURL(resultUrl);
+          break;
+        }
         setItems((current) =>
           current.map((entry) => {
             if (entry.id !== item.id) return entry;
@@ -346,6 +380,7 @@ export function ImageCompressorWorkspace() {
       } catch (error) {
         const aborted =
           error instanceof DOMException && error.name === "AbortError";
+        if (operation !== operationRef.current) continue;
         setItems((current) =>
           current.map((entry) =>
             entry.id === item.id
@@ -366,6 +401,7 @@ export function ImageCompressorWorkspace() {
         decoded?.close();
       }
     }
+    if (operation !== operationRef.current) return;
     const cancelled = abortRef.current.signal.aborted;
     if (!cancelled) recordRecent("image-compressor");
     else
@@ -377,7 +413,9 @@ export function ImageCompressorWorkspace() {
   }
 
   function clearAll() {
+    operationRef.current += 1;
     abortRef.current?.abort();
+    setProcessing(false);
     items.forEach((item) => {
       URL.revokeObjectURL(item.url);
       if (item.resultUrl && item.resultUrl !== item.url)
@@ -411,10 +449,16 @@ export function ImageCompressorWorkspace() {
       blob: item.result!.blob,
     }));
     if (!files.length) return;
-    triggerDownload(
-      await createImageZip(files),
-      "toolnest-compressed-images.zip",
+    downloadTimersRef.current.push(
+      triggerDownload(
+        await createImageZip(files),
+        "toolnest-compressed-images.zip",
+      ),
     );
+  }
+
+  function downloadResult(blob: Blob, name: string) {
+    downloadTimersRef.current.push(triggerDownload(blob, name));
   }
 
   const selectedReduction =
@@ -431,9 +475,28 @@ export function ImageCompressorWorkspace() {
         selected.result.format,
       )
     : "";
+  const invalidResize =
+    settings.resize &&
+    [settings.width, settings.height].some(
+      (value) =>
+        value !== 0 &&
+        (!Number.isFinite(value) ||
+          !Number.isInteger(value) ||
+          value < 1 ||
+          value > MAX_IMAGE_SIDE),
+    );
+  const invalidTarget =
+    settings.mode === "target" &&
+    (!Number.isFinite(settings.targetBytes) || settings.targetBytes <= 0);
+  const settingsError = invalidResize
+    ? `Width and height must be blank or whole numbers from 1 to ${MAX_IMAGE_SIDE.toLocaleString()}.`
+    : invalidTarget
+      ? "Target size must be a number greater than zero."
+      : "";
   const canCompress =
     items.length > 0 &&
     !processing &&
+    !settingsError &&
     (stale || items.some((item) => !item.result || item.status === "error"));
 
   return (
@@ -493,59 +556,43 @@ export function ImageCompressorWorkspace() {
             </header>
             <div className="image-file-list" aria-label="Selected images">
               {items.map((item) => (
-                <div
-                  key={item.id}
-                  role="button"
-                  tabIndex={0}
-                  aria-pressed={item.id === selected?.id}
-                  className={item.id === selected?.id ? "active" : ""}
-                  onClick={() => setSelectedId(item.id)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      setSelectedId(item.id);
-                    }
-                  }}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.url} alt="" />
-                  <span>
-                    <b>{item.file.name}</b>
-                    <small>
-                      {formatBytes(item.file.size)} · {item.width}×{item.height}
-                    </small>
-                  </span>
-                  <em>
-                    {stale && item.result
-                      ? "Outdated"
-                      : item.status === "processing"
-                        ? `${item.progress}%`
-                        : item.status === "done" && !stale
-                          ? item.result?.retainedOriginal
-                            ? "Already Optimized"
-                            : "Compressed"
-                          : item.status === "error"
-                            ? "Failed"
-                            : "Queued"}
-                  </em>
-                  <span
-                    role="button"
-                    tabIndex={0}
+                <div className="image-file-row" key={item.id}>
+                  <button
+                    key={item.id}
+                    aria-pressed={item.id === selected?.id}
+                    className={item.id === selected?.id ? "active" : ""}
+                    onClick={() => setSelectedId(item.id)}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.url} alt="" />
+                    <span>
+                      <b>{item.file.name}</b>
+                      <small>
+                        {formatBytes(item.file.size)} · {item.width}×
+                        {item.height}
+                      </small>
+                    </span>
+                    <em>
+                      {stale && item.result
+                        ? "Outdated"
+                        : item.status === "processing"
+                          ? `${item.progress}%`
+                          : item.status === "done" && !stale
+                            ? item.result?.retainedOriginal
+                              ? "Already Optimized"
+                              : "Compressed"
+                            : item.status === "error"
+                              ? "Failed"
+                              : "Queued"}
+                    </em>
+                  </button>
+                  <button
+                    className="image-remove-button"
                     aria-label={`Remove ${item.file.name}`}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      removeItem(item.id);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        removeItem(item.id);
-                      }
-                    }}
+                    onClick={() => removeItem(item.id)}
                   >
                     <Icon name="x" size={16} />
-                  </span>
+                  </button>
                 </div>
               ))}
             </div>
@@ -557,339 +604,364 @@ export function ImageCompressorWorkspace() {
               title="Compression Settings"
               className="image-settings-panel"
             >
-              <fieldset className="image-presets">
-                <legend>Compression Preset</legend>
-                {(
-                  [
+              <div
+                inert={processing ? true : undefined}
+                aria-disabled={processing}
+              >
+                <fieldset className="image-presets">
+                  <legend>Compression Preset</legend>
+                  {(
                     [
-                      90,
-                      "High Quality",
-                      "Prioritize visual quality. Suggested quality: 90%.",
-                    ],
-                    [
-                      75,
-                      "Balanced",
-                      "Balance image quality and file size. Suggested quality: 75%.",
-                    ],
-                    [
-                      50,
-                      "Maximum Compression",
-                      "Prioritize smaller file sizes. Suggested quality: 50%.",
-                    ],
-                  ] as const
-                ).map(([quality, label, note]) => (
-                  <button
-                    key={quality}
-                    disabled={pngOutput}
-                    aria-pressed={
-                      settings.quality === quality &&
-                      settings.mode === "quality"
-                    }
-                    onClick={() => markSettings({ quality, mode: "quality" })}
-                  >
-                    <b>{label}</b>
-                    <small>{note}</small>
-                  </button>
-                ))}
-              </fieldset>
-              <div className="image-range">
-                <label htmlFor="image-quality">
-                  <span>
-                    Quality{" "}
-                    {!pngOutput && ![50, 75, 90].includes(settings.quality) && (
-                      <em className="image-custom-tag">Custom</em>
-                    )}
-                  </span>
-                  <b>{pngOutput ? "N/A" : `${settings.quality}%`}</b>
-                </label>
-                <input
-                  id="image-quality"
-                  type="range"
-                  min="10"
-                  max="100"
-                  value={settings.quality}
-                  disabled={pngOutput || settings.mode === "target"}
-                  onChange={(event) =>
-                    markSettings({
-                      quality: Number(event.target.value),
-                      mode: "quality",
-                    })
-                  }
-                />
-                <small>
-                  {pngOutput
-                    ? "PNG uses lossless pixel encoding; quality does not affect it."
-                    : settings.mode === "target"
-                      ? "Target File Size mode chooses quality automatically for JPG and WebP."
-                      : "Quality affects lossy JPG and WebP output; it is not a guaranteed file-size reduction."}
-                </small>
-              </div>
-              <fieldset className="image-choice">
-                <legend>Compression Method</legend>
-                <button
-                  aria-pressed={settings.mode === "quality"}
-                  onClick={() => markSettings({ mode: "quality" })}
-                >
-                  Quality
-                </button>
-                <button
-                  aria-pressed={settings.mode === "target"}
-                  onClick={() => markSettings({ mode: "target" })}
-                >
-                  Target Size
-                </button>
-              </fieldset>
-              {settings.mode === "target" && (
-                <label className="image-field">
-                  Target File Size
-                  <span className="image-target-input">
-                    <input
-                      className="inp"
-                      type="number"
-                      min="0.01"
-                      step={targetUnit === "KB" ? 1 : 0.01}
-                      value={
-                        targetUnit === "KB"
-                          ? Math.round(settings.targetBytes / 1024)
-                          : Number((settings.targetBytes / 1048576).toFixed(2))
+                      [
+                        90,
+                        "High Quality",
+                        "Prioritize visual quality. Suggested quality: 90%.",
+                      ],
+                      [
+                        75,
+                        "Balanced",
+                        "Balance image quality and file size. Suggested quality: 75%.",
+                      ],
+                      [
+                        50,
+                        "Maximum Compression",
+                        "Prioritize smaller file sizes. Suggested quality: 50%.",
+                      ],
+                    ] as const
+                  ).map(([quality, label, note]) => (
+                    <button
+                      key={quality}
+                      disabled={pngOutput}
+                      aria-pressed={
+                        settings.quality === quality &&
+                        settings.mode === "quality"
                       }
-                      onChange={(event) =>
-                        markSettings({
-                          targetBytes:
-                            Math.max(1, Number(event.target.value)) *
-                            (targetUnit === "KB" ? 1024 : 1048576),
-                        })
-                      }
-                    />
-                    <select
-                      className="inp"
-                      value={targetUnit}
-                      onChange={(event) =>
-                        setTargetUnit(event.target.value as "KB" | "MB")
-                      }
+                      onClick={() => markSettings({ quality, mode: "quality" })}
                     >
-                      <option>KB</option>
-                      <option>MB</option>
-                    </select>
-                  </span>
+                      <b>{label}</b>
+                      <small>{note}</small>
+                    </button>
+                  ))}
+                </fieldset>
+                <div className="image-range">
+                  <label htmlFor="image-quality">
+                    <span>
+                      Quality{" "}
+                      {!pngOutput &&
+                        ![50, 75, 90].includes(settings.quality) && (
+                          <em className="image-custom-tag">Custom</em>
+                        )}
+                    </span>
+                    <b>{pngOutput ? "N/A" : `${settings.quality}%`}</b>
+                  </label>
+                  <input
+                    id="image-quality"
+                    type="range"
+                    min="10"
+                    max="100"
+                    value={settings.quality}
+                    disabled={pngOutput || settings.mode === "target"}
+                    onChange={(event) =>
+                      markSettings({
+                        quality: Number(event.target.value),
+                        mode: "quality",
+                      })
+                    }
+                  />
                   <small>
-                    Exact target sizes may not be achievable. JPG and WebP never
-                    go below 10% quality; PNG cannot be tuned by quality.
+                    {pngOutput
+                      ? "PNG uses lossless pixel encoding; quality does not affect it."
+                      : settings.mode === "target"
+                        ? "Target File Size mode chooses quality automatically for JPG and WebP."
+                        : "Quality affects lossy JPG and WebP output; it is not a guaranteed file-size reduction."}
                   </small>
-                </label>
-              )}
-              <fieldset className="image-formats">
-                <legend>Output Format</legend>
-                {(["keep", "jpeg", "png", "webp"] as const).map((format) => (
+                </div>
+                <fieldset className="image-choice">
+                  <legend>Compression Method</legend>
                   <button
-                    key={format}
-                    aria-pressed={settings.outputFormat === format}
-                    onClick={() => markSettings({ outputFormat: format })}
+                    aria-pressed={settings.mode === "quality"}
+                    onClick={() => markSettings({ mode: "quality" })}
                   >
-                    <b>
-                      {format === "keep"
-                        ? "Keep Original Format"
-                        : format === "jpeg"
-                          ? "JPG"
-                          : format.toUpperCase()}
-                    </b>
-                    <small>
-                      {
-                        {
-                          keep: "Each image keeps its own format (JPG, PNG or WebP).",
-                          jpeg: "Suitable for photographs and smaller lossy files.",
-                          png: "Suitable for lossless storage and transparency.",
-                          webp: "Suitable for modern web images with efficient compression.",
-                        }[format]
-                      }
-                    </small>
+                    Quality
                   </button>
-                ))}
-              </fieldset>
-              {settings.outputFormat === "jpeg" && (
-                <div className="image-jpeg-options">
-                  <p>
-                    <Icon name="alert" size={16} />
-                    JPG does not support transparency. Transparent areas use the
-                    selected background.
-                  </p>
-                  <div>
-                    <span>Background</span>
-                    {[
-                      ["#ffffff", "White"],
-                      ["#000000", "Black"],
-                      ["#808080", "Gray"],
-                    ].map(([color, label]) => (
-                      <button
-                        key={color}
-                        className="chip"
-                        aria-pressed={
-                          settings.backgroundColor.toLowerCase() === color
-                        }
-                        onClick={() => markSettings({ backgroundColor: color })}
-                      >
-                        <i style={{ background: color }} />
-                        {label}
-                      </button>
-                    ))}
-                    <label className="chip">
-                      <i style={{ background: settings.backgroundColor }} />
-                      Custom
+                  <button
+                    aria-pressed={settings.mode === "target"}
+                    onClick={() => markSettings({ mode: "target" })}
+                  >
+                    Target Size
+                  </button>
+                </fieldset>
+                {settings.mode === "target" && (
+                  <label className="image-field">
+                    Target File Size
+                    <span className="image-target-input">
                       <input
-                        type="color"
-                        value={settings.backgroundColor}
+                        className="inp"
+                        type="number"
+                        min="0.01"
+                        step={targetUnit === "KB" ? 1 : 0.01}
+                        value={
+                          targetUnit === "KB"
+                            ? Math.round(settings.targetBytes / 1024)
+                            : Number(
+                                (settings.targetBytes / 1048576).toFixed(2),
+                              )
+                        }
+                        aria-invalid={invalidTarget}
                         onChange={(event) =>
-                          markSettings({ backgroundColor: event.target.value })
+                          markSettings({
+                            targetBytes:
+                              Math.max(1, Number(event.target.value)) *
+                              (targetUnit === "KB" ? 1024 : 1048576),
+                          })
                         }
                       />
-                    </label>
-                  </div>
-                </div>
-              )}
-              <button
-                className="image-advanced-toggle"
-                aria-expanded={advanced}
-                onClick={() => setAdvanced(!advanced)}
-              >
-                Advanced Settings <Icon name="chev" size={17} />
-              </button>
-              {advanced && (
-                <div className="image-advanced">
-                  <label className="image-check">
-                    <input
-                      type="checkbox"
-                      checked={settings.resize}
-                      onChange={(event) =>
-                        markSettings({ resize: event.target.checked })
-                      }
-                    />{" "}
-                    Resize images
+                      <select
+                        className="inp"
+                        value={targetUnit}
+                        onChange={(event) =>
+                          setTargetUnit(event.target.value as "KB" | "MB")
+                        }
+                      >
+                        <option>KB</option>
+                        <option>MB</option>
+                      </select>
+                    </span>
+                    <small>
+                      Exact target sizes may not be achievable. JPG and WebP
+                      never go below 10% quality; PNG cannot be tuned by
+                      quality.
+                    </small>
                   </label>
-                  {settings.resize && (
-                    <div className="image-size-fields">
-                      <label>
-                        Maximum Width (px)
-                        <input
-                          className="inp"
-                          type="number"
-                          min="1"
-                          max={MAX_IMAGE_SIDE}
-                          placeholder="Auto"
-                          value={settings.width || ""}
-                          onChange={(event) =>
-                            markSettings({ width: Number(event.target.value) })
+                )}
+                <fieldset className="image-formats">
+                  <legend>Output Format</legend>
+                  {(["keep", "jpeg", "png", "webp"] as const).map((format) => (
+                    <button
+                      key={format}
+                      aria-pressed={settings.outputFormat === format}
+                      onClick={() => markSettings({ outputFormat: format })}
+                    >
+                      <b>
+                        {format === "keep"
+                          ? "Keep Original Format"
+                          : format === "jpeg"
+                            ? "JPG"
+                            : format.toUpperCase()}
+                      </b>
+                      <small>
+                        {
+                          {
+                            keep: "Each image keeps its own format (JPG, PNG or WebP).",
+                            jpeg: "Suitable for photographs and smaller lossy files.",
+                            png: "Suitable for lossless storage and transparency.",
+                            webp: "Suitable for modern web images with efficient compression.",
+                          }[format]
+                        }
+                      </small>
+                    </button>
+                  ))}
+                </fieldset>
+                {settings.outputFormat === "jpeg" && (
+                  <div className="image-jpeg-options">
+                    <p>
+                      <Icon name="alert" size={16} />
+                      JPG does not support transparency. Transparent areas use
+                      the selected background.
+                    </p>
+                    <div>
+                      <span>Background</span>
+                      {[
+                        ["#ffffff", "White"],
+                        ["#000000", "Black"],
+                        ["#808080", "Gray"],
+                      ].map(([color, label]) => (
+                        <button
+                          key={color}
+                          className="chip"
+                          aria-pressed={
+                            settings.backgroundColor.toLowerCase() === color
                           }
-                        />
-                      </label>
-                      <label>
-                        Maximum Height (px)
+                          onClick={() =>
+                            markSettings({ backgroundColor: color })
+                          }
+                        >
+                          <i style={{ background: color }} />
+                          {label}
+                        </button>
+                      ))}
+                      <label className="chip">
+                        <i style={{ background: settings.backgroundColor }} />
+                        Custom
                         <input
-                          className="inp"
-                          type="number"
-                          min="1"
-                          max={MAX_IMAGE_SIDE}
-                          placeholder="Auto"
-                          value={settings.height || ""}
+                          type="color"
+                          value={settings.backgroundColor}
                           onChange={(event) =>
-                            markSettings({ height: Number(event.target.value) })
+                            markSettings({
+                              backgroundColor: event.target.value,
+                            })
                           }
                         />
                       </label>
                     </div>
-                  )}
-                  {settings.resize && (
-                    <>
-                      <label className="image-check">
-                        <input
-                          type="checkbox"
-                          checked={settings.preserveAspectRatio}
-                          onChange={(event) =>
-                            markSettings({
-                              preserveAspectRatio: event.target.checked,
-                            })
-                          }
-                        />{" "}
-                        Preserve aspect ratio
-                      </label>
-                      <label className="image-check">
-                        <input
-                          type="checkbox"
-                          checked={settings.preventUpscale}
-                          onChange={(event) =>
-                            markSettings({
-                              preventUpscale: event.target.checked,
-                            })
-                          }
-                        />{" "}
-                        Prevent upscaling
-                      </label>
-                    </>
-                  )}
-                  <div className="image-metadata-note">
-                    <Icon name="info" size={18} />
-                    <p>
-                      <b>Metadata:</b> re-encoding usually removes EXIF and GPS
-                      information. An unchanged Already Optimized file keeps its
-                      original metadata.
-                    </p>
                   </div>
-                  <fieldset className="image-choice">
-                    <legend>Output Filename</legend>
-                    <button
-                      aria-pressed={filenameMode === "keep"}
-                      onClick={() => setFilenameMode("keep")}
-                    >
-                      Keep Original Filename
-                    </button>
-                    <button
-                      aria-pressed={filenameMode === "suffix"}
-                      onClick={() => setFilenameMode("suffix")}
-                    >
-                      Add Filename Suffix
-                    </button>
-                  </fieldset>
-                  {filenameMode === "suffix" && (
-                    <label className="image-field">
-                      Filename suffix
+                )}
+                <button
+                  className="image-advanced-toggle"
+                  aria-expanded={advanced}
+                  onClick={() => setAdvanced(!advanced)}
+                >
+                  Advanced Settings <Icon name="chev" size={17} />
+                </button>
+                {advanced && (
+                  <div className="image-advanced">
+                    <label className="image-check">
                       <input
-                        className="inp"
-                        value={settings.suffix}
-                        maxLength={40}
+                        type="checkbox"
+                        checked={settings.resize}
                         onChange={(event) =>
-                          markSettings({ suffix: event.target.value })
+                          markSettings({ resize: event.target.checked })
                         }
-                      />
-                      <small>
-                        {selected
-                          ? `${selected.file.name} → ${selected.file.name.replace(/\.[^.]+$/, "")}${settings.suffix}.${selected.result ? (selected.result.format === "jpeg" ? "jpg" : selected.result.format) : "jpg"}`
-                          : `photo.jpg → photo${settings.suffix}.jpg`}
-                      </small>
+                      />{" "}
+                      Resize images
                     </label>
-                  )}
-                  <label className="image-check">
-                    <input
-                      type="checkbox"
-                      checked={settings.preventLargerOutput}
-                      onChange={(event) =>
-                        markSettings({
-                          preventLargerOutput: event.target.checked,
-                        })
-                      }
-                    />{" "}
-                    Prevent Larger Output
-                  </label>
-                  <small className="image-advanced-help">
-                    If compression would make a file larger without a format or
-                    size change, keep the original as Already Optimized.
-                  </small>
-                </div>
-              )}
-              {stale && (
-                <div className="image-stale">
-                  <Icon name="info" size={17} />
-                  Settings changed. Compress again to update results.
-                </div>
-              )}
+                    {settings.resize && (
+                      <div className="image-size-fields">
+                        <label>
+                          Maximum Width (px)
+                          <input
+                            className="inp"
+                            type="number"
+                            min="1"
+                            max={MAX_IMAGE_SIDE}
+                            placeholder="Auto"
+                            value={settings.width || ""}
+                            aria-invalid={invalidResize}
+                            onChange={(event) =>
+                              markSettings({
+                                width: Number(event.target.value),
+                              })
+                            }
+                          />
+                        </label>
+                        <label>
+                          Maximum Height (px)
+                          <input
+                            className="inp"
+                            type="number"
+                            min="1"
+                            max={MAX_IMAGE_SIDE}
+                            placeholder="Auto"
+                            value={settings.height || ""}
+                            aria-invalid={invalidResize}
+                            onChange={(event) =>
+                              markSettings({
+                                height: Number(event.target.value),
+                              })
+                            }
+                          />
+                        </label>
+                      </div>
+                    )}
+                    {settings.resize && (
+                      <>
+                        <label className="image-check">
+                          <input
+                            type="checkbox"
+                            checked={settings.preserveAspectRatio}
+                            onChange={(event) =>
+                              markSettings({
+                                preserveAspectRatio: event.target.checked,
+                              })
+                            }
+                          />{" "}
+                          Preserve aspect ratio
+                        </label>
+                        <label className="image-check">
+                          <input
+                            type="checkbox"
+                            checked={settings.preventUpscale}
+                            onChange={(event) =>
+                              markSettings({
+                                preventUpscale: event.target.checked,
+                              })
+                            }
+                          />{" "}
+                          Prevent upscaling
+                        </label>
+                      </>
+                    )}
+                    <div className="image-metadata-note">
+                      <Icon name="info" size={18} />
+                      <p>
+                        <b>Metadata:</b> re-encoding usually removes EXIF and
+                        GPS information. An unchanged Already Optimized file
+                        keeps its original metadata.
+                      </p>
+                    </div>
+                    <fieldset className="image-choice">
+                      <legend>Output Filename</legend>
+                      <button
+                        aria-pressed={filenameMode === "keep"}
+                        onClick={() => setFilenameMode("keep")}
+                      >
+                        Keep Original Filename
+                      </button>
+                      <button
+                        aria-pressed={filenameMode === "suffix"}
+                        onClick={() => setFilenameMode("suffix")}
+                      >
+                        Add Filename Suffix
+                      </button>
+                    </fieldset>
+                    {filenameMode === "suffix" && (
+                      <label className="image-field">
+                        Filename suffix
+                        <input
+                          className="inp"
+                          value={settings.suffix}
+                          maxLength={40}
+                          onChange={(event) =>
+                            markSettings({ suffix: event.target.value })
+                          }
+                        />
+                        <small>
+                          {selected
+                            ? `${selected.file.name} → ${selected.file.name.replace(/\.[^.]+$/, "")}${settings.suffix}.${selected.result ? (selected.result.format === "jpeg" ? "jpg" : selected.result.format) : "jpg"}`
+                            : `photo.jpg → photo${settings.suffix}.jpg`}
+                        </small>
+                      </label>
+                    )}
+                    <label className="image-check">
+                      <input
+                        type="checkbox"
+                        checked={settings.preventLargerOutput}
+                        onChange={(event) =>
+                          markSettings({
+                            preventLargerOutput: event.target.checked,
+                          })
+                        }
+                      />{" "}
+                      Prevent Larger Output
+                    </label>
+                    <small className="image-advanced-help">
+                      If compression would make a file larger without a format
+                      or size change, keep the original as Already Optimized.
+                    </small>
+                  </div>
+                )}
+                {stale && (
+                  <div className="image-stale">
+                    <Icon name="info" size={17} />
+                    Settings changed. Compress again to update results.
+                  </div>
+                )}
+                {settingsError && (
+                  <p className="image-error" role="alert">
+                    {settingsError}
+                  </p>
+                )}
+              </div>
             </ImageWorkspacePanel>
             <ImageWorkspacePanel
               title="Actions"
@@ -899,6 +971,7 @@ export function ImageCompressorWorkspace() {
                 <div
                   className="image-processing-progress"
                   role="progressbar"
+                  aria-live="polite"
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={Math.round(
@@ -958,7 +1031,7 @@ export function ImageCompressorWorkspace() {
                   disabled={!selected?.result || stale}
                   onClick={() =>
                     selected?.result &&
-                    triggerDownload(selected.result.blob, resultName)
+                    downloadResult(selected.result.blob, resultName)
                   }
                 >
                   <Icon name="download" size={16} />
@@ -1038,6 +1111,7 @@ export function ImageCompressorWorkspace() {
                       <Icon name="fullscreen" size={16} />
                     </button>
                     <button
+                      ref={fullscreenTriggerRef}
                       className="ib"
                       aria-label="Fullscreen preview"
                       disabled={!selected}
@@ -1118,6 +1192,14 @@ export function ImageCompressorWorkspace() {
                       : selected
                         ? "—"
                         : "720 KB",
+                  ],
+                  [
+                    "Output Dimensions",
+                    selected?.result && !stale
+                      ? `${selected.result.width}×${selected.result.height}`
+                      : selected
+                        ? "—"
+                        : "1920×1080",
                   ],
                   [
                     "Space Saved",
@@ -1225,17 +1307,20 @@ export function ImageCompressorWorkspace() {
                     {selected.result.format.toUpperCase()}.
                   </p>
                 )}
-              {selected?.result && !stale && (
-                <p className="image-result-note">
-                  <Icon name="info" size={15} />
-                  Re-encoding removes embedded metadata such as EXIF and GPS
-                  data.
-                </p>
-              )}
+              {selected?.result &&
+                !stale &&
+                !selected.result.retainedOriginal && (
+                  <p className="image-result-note">
+                    <Icon name="info" size={15} />
+                    Browser re-encoding generally does not retain original EXIF,
+                    GPS or embedded color-profile metadata.
+                  </p>
+                )}
               {selected?.result && !selected.result.targetReached && !stale && (
                 <p className="image-result-note">
                   The target size could not be reached at the safe minimum
-                  quality.
+                  quality. The actual output is shown above; reducing dimensions
+                  or changing format may help.
                 </p>
               )}
               {completed.length > 1 && (
@@ -1328,6 +1413,7 @@ export function ImageCompressorWorkspace() {
           aria-label="Image comparison preview"
         >
           <button
+            ref={fullscreenCloseRef}
             className="ib"
             aria-label="Close fullscreen"
             onClick={() => setFullscreen(false)}
