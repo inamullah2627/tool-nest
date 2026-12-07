@@ -8566,6 +8566,10 @@ kbd,
 
 
 /* PDF Merger workspace and preview */
+.pdf-education > p + h2 {
+  margin-block-start: 32px;
+}
+
 .pdf-shell > *,
 .pdf-config-grid > *,
 .pdf-doc-main,
@@ -8718,6 +8722,27 @@ kbd,
 }
 
 @media (max-width: 640px) {
+  .pdf-merger-section .pdf-head-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    align-items: stretch;
+    overflow-wrap: normal;
+  }
+
+  .pdf-merger-section .pdf-head-actions > label {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .pdf-merger-section .pdf-head-actions > .btn {
+    justify-content: center;
+    white-space: normal;
+  }
+
+  .pdf-merger-section .pdf-head-actions > .btn svg {
+    flex-shrink: 0;
+  }
+
   .pdf-modal[open] {
     padding: 12px;
   }
