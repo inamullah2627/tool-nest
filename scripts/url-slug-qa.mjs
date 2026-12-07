@@ -151,7 +151,16 @@ try {
   ).text();
   if (!sitemap.includes("/tools/url-slug-generator"))
     throw new Error("Tool missing from sitemap");
-  await context.clearPermissions();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator.clipboard, "writeText", {
+      value: async () => {
+        throw new DOMException(
+          "Clipboard access denied by QA",
+          "NotAllowedError",
+        );
+      },
+    });
+  });
   await page.getByRole("button", { name: "Single Slug" }).click();
   await page.getByRole("button", { name: "Copy Slug" }).click();
   await page.getByText("Clipboard access is unavailable").waitFor();

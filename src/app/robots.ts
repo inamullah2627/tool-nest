@@ -1,14 +1,15 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/config/site";
+import { siteConfig, siteEnvironment } from "@/config/site";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = siteConfig.url ?? "https://toolnest.example";
-
   return {
     rules: {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap:
+      siteEnvironment.mode === "preview"
+        ? undefined
+        : `${siteConfig.url}/sitemap.xml`,
   };
 }

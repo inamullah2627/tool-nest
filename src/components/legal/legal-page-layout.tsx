@@ -89,7 +89,7 @@ export function LegalPageLayout({
   return (
     <div className="legal-page">
       <DesignHeader />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero ph legal-hero">
           <div className="wrap">
             <nav className="bcr" aria-label="Breadcrumb">

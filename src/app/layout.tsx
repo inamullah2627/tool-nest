@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { AppProviders } from "@/components/providers/app-providers";
-import { siteConfig } from "@/config/site";
+import { siteConfig, siteEnvironment } from "@/config/site";
 import "./globals.css";
 import "./reference.css";
 const inter = Inter({
@@ -20,7 +20,11 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url ?? "https://toolnest.example"),
+  robots:
+    siteEnvironment.mode === "preview"
+      ? { index: false, follow: true }
+      : undefined,
+  metadataBase: new URL(siteConfig.url),
   title: {
     default: `${siteConfig.name} — ${siteConfig.tagline}`,
     template: `%s — ${siteConfig.name}`,
@@ -51,6 +55,9 @@ export default function RootLayout({
       className={`${inter.variable} ${jakarta.variable} ${mono.variable}`}
     >
       <body>
+        <a className="skip-link" href="#main-content">
+          Skip to main content
+        </a>
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

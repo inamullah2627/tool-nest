@@ -61,7 +61,7 @@ export function BlogPage() {
   return (
     <div className="blog-page">
       <DesignHeader />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="blog-hero">
           <div className="wrap">
             <nav className="bcr blog-breadcrumb" aria-label="Breadcrumb">

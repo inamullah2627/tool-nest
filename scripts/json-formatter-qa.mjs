@@ -19,7 +19,11 @@ check("tool route", page.url().endsWith("/tools/json-formatter"));
 check(
   "tool heading",
   await page
-    .getByRole("heading", { name: "JSON Formatter & Validator" })
+    .getByRole("heading", {
+      name: "JSON Formatter & Validator",
+      level: 1,
+      exact: true,
+    })
     .isVisible(),
 );
 check("one H1", (await page.locator("h1").count()) === 1);
@@ -115,14 +119,17 @@ check(
   (await page.locator(".code-output").count()) === 0,
 );
 await page.getByRole("button", { name: "Format JSON", exact: true }).click();
-const syntaxHeading = page.getByRole("heading", { name: "JSON syntax error" });
+const syntaxHeading = page.getByRole("heading", {
+  name: "JSON syntax error",
+  exact: true,
+});
 await syntaxHeading.waitFor();
 check("syntax error classification", await syntaxHeading.isVisible());
 
 await input.fill('{"id":9007199254740993}');
 await page.getByRole("button", { name: "Validate JSON", exact: true }).click();
 await page
-  .getByRole("heading", { name: "JSON data-safety restriction" })
+  .getByRole("heading", { name: "JSON data-safety restriction", exact: true })
   .waitFor();
 check(
   "data-safety error classification",

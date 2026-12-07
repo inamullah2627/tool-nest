@@ -1,9 +1,16 @@
+import { resolveSiteOrigin } from "./site-origin";
+
+export const siteEnvironment = resolveSiteOrigin(
+  process.env.TOOLNEST_ENV,
+  process.env.NEXT_PUBLIC_SITE_URL,
+);
+
 export const siteConfig = {
   name: "ToolNest",
   tagline: "All your tools. One place.",
   description:
     "Free browser-based tools for developers, writers, SEO professionals, students and everyday digital tasks.",
-  url: process.env.NEXT_PUBLIC_SITE_URL,
+  url: siteEnvironment.origin,
   socialImage: {
     url: "/toolnest-social-preview.jpg",
     width: 1200,

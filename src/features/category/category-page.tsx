@@ -96,7 +96,7 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
       style={{ "--c": category.color } as React.CSSProperties}
     >
       <DesignHeader />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero ph category-hero">
           <div className="wrap">
             <nav className="bcr" aria-label="Breadcrumb">

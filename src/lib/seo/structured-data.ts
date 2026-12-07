@@ -7,7 +7,7 @@ export type BreadcrumbItem = {
 };
 
 export function getSiteUrl() {
-  return siteConfig.url ?? "https://toolnest.example";
+  return siteConfig.url;
 }
 
 export function absoluteUrl(path: string) {
@@ -46,7 +46,8 @@ export function buildWebApplicationSchema(tool: Tool) {
     url: absoluteUrl(`/tools/${tool.slug}`),
     applicationCategory: applicationCategory[tool.category],
     operatingSystem: "Any",
-    browserRequirements: "Requires a modern web browser with JavaScript enabled.",
+    browserRequirements:
+      "Requires a modern web browser with JavaScript enabled.",
     isAccessibleForFree: true,
     offers: {
       "@type": "Offer",

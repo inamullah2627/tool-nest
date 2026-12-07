@@ -2,6 +2,7 @@ import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
+import { PNG } from "pngjs";
 
 const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3102";
 await mkdir("qa/open-graph-generator", { recursive: true });
@@ -107,10 +108,14 @@ try {
   await page.getByRole("tab", { name: "WhatsApp" }).click();
   await page.getByRole("tab", { name: "LinkedIn" }).click();
   await page.getByRole("tab", { name: "Facebook" }).click();
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles(resolve("qa/about/desktop.png"));
-  await page.getByText(/desktop\.png/).waitFor();
+  const image = new PNG({ width: 1440, height: 900 });
+  image.data.fill(255);
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "dimensions.png",
+    mimeType: "image/png",
+    buffer: PNG.sync.write(image),
+  });
+  await page.getByText(/dimensions\.png/).waitFor();
   await page.getByRole("button", { name: "Use dimensions" }).click();
   if ((await page.getByLabel("Image Width").inputValue()) !== "1440")
     throw new Error("Local image dimensions were not applied");

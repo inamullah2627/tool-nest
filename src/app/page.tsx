@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  const baseUrl = siteConfig.url ?? "https://toolnest.example";
+  const baseUrl = siteConfig.url;
   const organizationId = `${baseUrl}/#organization`;
   const structuredData = {
     "@context": "https://schema.org",

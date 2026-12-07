@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { articles } from "@/data/articles";
-import { siteConfig } from "@/config/site";
+import { siteConfig, siteEnvironment } from "@/config/site";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildBreadcrumbSchema } from "@/lib/seo/structured-data";
 import { BlogPage } from "@/features/blog/blog-page";
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     images: [siteConfig.socialImage],
   },
   robots: hasPublishedArticles
-    ? { index: true, follow: true }
+    ? { index: siteEnvironment.mode !== "preview", follow: true }
     : { index: false, follow: false },
 };
 

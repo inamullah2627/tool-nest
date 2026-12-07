@@ -169,7 +169,7 @@ export function ContactPage({
   return (
     <div className="contact-page">
       <DesignHeader />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero ph contact-hero">
           <div className="wrap">
             <nav className="bcr" aria-label="Breadcrumb">

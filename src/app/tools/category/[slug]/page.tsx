@@ -26,7 +26,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    robots: comingSoon ? { index: false, follow: true } : undefined,
+    ...(comingSoon && { robots: { index: false, follow: true } }),
     alternates: { canonical: `/tools/category/${slug}` },
     openGraph: {
       type: "website",

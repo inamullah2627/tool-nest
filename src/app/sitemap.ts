@@ -4,7 +4,7 @@ import { articles } from "@/data/articles";
 import { categories, tools } from "@/data/tools";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = siteConfig.url ?? "https://toolnest.example";
+  const baseUrl = siteConfig.url;
   const publishedArticles = articles.filter(
     (article) => article.status === "published" && article.content?.length,
   );

@@ -33,7 +33,28 @@ export function DesignHeader() {
   const hydrated = useHydrated();
   const isDark = hydrated && resolvedTheme === "dark";
   const [mega, setMega] = useState(false);
+
   const [drawer, setDrawer] = useState(false);
+  const drawerRef = useRef<HTMLDialogElement>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
+  const closeDrawer = () => {
+    drawerRef.current?.close();
+    setDrawer(false);
+  };
+  useEffect(() => {
+    const desktop = window.matchMedia("(width > 860px)");
+    const closeAtDesktop = () => {
+      if (desktop.matches) closeDrawer();
+    };
+    desktop.addEventListener("change", closeAtDesktop);
+    return () => desktop.removeEventListener("change", closeAtDesktop);
+  }, []);
+  useEffect(() => {
+    const dialog = drawerRef.current;
+    return () => {
+      dialog?.close();
+    };
+  }, [pathname]);
   const megaRef = useRef<HTMLDivElement>(null);
   const categoriesButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -117,7 +138,15 @@ export function DesignHeader() {
             <button
               className="ib burger"
               aria-label="Open menu"
-              onClick={() => setDrawer(true)}
+              aria-expanded={drawer}
+              aria-haspopup="dialog"
+              aria-controls="mobile-navigation"
+              onClick={(event) => {
+                event.currentTarget.focus();
+                drawerRef.current?.showModal();
+                drawerCloseRef.current?.focus();
+                setDrawer(true);
+              }}
             >
               <Icon name="menu" />
             </button>
@@ -152,12 +181,32 @@ export function DesignHeader() {
           </div>
         </div>
       </header>
-      <div className={`drawer ${drawer ? "open" : ""}`}>
-        <button
-          className="bk"
-          aria-label="Close menu"
-          onClick={() => setDrawer(false)}
-        />
+      <dialog
+        ref={drawerRef}
+        id="mobile-navigation"
+        className="drawer open mobile-navigation"
+        aria-label="Mobile navigation"
+        onClose={(event) => setDrawer(event.currentTarget.open)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeDrawer();
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Tab") return;
+          const controls =
+            event.currentTarget.querySelectorAll<HTMLElement>(
+              "a[href], button",
+            );
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }}
+      >
         <aside>
           <div
             style={{
@@ -167,11 +216,12 @@ export function DesignHeader() {
               marginBottom: 16,
             }}
           >
-            <BrandLogo />
+            <BrandLogo onClick={closeDrawer} />
             <button
               className="ib"
               aria-label="Close menu"
-              onClick={() => setDrawer(false)}
+              ref={drawerCloseRef}
+              onClick={closeDrawer}
             >
               <Icon name="x" />
             </button>
@@ -182,12 +232,7 @@ export function DesignHeader() {
             ["About", "/about"],
             ["Contact Us", "/contact"],
           ].map(([label, href]) => (
-            <Link
-              className="dl"
-              href={href}
-              key={label}
-              onClick={() => setDrawer(false)}
-            >
+            <Link className="dl" href={href} key={label} onClick={closeDrawer}>
               {label}
             </Link>
           ))}
@@ -207,14 +252,14 @@ export function DesignHeader() {
               className="dl"
               href={`/tools/category/${category.id}`}
               key={category.id}
-              onClick={() => setDrawer(false)}
+              onClick={closeDrawer}
             >
               {category.name}
               {!category.active && <span className="soon">Soon</span>}
             </Link>
           ))}
         </aside>
-      </div>
+      </dialog>
     </>
   );
 }

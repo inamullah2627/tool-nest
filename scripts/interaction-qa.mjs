@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { plannedCategoryTools, tools } from "../src/data/tools.ts";
 
 const browser = await chromium.launch();
 const baseUrl = process.env.BASE_URL ?? "http://127.0.0.1:3000";
@@ -48,7 +49,32 @@ await page
   .getByRole("button", { name: /Text Tools/ })
   .last()
   .click();
-check("category filter", (await page.locator(".dir .tc").count()) === 5);
+const textTools = tools.filter((tool) => tool.category === "text");
+const availableTextCount = textTools.filter(
+  (tool) => tool.implementationStatus === "operational",
+).length;
+const plannedTextCount =
+  textTools.length -
+  availableTextCount +
+  plannedCategoryTools.filter((tool) => tool.category === "text").length;
+check(
+  "available Text Tools",
+  (await page.locator(".dir .tc").count()) === availableTextCount,
+);
+await page.getByRole("button", { name: "Coming Soon", exact: true }).click();
+check(
+  "planned Text Tools",
+  (await page.locator(".dir .tc").count()) === plannedTextCount,
+);
+check(
+  "planned cards have no links",
+  (await page.locator(".dir .tc a").count()) === 0,
+);
+await page.getByRole("button", { name: "Available Now", exact: true }).click();
+check(
+  "available filter restores results",
+  (await page.locator(".dir .tc").count()) === availableTextCount,
+);
 await page.getByRole("button", { name: "List view" }).click();
 check("list view", await page.locator(".dir .tg.lv").isVisible());
 await page.locator(".faq .qi button").nth(1).click();
@@ -71,9 +97,7 @@ await page.setViewportSize({ width: 390, height: 844 });
 await page.getByRole("button", { name: "Open menu" }).click();
 check(
   "mobile navigation",
-  await page
-    .locator(".drawer.open")
-    .evaluate((drawer) => drawer.classList.contains("open")),
+  await page.getByRole("dialog", { name: "Mobile navigation" }).isVisible(),
 );
 
 const hydrationContext = await browser.newContext({

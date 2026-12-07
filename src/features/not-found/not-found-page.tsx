@@ -77,7 +77,7 @@ export function NotFoundPage() {
   return (
     <div className="not-found-page">
       <DesignHeader />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero nfh">
           <div className="wrap">
             <ErrorIllustration />

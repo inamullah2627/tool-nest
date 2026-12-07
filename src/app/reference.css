@@ -71,7 +71,7 @@
 }
 :root[data-theme="dark"] .calculator-workspace,
 .dark .calculator-workspace {
-  --calculator-accent-text: var(--c);
+  --calculator-accent-text: color-mix(in srgb, var(--c) 45%, white);
 }
 .calculator-toolbar {
   display: flex;
@@ -3768,7 +3768,7 @@ footer .tag {
   display: inline-flex;
   gap: 8px;
   align-items: center;
-  color: var(--ok);
+  color: color-mix(in srgb, var(--ok) 65%, black);
   font: 600 12px var(--bf);
   letter-spacing: 0.02em;
 }
@@ -3778,6 +3778,9 @@ footer .tag {
   border-radius: 50%;
   background: currentColor;
   content: "";
+}
+.dark .about-page .about-status:not(.muted) {
+  color: var(--ok);
 }
 .about-page .about-status.muted {
   color: var(--m);
@@ -5414,7 +5417,8 @@ footer .tag {
   font-size: 36px;
 }
 .tpg .lb,
-.tpg .ide .ih span {
+.tpg .ide .ih span,
+.about-page .ide .ih span {
   color: var(--b);
 }
 @media (max-width: 860px) {
@@ -5756,7 +5760,7 @@ footer .tag {
 }
 .cob span {
   overflow: hidden;
-  color: var(--m);
+  color: var(--b);
   font: 400 12px var(--mf);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -6595,7 +6599,7 @@ footer .tag {
   align-items: center;
 }
 .blog-page .blog-coming {
-  color: var(--c);
+  color: var(--category-foreground);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -7062,7 +7066,7 @@ footer .tag {
   min-width: 220px;
   flex: 1;
 }
-.article-page .atc h4 {
+.article-page .atc h3 {
   margin: 0 0 2px;
   color: var(--h);
   font-size: 18px;
@@ -7424,6 +7428,16 @@ footer .tag {
   flex-wrap: wrap;
   margin-bottom: 24px;
 }
+.tool-directory-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.tool-directory-controls .sel {
+  max-width: 100%;
+}
 .sel {
   font: 500 14px var(--bf);
   color: var(--h);
@@ -7510,7 +7524,7 @@ footer .tag {
   display: grid;
   place-items: center;
 }
-.es h3 {
+.es :is(h2, h3) {
   font-size: 22px;
   margin-bottom: 8px;
 }
@@ -7611,12 +7625,12 @@ nav.main > button[aria-current="page"] {
 }
 
 /* WCAG AA contrast refinements that preserve the reference palette. */
-.cat,
-.post .meta b {
-  color: color-mix(in srgb, var(--c) 82%, #000);
+:is(.cat, .post .meta b, .blog-coming) {
+  --category-foreground: color-mix(in srgb, var(--c, var(--p)) 70%, black);
+  color: var(--category-foreground);
 }
-.dark .tpg .cat {
-  color: color-mix(in srgb, var(--c) 45%, #fff);
+.dark :is(.cat, .post .meta b, .blog-coming) {
+  --category-foreground: color-mix(in srgb, var(--c, var(--p)) 45%, white);
 }
 .mini,
 kbd,
@@ -8750,4 +8764,32 @@ kbd,
   .pdf-canvas-wrap {
     padding: 12px;
   }
+}
+
+.article-page .acbh .tag2 {
+  color: var(--b);
+}
+.dark .image-drop-zone .primary {
+  color: var(--bg);
+}
+
+.mobile-navigation {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  background: transparent;
+  color: inherit;
+}
+.mobile-navigation:not([open]) {
+  display: none;
+}
+.mobile-navigation::backdrop {
+  background: rgba(2, 6, 23, 0.5);
+}
+html:has(.mobile-navigation[open]) {
+  overflow: hidden;
 }

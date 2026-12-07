@@ -1,8 +1,13 @@
 import Link from "next/link";
 
-export function BrandLogo() {
+export function BrandLogo({ onClick }: { onClick?: () => void }) {
   return (
-    <Link href="/" className="logo" aria-label="ToolNest home">
+    <Link
+      onClick={onClick}
+      href="/"
+      className="logo"
+      aria-label="ToolNest home"
+    >
       <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
         <defs>
           <linearGradient id="brand-gradient" x1="0" y1="0" x2="1" y2="1">

@@ -249,7 +249,7 @@ export function ReactHomePage() {
   return (
     <div className="page-home">
       <DesignHeader />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero" id="home">
           <div
             className="fl"
@@ -448,7 +448,6 @@ export function ReactHomePage() {
                     href={`/tools/${tool.slug}`}
                     style={{ "--c": category.color } as React.CSSProperties}
                     key={tool.id}
-                    aria-label={`Open ${tool.name}`}
                   >
                     {content}
                   </Link>

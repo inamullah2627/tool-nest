@@ -49,7 +49,7 @@ export function ToolPageLayout({
       style={{ "--c": category.color } as React.CSSProperties}
     >
       <DesignHeader />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <div className="wrap">
           <nav className="bcr tool-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">
@@ -92,14 +92,18 @@ export function ToolPageLayout({
             </div>
           </div>
           <div className="trust tool-trust">
-            {(trustItems ?? ["Free to Use", "No Registration", "Browser-Based Processing"]).map(
-              (item) => (
-                <span key={item}>
-                  <Icon name="check" size={16} />
-                  {item}
-                </span>
-              ),
-            )}
+            {(
+              trustItems ?? [
+                "Free to Use",
+                "No Registration",
+                "Browser-Based Processing",
+              ]
+            ).map((item) => (
+              <span key={item}>
+                <Icon name="check" size={16} />
+                {item}
+              </span>
+            ))}
           </div>
         </div>
         {children}

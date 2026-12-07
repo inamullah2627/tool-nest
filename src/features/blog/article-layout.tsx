@@ -106,7 +106,7 @@ export function ArticleLayout({ article }: { article: Article }) {
       <div className="reading-progress" aria-hidden="true">
         <i style={{ transform: `scaleX(${progress})` }} />
       </div>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <div className="wrap">
           <nav className="bcr article-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">
@@ -418,16 +418,12 @@ function CodeBlock({
     <figure className="acb">
       <div className="acbh">
         <span className="tag2">{block.label}</span>
-        <button
-          className="btn"
-          onClick={copy}
-          aria-label={`Copy ${block.language} code`}
-        >
+        <button className="btn" onClick={copy}>
           <Icon name="copy" size={14} />
           Copy Code
         </button>
       </div>
-      <pre className="acbp">
+      <pre className="acbp" tabIndex={0} aria-label={block.label}>
         <code>{block.code}</code>
       </pre>
     </figure>
@@ -485,7 +481,7 @@ function ContextualToolCta({ toolId }: { toolId: string }) {
         />
       </span>
       <div>
-        <h4>
+        <h3>
           {isWordCounter
             ? "Count Your Words Instantly"
             : isRobotsGenerator
@@ -495,7 +491,7 @@ function ContextualToolCta({ toolId }: { toolId: string }) {
                 : isImageCompressor
                   ? "Image Compressor"
                   : "Format Your JSON in Seconds"}
-        </h4>
+        </h3>
         <p>
           {isWordCounter
             ? "Check words, characters, sentences and reading time in your browser."

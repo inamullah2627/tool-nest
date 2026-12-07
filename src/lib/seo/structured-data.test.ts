@@ -1,3 +1,4 @@
+import { siteConfig } from "../../config/site";
 import { describe, expect, it, vi } from "vitest";
 import { tools } from "../../data/tools";
 import {
@@ -19,13 +20,13 @@ describe("structured data", () => {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://toolnest.example/",
+        item: siteConfig.url + "/",
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "All Tools",
-        item: "https://toolnest.example/tools",
+        item: siteConfig.url + "/tools",
       },
     ]);
   });

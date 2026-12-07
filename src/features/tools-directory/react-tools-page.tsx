@@ -209,7 +209,7 @@ export function ReactToolsPage({
   return (
     <div className="page-tools">
       <DesignHeader />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero ph">
           <div
             className="fl"
@@ -377,9 +377,7 @@ export function ReactToolsPage({
                       {availability === "soon" ? "upcoming " : ""}tools
                     </span>
                   </div>
-                  <div
-                    style={{ display: "flex", gap: 10, alignItems: "center" }}
-                  >
+                  <div className="tool-directory-controls">
                     <button
                       ref={filterButtonRef}
                       className="btn fbtn"

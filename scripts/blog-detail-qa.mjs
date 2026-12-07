@@ -1,8 +1,15 @@
 import { chromium } from "playwright";
 
-const browser = await chromium.launch();
+import { articles } from "../src/data/articles.ts";
 const baseUrl = process.env.BASE_URL ?? "http://127.0.0.1:3000";
-const route = "/blog/how-to-format-and-validate-json";
+const article = articles.find(
+  ({ slug }) => slug === "how-to-format-json-in-vscode",
+);
+if (article?.status !== "published" || !article.content?.length) {
+  throw new Error("Blog QA requires a published article with code examples.");
+}
+const route = `/blog/${article.slug}`;
+const browser = await chromium.launch();
 const cases = [
   ["desktop", 1440, 1000],
   ["tablet", 768, 1024],
@@ -20,7 +27,11 @@ for (const [name, width, height] of cases) {
     if (message.type() === "error" && !message.text().includes("/_next/hmr"))
       errors.push(message.text());
   });
-  await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
+  const response = await page.goto(`${baseUrl}${route}`, {
+    waitUntil: "networkidle",
+  });
+  if (response?.status() !== 200)
+    throw new Error(`Article returned ${response?.status()}`);
   const metrics = await page.evaluate(() => {
     const box = (selector) => {
       const element = document.querySelector(selector);

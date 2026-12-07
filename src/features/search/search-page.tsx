@@ -148,7 +148,7 @@ export function SearchPage() {
   return (
     <div className="search-page">
       <DesignHeader />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero ph search-hero">
           <div className="wrap">
             <nav className="bcr" aria-label="Breadcrumb">
@@ -549,7 +549,7 @@ function EmptyQuery({ onSearch }: { onSearch: (term: string) => void }) {
       <div className="ei">
         <Icon name="search" size={28} />
       </div>
-      <h3>What Are You Looking For?</h3>
+      <h2>What Are You Looking For?</h2>
       <p>Search available tools, categories or helpful resources.</p>
       <div className="pop">
         <span>Try:</span>
@@ -571,7 +571,7 @@ function NoResults({ onClear }: { onClear: () => void }) {
       <div className="ei">
         <Icon name="search" size={28} />
       </div>
-      <h3>No results found.</h3>
+      <h2>No results found.</h2>
       <p>Check the spelling, try shorter keywords or browse available tools.</p>
       <div className="bs">
         <button className="btn pr" onClick={onClear}>
@@ -593,7 +593,7 @@ function FilteredEmpty({ onReset }: { onReset: () => void }) {
       <div className="ei">
         <Icon name="search" size={28} />
       </div>
-      <h3>No results in this content type.</h3>
+      <h2>No results in this content type.</h2>
       <p>Try another tab or clear the active filters.</p>
       <button className="btn pr" onClick={onReset}>
         Clear Filters

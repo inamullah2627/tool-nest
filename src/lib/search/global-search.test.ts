@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { articles } from "../../data/articles";
+import { categories, tools } from "../../data/tools";
 import {
   getGlobalSearchIndex,
   highlightSearchText,
@@ -35,30 +37,32 @@ describe("global search", () => {
 
   it("excludes planned tools, inactive categories and unpublished articles", () => {
     const index = getGlobalSearchIndex();
-    expect(index.some((item) => item.id === "base64-encoder-decoder")).toBe(
-      false,
+    const hrefs = (type: "tool" | "category" | "article") =>
+      index
+        .filter((item) => item.type === type)
+        .map((item) => item.href)
+        .sort();
+    expect(hrefs("tool")).toEqual(
+      tools
+        .filter((tool) => tool.implementationStatus === "operational")
+        .map((tool) => "/tools/" + tool.slug)
+        .sort(),
     );
-    expect(index.some((item) => item.id === "html-formatter")).toBe(true);
-    expect(index.some((item) => item.id === "case-converter")).toBe(true);
-    expect(index.some((item) => item.id === "css-minifier")).toBe(true);
-    expect(index.some((item) => item.id === "remove-duplicate-lines")).toBe(
-      true,
+    expect(hrefs("category")).toEqual(
+      categories
+        .filter((category) => category.active)
+        .map((category) => "/tools/category/" + category.id)
+        .sort(),
     );
-    expect(index.some((item) => item.id === "image-compressor")).toBe(true);
-    expect(index.some((item) => item.id === "category-image")).toBe(true);
-    expect(index.some((item) => item.id === "category-pdf")).toBe(true);
-    expect(
-      index.some(
-        (item) =>
-          item.type === "article" && item.id === "article-json-formatting",
-      ),
-    ).toBe(true);
-    expect(
-      index.some(
-        (item) =>
-          item.type === "article" && item.id === "article-json-minification",
-      ),
-    ).toBe(false);
+    expect(hrefs("article")).toEqual(
+      articles
+        .filter(
+          (article) =>
+            article.status === "published" && article.content?.length,
+        )
+        .map((article) => "/blog/" + article.slug)
+        .sort(),
+    );
   });
 
   it("tokenizes repeated whitespace and creates safe highlight segments", () => {
