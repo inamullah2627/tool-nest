@@ -3,60 +3,169 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Icon, type IconName } from "@/components/design/icon";
+import { JsonLd } from "@/components/seo/json-ld";
 import { ToolPageLayout } from "@/components/tools/tool-page-layout";
 import { tools } from "@/data/tools";
-import { DateDifferenceWorkspace } from "./date-difference-workspace";
-import { JsonLd } from "@/components/seo/json-ld";
+import {
+  DEFAULT_WORKING_DAYS,
+  addOrSubtractDate,
+  calculateBusinessDays,
+  calculateDateDifference,
+  parseDateOnly,
+  toIsoDate,
+} from "@/lib/date/date-calculator";
 import { buildFaqPageSchema } from "@/lib/seo/structured-data";
+import { DateDifferenceWorkspace } from "./date-difference-workspace";
 
 const tool = tools.find((item) => item.slug === "date-difference-calculator")!;
-const steps: Array<[IconName, string, string]> = [
+const day = (value: string) => {
+  const parsed = parseDateOnly(value);
+  if (parsed.dayNumber === undefined) throw new Error(parsed.error);
+  return parsed.dayNumber;
+};
+const difference = (start: string, end: string, inclusive = false) =>
+  calculateDateDifference(day(start), day(end), inclusive);
+const business = (
+  start: string,
+  end: string,
+  inclusive = false,
+  workingDays: ReadonlySet<number> = DEFAULT_WORKING_DAYS,
+  holidays: string[] = [],
+) =>
+  calculateBusinessDays(
+    day(start),
+    day(end),
+    inclusive,
+    workingDays,
+    holidays.map(day),
+  );
+
+const sevenDays = difference("2024-01-01", "2024-01-08");
+const eightDays = difference("2024-01-01", "2024-01-09");
+const leapSpan = difference("2024-02-28", "2024-03-01");
+const commonSpan = difference("2023-02-28", "2023-03-01");
+const monthEnd = difference("2024-01-31", "2024-02-29");
+const leapAnniversary = difference("2024-02-29", "2025-02-28");
+const defaultBusiness = business("2026-06-01", "2026-06-08");
+const holidayBusiness = business(
+  "2026-06-01",
+  "2026-06-08",
+  false,
+  DEFAULT_WORKING_DAYS,
+  ["2026-06-02"],
+);
+const customBusiness = business(
+  "2026-06-07",
+  "2026-06-14",
+  false,
+  new Set([0, 1, 2, 3, 4]),
+);
+const januaryMonth = addOrSubtractDate(day("2024-01-31"), "add", {
+  years: 0,
+  months: 1,
+  weeks: 0,
+  days: 0,
+});
+const subtractDays = addOrSubtractDate(day("2025-01-02"), "subtract", {
+  years: 0,
+  months: 0,
+  weeks: 0,
+  days: 3,
+});
+
+const examples = [
   [
-    "calendar",
-    "Select Your Dates",
-    "Choose a start date and end date using the date picker.",
+    "Seven-day difference",
+    "Jan 1–8, 2024; end excluded",
+    `${sevenDays.totalDays} days (${sevenDays.weeks} complete week)`,
   ],
   [
-    "sliders",
-    "Choose Calculation Options",
-    "Select date difference, date arithmetic or business days.",
+    "Week plus remainder",
+    "Jan 1–9, 2024; end excluded",
+    `${eightDays.totalDays} days (${eightDays.weeks} week and ${eightDays.remainingDays} day)`,
   ],
   [
-    "check",
-    "Calculate Your Results",
-    "Review calendar duration, statistics and a copyable summary.",
+    "Inclusive counting",
+    "Jan 1–8, 2024; both boundaries counted",
+    `${difference("2024-01-01", "2024-01-08", true).totalDays} days`,
   ],
-];
+  [
+    "Leap-year span",
+    "Feb 28–Mar 1, 2024; end excluded",
+    `${leapSpan.totalDays} days`,
+  ],
+  [
+    "Common-year span",
+    "Feb 28–Mar 1, 2023; end excluded",
+    `${commonSpan.totalDays} day`,
+  ],
+  [
+    "Month-end duration",
+    "Jan 31–Feb 29, 2024; end excluded",
+    `${monthEnd.totalDays} days and ${monthEnd.duration.totalMonths} complete calendar month`,
+  ],
+  [
+    "Leap-day anniversary",
+    "Feb 29, 2024–Feb 28, 2025; end excluded",
+    `${leapAnniversary.totalDays} days and ${leapAnniversary.duration.years} complete calendar year`,
+  ],
+  [
+    "Default business week",
+    "Jun 1–8, 2026; Monday–Friday; end excluded",
+    `${defaultBusiness.businessDays} business days`,
+  ],
+  [
+    "One manual holiday",
+    "Same range; Jun 2 excluded",
+    `${holidayBusiness.businessDays} business days`,
+  ],
+  [
+    "Custom working week",
+    "Jun 7–14, 2026; Sunday–Thursday",
+    `${customBusiness.businessDays} business days`,
+  ],
+  [
+    "Add one calendar month",
+    "Jan 31, 2024 + 1 month",
+    toIsoDate(januaryMonth.result),
+  ],
+  [
+    "Subtract across a year boundary",
+    "Jan 2, 2025 − 3 days",
+    toIsoDate(subtractDays.result),
+  ],
+] as const;
+
 const features: Array<[IconName, string, string]> = [
   [
     "calendar",
-    "Accurate Date Difference",
-    "Integer calendar-day arithmetic avoids timezone and daylight-saving errors.",
+    "Calendar-day differences",
+    "Count calendar boundaries without converting dates to local timestamps.",
   ],
   [
     "list",
-    "Years, Months and Days",
-    "See complete calendar years and months plus remaining days.",
-  ],
-  [
-    "plus",
-    "Add and Subtract Dates",
-    "Apply calendar years and months before exact weeks and days.",
+    "Weeks and calendar duration",
+    "See complete weeks with remaining days, plus complete calendar months and years.",
   ],
   [
     "clock",
-    "Business Day Calculation",
-    "Count custom working days across short or very large ranges.",
+    "Custom business days",
+    "Choose any working weekdays and manually exclude holidays that apply to your schedule.",
   ],
   [
-    "sliders",
-    "Working Days and Holidays",
-    "Choose your working week and manually exclude unique holidays.",
+    "plus",
+    "Date arithmetic",
+    "Add or subtract nonnegative whole years, months, weeks and days from a starting date.",
+  ],
+  [
+    "check",
+    "Inclusive counting",
+    "Keep the end date excluded or count both boundary dates with one clearly labeled option.",
   ],
   [
     "shieldCheck",
-    "Browser-Based",
-    "Dates remain in browser memory and are never uploaded or persisted.",
+    "Local, copyable results",
+    "Calculate in browser memory, then copy either the result or its structured summary.",
   ],
 ];
 const planned = [
@@ -66,66 +175,67 @@ const planned = [
   "Discount Calculator",
   "BMI Calculator",
 ];
+
 const faqs = [
   [
-    "What is a Date Difference Calculator?",
-    "A Date Difference Calculator works out how much time lies between two calendar dates, in days, weeks, months and years. This one can also add or subtract time from a date and count business days.",
+    "What is a date difference calculator?",
+    "It measures the calendar distance between two dates. ToolNest reports total days, complete weeks, calendar months and years, and a combined years-months-days duration.",
   ],
   [
     "How do I calculate the number of days between two dates?",
-    "Choose a start date and an end date in Date Difference mode, then select Calculate Difference. The total days and detailed breakdown appear in the results.",
+    "Choose the start and end dates in Date Difference mode, decide whether to include the end date, and select Calculate Difference. The result shows the total counted calendar days.",
   ],
   [
-    "Can I calculate the difference in years, months and days?",
-    "Yes. Calendar duration shows complete years, complete months and remaining days using real calendar lengths.",
+    "How many weeks are between two dates?",
+    "The calculator divides total days into complete seven-day periods and remaining days. For example, eight days is one complete week and one day; decimal weeks are not displayed.",
   ],
   [
-    "Does the calculator include the end date?",
-    "Not by default. Enable Include End Date to add the final calendar day to the counted range.",
+    "How are calendar months between dates calculated?",
+    "Complete months follow real calendar boundaries. If the target month is shorter, the calculation uses that month’s final valid day instead of treating every month as 30 days.",
   ],
   [
-    "What happens if the start and end dates are the same?",
-    "The exclusive result is 0 days. With Include End Date enabled, the single date counts as 1 day.",
+    "How do I calculate years between two dates?",
+    "Complete years are derived from complete calendar months, with 12 months making one complete year. Years are not treated as fixed 365-day blocks.",
   ],
   [
-    "Can I calculate a future date by adding days?",
-    "Yes. Use Add / Subtract Dates, choose Add, and enter days, weeks, months or years.",
+    "What does Include End Date mean?",
+    "The start date is already the first counted boundary. Turning on Include End Date counts the final date too, adding one calendar day to the range.",
   ],
   [
-    "Can I subtract months or years from a date?",
-    "Yes. Choose Subtract. Calendar years and months are applied first, followed by weeks and days.",
+    "What happens when both dates are the same?",
+    "The result is zero days when the end date is excluded and one day when Include End Date is enabled.",
   ],
   [
-    "Does the calculator account for leap years?",
-    "Yes. Gregorian leap-year rules and February 29 are handled automatically.",
+    "Can I calculate the difference when dates are reversed?",
+    "Yes. The calculator returns a positive magnitude from the earlier date to the later date and displays a notice that the entered end date comes before the start date.",
   ],
   [
-    "What happens when adding one month to January 31?",
-    "The result uses the last available day of the target month: February 28, or February 29 in a leap year.",
-  ],
-  [
-    "How do I calculate business days between two dates?",
-    "Switch to Business Days, choose the range and working days, optionally add holidays, then calculate.",
+    "How many business days are between two dates?",
+    "Switch to Business Days, enter the range, and calculate with the default Monday–Friday schedule or your own selected working weekdays.",
   ],
   [
     "Can I exclude weekends and holidays?",
-    "Yes. Weekends are excluded by the selected working week, and holidays can be entered manually.",
+    "Yes. Unselected weekdays are nonworking days, and you can manually add applicable holidays. There is no automatic country or regional holiday calendar.",
   ],
   [
-    "Can I customize my working days?",
-    "Yes. Select any combination of Sunday through Saturday. At least one working day is required.",
+    "How do I add or subtract days, weeks, months and years?",
+    "Open Add / Subtract Dates, choose a starting date and operation, enter nonnegative whole-number duration values, and select Calculate Date.",
   ],
   [
-    "Does the calculator account for time zones?",
-    "No. The calculator works with whole calendar dates, not timezone-aware timestamps or elapsed clock hours.",
+    "How does the calculator handle leap years and month-end dates?",
+    "It follows Gregorian leap-year rules. When a requested month or year has no matching day, such as one month after January 31, it uses the target month’s last valid day.",
   ],
   [
-    "Is this Date Difference Calculator free?",
-    "Yes. It is free to use and does not require registration.",
+    "Are hours, minutes and seconds actual elapsed time?",
+    "No. They are nominal conversions of counted days multiplied by 24, 1,440 and 86,400. They do not measure timezone-aware elapsed timestamps or daylight-saving clock changes.",
   ],
   [
-    "Are my dates uploaded to a server?",
-    "No. All calculations happen locally and entered dates are not persisted.",
+    "What date range does the calculator support?",
+    "It accepts ISO calendar dates from 0001-01-01 through 9999-12-31 and uses the proleptic Gregorian calendar throughout that range.",
+  ],
+  [
+    "Is the date difference calculator free and private?",
+    "It is free and requires no registration. Calculations use browser memory without uploading or saving entered dates, although ToolNest may separately store shared theme, favorite and recent-tool preferences.",
   ],
 ] as const;
 
@@ -135,33 +245,82 @@ export function DateDifferenceCalculatorPage() {
     <ToolPageLayout
       tool={tool}
       icon="clock"
-      heading="Date Difference Calculator"
-      description="Calculate the exact difference between two dates in years, months, weeks and days. Add or subtract dates and calculate weekdays with our free online Date Difference Calculator."
+      heading="Free Online Date Difference Calculator"
+      description="Calculate the calendar difference between two dates in days, weeks, months and years. Count business days using your own working schedule, exclude holidays, or add and subtract calendar dates. All calculations run locally in your browser."
     >
       <DateDifferenceWorkspace />
+
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">
-            <h2>How to Calculate the Difference Between Two Dates</h2>
+            <h2>How to Calculate Days Between Two Dates</h2>
           </div>
-          <div className="steps">
-            {steps.map(([icon, title, text], index) => (
-              <div className="st" key={title}>
-                <div className="nm">
-                  <Icon name={icon} size={28} />
-                  <b>0{index + 1}</b>
-                </div>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </div>
-            ))}
+          <div className="date-guide-grid">
+            <article className="edu">
+              <h3>Date Difference</h3>
+              <ol>
+                <li>
+                  Choose a <strong>Start Date</strong> and{" "}
+                  <strong>End Date</strong>.
+                </li>
+                <li>
+                  Turn on <strong>Include End Date</strong> when both boundary
+                  dates should count.
+                </li>
+                <li>
+                  Select <strong>Calculate Difference</strong>.
+                </li>
+                <li>
+                  Review the calendar duration and open{" "}
+                  <strong>Additional Time Units</strong> if needed.
+                </li>
+                <li>
+                  Use <strong>Copy Result</strong> or{" "}
+                  <strong>Copy Summary</strong> to keep the output.
+                </li>
+              </ol>
+            </article>
+            <article className="edu">
+              <h3>Add / Subtract Dates</h3>
+              <ol>
+                <li>
+                  Choose <strong>Add / Subtract Dates</strong> and select a
+                  starting date.
+                </li>
+                <li>
+                  Choose <strong>Add</strong> or <strong>Subtract</strong>.
+                </li>
+                <li>Enter whole-number years, months, weeks or days.</li>
+                <li>
+                  Select <strong>Calculate Date</strong> and review any
+                  month-end adjustment.
+                </li>
+              </ol>
+            </article>
+            <article className="edu">
+              <h3>Business Days</h3>
+              <ol>
+                <li>
+                  Choose <strong>Business Days</strong> and enter both dates.
+                </li>
+                <li>Select the weekdays in your working schedule.</li>
+                <li>
+                  Add holidays manually and choose the end-date convention.
+                </li>
+                <li>
+                  Select <strong>Calculate Business Days</strong> to review the
+                  breakdown.
+                </li>
+              </ol>
+            </article>
           </div>
         </div>
       </section>
+
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">
-            <h2>Powerful Date Calculation Features</h2>
+            <h2>Date Difference Calculator Features</h2>
           </div>
           <div className="fcg f3">
             {features.map(([icon, title, text]) => (
@@ -176,123 +335,196 @@ export function DateDifferenceCalculatorPage() {
           </div>
         </div>
       </section>
-      <section className="tool-section">
-        <div className="wrap">
-          <div className="sh c">
-            <h2>Date Difference Calculator Examples</h2>
-          </div>
-          <div className="tblw">
-            <table className="stbl">
-              <thead>
-                <tr>
-                  <th>Calculation</th>
-                  <th>Result</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>January 1–31, 2025</td>
-                  <td>
-                    <code>30 days</code>
-                  </td>
-                </tr>
-                <tr>
-                  <td>January 1, 2025–January 1, 2026</td>
-                  <td>
-                    <code>365 days</code>
-                  </td>
-                </tr>
-                <tr>
-                  <td>January 1, 2024–January 1, 2025</td>
-                  <td>
-                    <code>366 days</code>
-                  </td>
-                </tr>
-                <tr>
-                  <td>March 1–15, 2026</td>
-                  <td>
-                    <code>14 days</code>
-                  </td>
-                </tr>
-                <tr>
-                  <td>January 1, 2026 + 30 days</td>
-                  <td>
-                    <code>January 31, 2026</code>
-                  </td>
-                </tr>
-                <tr>
-                  <td>January 31, 2025 + 1 month</td>
-                  <td>
-                    <code>February 28, 2025</code>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p className="examples-note">
-            Examples exclude the end date unless stated otherwise. Enable
-            Include End Date when both boundary dates should count.
-          </p>
-        </div>
-      </section>
+
       <section className="tool-section">
         <div className="wrap">
           <div className="edu">
-            <h2>Understanding Date Calculations</h2>
-            <h3>Calendar dates, not elapsed timestamps</h3>
+            <h2>Calculate Weeks, Months and Years Between Dates</h2>
+            <h3>Complete weeks and remaining days</h3>
             <p>
-              ToolNest assigns each date an integer day number in the proleptic
-              Gregorian calendar. A calendar day is a date boundary—not
-              necessarily 24 elapsed clock hours in a timezone—so
-              daylight-saving transitions cannot change the answer.
+              Seven counted calendar days make one complete week. The calculator
+              uses the whole-number result of total days divided by seven, then
+              reports the remainder. A range of eight days is therefore one week
+              and one day. It does not display approximate decimal weeks.
             </p>
-            <h3>Years, months and remaining days</h3>
+            <h3>Calendar months instead of 30-day blocks</h3>
             <p>
-              Calendar duration counts complete real calendar months from the
-              earlier boundary, then reports remaining days. Months are not
-              treated as 30-day blocks and years are not treated as 365-day
-              blocks.
+              Months follow calendar boundaries, whose lengths vary. Starting
+              from January 31 and moving one month reaches the final valid day
+              of February. The same clamping rule lets January 31 through
+              February 29 count as one complete calendar month in a leap year.
             </p>
-            <h3>Addition and subtraction order</h3>
+            <h3>Complete years and combined duration</h3>
             <p>
-              Years and months are combined and applied first using calendar
-              arithmetic. If the target month is shorter, its final day is used.
-              Weeks and days are then applied as exact calendar days.
+              Twelve complete calendar months make one complete year. A year is
+              not forced to 365 days, so leap years retain their real length.
+              The combined duration first finds complete calendar months and
+              then reports the remaining days as years, months and days. A
+              February 29 anniversary clamps to February 28 when the target year
+              is not a leap year.
             </p>
-            <h3>Inclusive, reversed and identical ranges</h3>
+          </div>
+        </div>
+      </section>
+
+      <section className="tool-section">
+        <div className="wrap">
+          <div className="edu">
+            <h2>Business Days Calculator with Custom Holidays</h2>
             <p>
-              The end date is excluded by default. Reversed ranges produce the
-              same positive magnitude with a direction notice. Identical dates
-              produce zero days exclusively or one day inclusively.
+              The default schedule treats Monday through Friday as working days.
+              You can instead select any combination of Sunday through Saturday,
+              which is useful for regional workweeks, retail schedules or
+              rotating operations. Every unselected weekday is treated as
+              nonworking.
             </p>
-            <h3>Business days and holidays</h3>
             <p>
-              Full weeks are counted mathematically for efficiency; only the
-              remaining partial week is inspected. Manual holidays are
-              deduplicated, and only dates inside the range on working days are
-              subtracted.
+              Holidays are manual. Add the dates that apply to your organization
+              and jurisdiction; the calculator does not load official calendars
+              or observed-holiday rules. Duplicate dates count once, dates
+              outside the counted range are ignored, and a holiday on an already
+              nonworking weekday is not deducted again.
+            </p>
+            <p>
+              The earlier boundary is included and the later boundary is
+              excluded by default. Enable <strong>Include End Date</strong> when
+              the later date should count too. If dates are entered in reverse,
+              the calculation still runs from the earlier date to the later
+              date. For example, June 1 through June 8, 2026 contains five
+              Monday–Friday business days with the end excluded; manually
+              excluding Tuesday, June 2 reduces the result to four.
             </p>
             <div className="callout">
               <Icon name="info" size={20} />
               <p>
-                For legal, financial or contractual deadlines, confirm the
-                applicable inclusion, holiday and jurisdiction rules
-                independently.
+                Enter every applicable holiday yourself. For legal, financial or
+                contractual deadlines, confirm the governing inclusion and
+                holiday rules independently.
               </p>
             </div>
           </div>
         </div>
       </section>
+
+      <section className="tool-section">
+        <div className="wrap">
+          <div className="edu">
+            <h2>Add or Subtract Days, Weeks, Months and Years</h2>
+            <p>
+              Date arithmetic accepts nonnegative whole numbers for all four
+              calendar units. Years and months are combined and applied first;
+              weeks and days follow as exact calendar-day offsets. This order
+              matters when several units are entered together.
+            </p>
+            <p>
+              Month and year arithmetic uses a last-valid-day convention. Adding
+              one month to January 31, 2024 returns February 29. Adding one year
+              to February 29, 2024 returns February 28, 2025. The operation does
+              not treat months as 30 days or years as 365 days.
+            </p>
+            <p>
+              Each field accepts an integer from 0 through 1,000,000, but the
+              final date must remain between years 0001 and 9999. Negative and
+              fractional values are rejected; choose the Subtract operation
+              instead of entering a negative duration. This mode performs
+              calendar arithmetic only and does not add or subtract business
+              days.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="tool-section">
+        <div className="wrap">
+          <div className="sh c">
+            <h2>Date Calculation Examples</h2>
+          </div>
+          <div className="tblw">
+            <table className="stbl">
+              <thead>
+                <tr>
+                  <th>Example</th>
+                  <th>Inputs and convention</th>
+                  <th>Calculated result</th>
+                </tr>
+              </thead>
+              <tbody>
+                {examples.map(([name, input, output]) => (
+                  <tr key={name}>
+                    <td>{name}</td>
+                    <td>{input}</td>
+                    <td>
+                      <code>{output}</code>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="examples-note">
+            These values are generated with the same calendar utilities used by
+            the workspace, so the examples and interactive results share one
+            calculation convention.
+          </p>
+        </div>
+      </section>
+
+      <section className="tool-section">
+        <div className="wrap">
+          <div className="edu">
+            <h2>Understanding Calendar Date Calculations</h2>
+            <h3>Calendar dates, not timestamps</h3>
+            <p>
+              ToolNest assigns each valid date an integer day number. It does
+              not turn your input into a local midnight timestamp, so
+              daylight-saving transitions cannot change a calendar-day result.
+              Reversed dates return the same positive magnitude with direction
+              information, and inclusive counting counts both boundary dates.
+            </p>
+            <h3>Supported calendar and historical dates</h3>
+            <p>
+              The accepted range is <code>0001-01-01</code> through{" "}
+              <code>9999-12-31</code>. Gregorian leap-year rules are applied
+              proleptically across that entire range. Historical transitions
+              from local Julian calendars to the Gregorian calendar are not
+              modeled, so very old dates describe the Gregorian calendar
+              convention rather than a location’s historical civil calendar.
+            </p>
+            <h3>Nominal hours, minutes and seconds</h3>
+            <p>
+              Additional time units multiply counted days by 24 hours, 1,440
+              minutes and 86,400 seconds. These are nominal calendar-day
+              conversions, not elapsed clock measurements. The calculator does
+              not apply time zones, daylight-saving clock changes or leap
+              seconds.
+            </p>
+            <h3>Validation and month-end behavior</h3>
+            <p>
+              Dates must use the browser’s ISO date value and must exist on the
+              Gregorian calendar. Impossible dates are rejected instead of
+              silently rolling into another month. When calendar-month
+              arithmetic reaches a shorter month, the result clamps to that
+              month’s final valid day.
+            </p>
+          </div>
+        </div>
+      </section>
+
       <section className="tool-section">
         <div className="wrap">
           <div className="related-heading">
             <div className="sh">
-              <h2>Related Calculators</h2>
+              <h2>Related Online Tools</h2>
             </div>
             <Link className="btn" href="/tools/category/calculators">
               View All Calculators
             </Link>
           </div>
+          <p className="examples-note">
+            The calculator directory is the current published destination for
+            related tools. The specialized calculators below are planned and are
+            not available as working routes.
+          </p>
           <div className="fcg">
             {planned.map((name) => (
               <article className="tc" key={name}>
@@ -311,6 +543,7 @@ export function DateDifferenceCalculatorPage() {
           </div>
         </div>
       </section>
+
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">
@@ -336,15 +569,16 @@ export function DateDifferenceCalculatorPage() {
           </div>
         </div>
       </section>
+
       <section className="tool-cta">
         <div className="wrap">
           <div className="cta">
             <span className="mono-d category-mono-left">123</span>
             <span className="mono-d category-mono-right">days</span>
-            <h2>Explore More Online Calculators</h2>
+            <h2>Explore More Calculators</h2>
             <p>
-              Discover free online calculators that simplify everyday
-              calculations, planning and decision-making.
+              Browse the published calculator collection for practical tools
+              built around clearly documented inputs and results.
             </p>
             <Link className="btn w" href="/tools/category/calculators">
               Explore Calculators

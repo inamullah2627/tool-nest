@@ -333,7 +333,12 @@ export const tools: Tool[] = [
     iconKey: "Clock3",
     keywords: [
       "date difference",
+      "date calculator",
       "days between dates",
+      "date duration calculator",
+      "weeks between dates",
+      "months between dates",
+      "years between dates",
       "business days",
       "add dates",
       "subtract dates",
@@ -343,9 +348,9 @@ export const tools: Tool[] = [
     implementationStatus: "operational",
     featured: true,
     seo: {
-      title: "Date Difference Calculator",
+      title: "Date Difference Calculator – Days Between Dates",
       description:
-        "Calculate calendar differences, add or subtract dates, and count customizable business days locally in your browser.",
+        "Calculate days, weeks, months and years between dates for free. Count business days, exclude holidays, and add or subtract dates online.",
     },
   },
   {

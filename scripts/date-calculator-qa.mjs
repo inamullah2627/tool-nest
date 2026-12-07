@@ -50,8 +50,66 @@ try {
     waitUntil: "networkidle",
   });
 
+  const expectedTitle =
+    "Date Difference Calculator – Days Between Dates — ToolNest";
+  if ((await page.title()) !== expectedTitle)
+    throw new Error(`Unexpected title: ${await page.title()}`);
+  const description = await page
+    .locator('meta[name="description"]')
+    .getAttribute("content");
+  if (
+    description !==
+    "Calculate days, weeks, months and years between dates for free. Count business days, exclude holidays, and add or subtract dates online."
+  )
+    throw new Error(`Unexpected meta description: ${description}`);
+  if ((await page.locator("h1").count()) !== 1)
+    throw new Error("Expected exactly one H1");
+  await page
+    .getByRole("button", { name: "Use today for Start Date" })
+    .first()
+    .waitFor();
+  await page
+    .getByRole("button", { name: "Use today for End Date" })
+    .first()
+    .waitFor();
+
+  const differenceTab = page.getByRole("tab", { name: "Date Difference" });
+  await differenceTab.focus();
+  await differenceTab.press("ArrowRight");
+  await page
+    .getByRole("tab", { name: "Add / Subtract Dates" })
+    .evaluate((node) => {
+      if (document.activeElement !== node)
+        throw new Error("ArrowRight did not move tab focus");
+    });
+  await page.getByRole("tab", { name: "Add / Subtract Dates" }).press("Home");
+  await differenceTab.evaluate((node) => {
+    if (document.activeElement !== node)
+      throw new Error("Home did not move tab focus");
+  });
+
+  const faqSchema = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((nodes) =>
+      nodes
+        .map((node) => JSON.parse(node.textContent ?? "{}"))
+        .find((item) => item["@type"] === "FAQPage"),
+    );
+  const visibleFaqs = await page.locator(".faq .qi").evaluateAll((items) =>
+    items.map((item) => ({
+      question: item.querySelector("button")?.textContent?.trim(),
+      answer: item.querySelector(".qa")?.textContent?.trim(),
+    })),
+  );
+  const schemaFaqs = faqSchema.mainEntity.map((item) => ({
+    question: item.name,
+    answer: item.acceptedAnswer.text,
+  }));
+  if (JSON.stringify(visibleFaqs) !== JSON.stringify(schemaFaqs))
+    throw new Error("Visible FAQ content does not match FAQPage schema");
+
   await page.getByRole("tab", { name: "Add / Subtract Dates" }).click();
-  await page.getByLabel("Starting Date").fill("2025-01-31");
+  await page.getByLabel("Starting Date", { exact: true }).fill("2025-01-31");
   await page.getByLabel("Months").fill("1");
   await page.getByRole("button", { name: "Calculate Date" }).click();
   await page
@@ -61,6 +119,12 @@ try {
   await page.getByText(/End-of-month adjustment/).waitFor();
   await page.getByLabel("Months").fill("2");
   await page.getByText("Inputs changed", { exact: true }).waitFor();
+
+  await page.getByRole("button", { name: "Calculate Date" }).click();
+  await page.waitForTimeout(1800);
+  await page.getByRole("button", { name: "Calculate Date" }).click();
+  await page.waitForTimeout(500);
+  await page.getByText("Calculation completed.", { exact: true }).waitFor();
 
   await page.getByRole("tab", { name: "Business Days" }).click();
   await page

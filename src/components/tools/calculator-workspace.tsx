@@ -5,9 +5,13 @@ import type { ReactNode } from "react";
 export function CalculatorWorkspace({
   modeSelector,
   children,
+  panelId,
+  labelledBy,
 }: {
   modeSelector: ReactNode;
   children: ReactNode;
+  panelId?: string;
+  labelledBy?: string;
 }) {
   return (
     <div className="wsp calculator-workspace">
@@ -15,7 +19,14 @@ export function CalculatorWorkspace({
         <span>Calculator Mode</span>
         {modeSelector}
       </div>
-      <div className="calculator-panels">{children}</div>
+      <div
+        className="calculator-panels"
+        id={panelId}
+        role={panelId ? "tabpanel" : undefined}
+        aria-labelledby={labelledBy}
+      >
+        {children}
+      </div>
     </div>
   );
 }

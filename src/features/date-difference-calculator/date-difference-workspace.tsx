@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/design/icon";
 import { usePreferences } from "@/components/providers/app-providers";
 import {
@@ -81,6 +81,7 @@ function DateField({
   onChange: (value: string) => void;
 }) {
   const parsed = parseDateOnly(value);
+  const descriptionId = `${id}-description`;
   return (
     <div className="calculator-field">
       <label htmlFor={id}>{label}</label>
@@ -91,15 +92,22 @@ function DateField({
           type="date"
           min="0001-01-01"
           max="9999-12-31"
+          required
           value={value}
           onChange={(event) => onChange(event.target.value)}
           aria-invalid={Boolean(parsed.error)}
+          aria-describedby={descriptionId}
         />
-        <button className="btn" type="button" onClick={() => onChange(today())}>
+        <button
+          className="btn"
+          type="button"
+          aria-label={`Use today for ${label}`}
+          onClick={() => onChange(today())}
+        >
           Today
         </button>
       </div>
-      <small>
+      <small id={descriptionId}>
         {parsed.dayNumber === undefined
           ? parsed.error
           : formatDate(parsed.dayNumber, true)}
@@ -194,9 +202,32 @@ export function DateDifferenceWorkspace() {
   const [stale, setStale] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const notificationTimer = useRef<number | null>(null);
+  const notificationOwner = useRef(0);
+  const clipboardOwner = useRef(0);
+  const mounted = useRef(false);
+  const errorRef = useRef<HTMLDivElement>(null);
   const titles = MODE_TITLES[mode];
 
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      notificationOwner.current += 1;
+      clipboardOwner.current += 1;
+      if (notificationTimer.current !== null) {
+        window.clearTimeout(notificationTimer.current);
+        notificationTimer.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
+
   const invalidate = () => {
+    clipboardOwner.current += 1;
     if (result) setStale(true);
     setResult(null);
     setError("");
@@ -206,14 +237,32 @@ export function DateDifferenceWorkspace() {
     invalidate();
   };
   const notify = (value: string) => {
+    const owner = ++notificationOwner.current;
+    if (notificationTimer.current !== null)
+      window.clearTimeout(notificationTimer.current);
     setMessage(value);
-    window.setTimeout(() => setMessage(""), 2200);
+    notificationTimer.current = window.setTimeout(() => {
+      if (!mounted.current || notificationOwner.current !== owner) return;
+      setMessage("");
+      notificationTimer.current = null;
+    }, 2200);
+  };
+  const clearNotification = () => {
+    notificationOwner.current += 1;
+    if (notificationTimer.current !== null) {
+      window.clearTimeout(notificationTimer.current);
+      notificationTimer.current = null;
+    }
+    setMessage("");
   };
   const copy = async (value: string, success: string) => {
+    const owner = ++clipboardOwner.current;
     try {
       await navigator.clipboard.writeText(value);
+      if (!mounted.current || clipboardOwner.current !== owner) return;
       notify(success);
     } catch {
+      if (!mounted.current || clipboardOwner.current !== owner) return;
       setError("Clipboard access failed. Select and copy the result manually.");
     }
   };
@@ -275,6 +324,8 @@ export function DateDifferenceWorkspace() {
   const calculate = () => calculateMode(mode);
 
   const reset = () => {
+    clipboardOwner.current += 1;
+    clearNotification();
     const defaultDay = parseDateOnly(initial).dayNumber!;
     if (mode === "difference") {
       setStart(initial);
@@ -395,7 +446,7 @@ export function DateDifferenceWorkspace() {
     <section className="tool-workspace-section date-calculator-section">
       <div className="wrap">
         {error && (
-          <div className="alert" role="alert">
+          <div className="alert" role="alert" ref={errorRef} tabIndex={-1}>
             <Icon name="alert" size={18} />
             <span>{error}</span>
             <button
@@ -413,6 +464,8 @@ export function DateDifferenceWorkspace() {
           </div>
         )}
         <CalculatorWorkspace
+          panelId={`calculator-panel-${mode}`}
+          labelledBy={`calculator-tab-${mode}`}
           modeSelector={
             <div
               className="calculator-modes"
@@ -422,9 +475,38 @@ export function DateDifferenceWorkspace() {
               {MODES.map(([value, label]) => (
                 <button
                   key={value}
+                  id={`calculator-tab-${value}`}
                   role="tab"
                   aria-selected={mode === value}
+                  aria-controls={`calculator-panel-${value}`}
+                  tabIndex={mode === value ? 0 : -1}
+                  onKeyDown={(event) => {
+                    const index = MODES.findIndex(([item]) => item === value);
+                    let nextIndex: number | null = null;
+                    if (event.key === "ArrowRight")
+                      nextIndex = (index + 1) % MODES.length;
+                    else if (event.key === "ArrowLeft")
+                      nextIndex = (index - 1 + MODES.length) % MODES.length;
+                    else if (event.key === "Home") nextIndex = 0;
+                    else if (event.key === "End") nextIndex = MODES.length - 1;
+                    if (nextIndex === null) return;
+                    event.preventDefault();
+                    const nextMode = MODES[nextIndex][0];
+                    clipboardOwner.current += 1;
+                    clearNotification();
+                    setMode(nextMode);
+                    setStale(false);
+                    setError("");
+                    calculateMode(nextMode, false);
+                    window.requestAnimationFrame(() =>
+                      document
+                        .getElementById(`calculator-tab-${nextMode}`)
+                        ?.focus(),
+                    );
+                  }}
                   onClick={() => {
+                    clipboardOwner.current += 1;
+                    clearNotification();
                     setMode(value);
                     setStale(false);
                     setError("");
@@ -707,6 +789,7 @@ export function DateDifferenceWorkspace() {
                         {holidays.length > 0 && (
                           <button
                             className="btn ghost"
+                            aria-label="Clear all holidays"
                             onClick={() => update(setHolidays, [])}
                           >
                             Clear All
