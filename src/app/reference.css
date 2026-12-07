@@ -1993,7 +1993,8 @@ a.bc:hover .go svg,
   gap: 6px;
   margin-bottom: 16px;
 }
-.og-field > span {
+.og-field > span,
+.og-field > label {
   color: var(--h);
   font-size: 14px;
   font-weight: 600;

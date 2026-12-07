@@ -313,7 +313,14 @@ export const tools: Tool[] = [
                               description:
                                 "Convert text to SEO-friendly URL slugs online for free. Generate bulk slugs, customize separators, remove stop words and preview full URLs.",
                             }
-                          : { title: name, description: shortDescription },
+                          : slug === "open-graph-generator"
+                            ? {
+                                title:
+                                  "Free Open Graph Tag Generator & Twitter Cards",
+                                description:
+                                  "Generate Open Graph and Twitter card meta tags for free. Preview Facebook, LinkedIn, X and WhatsApp cards, then copy or download HTML code.",
+                              }
+                            : { title: name, description: shortDescription },
     }),
   ),
   {

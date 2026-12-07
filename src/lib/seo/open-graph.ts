@@ -106,6 +106,11 @@ export const SAMPLE_OPEN_GRAPH_INPUT: OpenGraphInput = {
   imageType: "image/jpeg",
 };
 
+export function parseSocialHttpUrl(value: string) {
+  const url = parseHttpUrl(value);
+  return url && !url.username && !url.password ? url : null;
+}
+
 export function isValidLocale(value: string) {
   return /^[a-z]{2}(?:_[A-Z]{2})?$/u.test(value.trim());
 }
@@ -125,17 +130,17 @@ export function normalizeHandle(value: string) {
 export function validateOpenGraphInput(input: OpenGraphInput) {
   const errors: Partial<Record<OpenGraphField, string>> = {};
   if (!input.title.trim()) errors.title = "Page title is required.";
-  if (!parseHttpUrl(input.url))
+  if (!parseSocialHttpUrl(input.url))
     errors.url = "Enter a complete HTTP or HTTPS page URL.";
   if (!isValidLocale(input.locale))
     errors.locale = "Use a locale such as en_US or ur_PK.";
   if (input.alternateLocale.trim() && !isValidLocale(input.alternateLocale))
     errors.alternateLocale = "Use a locale such as en_GB.";
-  if (input.imageUrl.trim() && !parseHttpUrl(input.imageUrl))
+  if (input.imageUrl.trim() && !parseSocialHttpUrl(input.imageUrl))
     errors.imageUrl = "Enter a complete HTTP or HTTPS image URL.";
   if (
     input.secureImageUrl.trim() &&
-    parseHttpUrl(input.secureImageUrl)?.protocol !== "https:"
+    parseSocialHttpUrl(input.secureImageUrl)?.protocol !== "https:"
   )
     errors.secureImageUrl = "Secure image URL must begin with https://.";
   for (const [field, value] of [
@@ -165,7 +170,7 @@ export function validateOpenGraphInput(input: OpenGraphInput) {
     input.twitterEnabled &&
     !input.twitterUseOpenGraph &&
     input.twitterImageUrl.trim() &&
-    !parseHttpUrl(input.twitterImageUrl)
+    !parseSocialHttpUrl(input.twitterImageUrl)
   )
     errors.twitterImageUrl = "Enter a complete HTTP or HTTPS image URL.";
   return { valid: Object.keys(errors).length === 0, errors };
@@ -198,15 +203,15 @@ export function generateOpenGraphMetadata(
 
   addOg("og:title", input.title);
   addOg("og:description", input.description);
-  if (parseHttpUrl(input.url)) addOg("og:url", input.url);
+  if (parseSocialHttpUrl(input.url)) addOg("og:url", input.url);
   addOg("og:type", input.type);
   addOg("og:site_name", input.siteName);
   if (isValidLocale(input.locale)) addOg("og:locale", input.locale);
   if (isValidLocale(input.alternateLocale))
     addOg("og:locale:alternate", input.alternateLocale);
-  if (parseHttpUrl(input.imageUrl)) {
+  if (parseSocialHttpUrl(input.imageUrl)) {
     addOg("og:image", input.imageUrl);
-    if (parseHttpUrl(input.secureImageUrl)?.protocol === "https:")
+    if (parseSocialHttpUrl(input.secureImageUrl)?.protocol === "https:")
       addOg("og:image:secure_url", input.secureImageUrl);
     addOg("og:image:type", input.imageType);
     if (/^[1-9]\d*$/u.test(input.imageWidth))
@@ -245,7 +250,7 @@ export function generateOpenGraphMetadata(
       : input.twitterImageAlt;
     addTwitter("twitter:title", title);
     addTwitter("twitter:description", description);
-    if (parseHttpUrl(image)) {
+    if (parseSocialHttpUrl(image)) {
       addTwitter("twitter:image", image);
       addTwitter("twitter:image:alt", imageAlt);
     }

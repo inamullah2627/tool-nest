@@ -1,19 +1,20 @@
 "use client";
 
 import NextImage from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/design/icon";
 import { usePreferences } from "@/components/providers/app-providers";
 import {
   DEFAULT_OPEN_GRAPH_INPUT,
   SAMPLE_OPEN_GRAPH_INPUT,
   generateOpenGraphMetadata,
+  parseSocialHttpUrl,
   validateLocalSocialImage,
   validateOpenGraphInput,
   type OpenGraphField,
   type OpenGraphInput,
 } from "@/lib/seo/open-graph";
-import { countCharacters, parseHttpUrl } from "@/lib/seo/meta-tags";
+import { countCharacters } from "@/lib/seo/meta-tags";
 
 type PreviewPlatform = "facebook" | "linkedin" | "x" | "whatsapp";
 type OutputTab = "all" | "openGraph" | "twitter";
@@ -53,6 +54,16 @@ export function OpenGraphWorkspace() {
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
+  const mounted = useRef(false);
+  const imageRequest = useRef<{ id: number; url: string } | null>(null);
+  const imageRequestId = useRef(0);
+  const activeImageUrl = useRef<string | null>(null);
+  const notificationTimer = useRef<number | null>(null);
+  const clipboardRequest = useRef(0);
+  const downloadUrls = useRef(new Set<string>());
+  const downloadTimers = useRef(new Set<number>());
+  const fullscreenButton = useRef<HTMLButtonElement>(null);
+  const fullscreenRegion = useRef<HTMLDivElement>(null);
   const validation = useMemo(() => validateOpenGraphInput(input), [input]);
   const liveMetadata = useMemo(() => generateOpenGraphMetadata(input), [input]);
   const output = generated
@@ -64,16 +75,56 @@ export function OpenGraphWorkspace() {
     : [];
 
   useEffect(() => {
+    const pendingDownloadTimers = downloadTimers.current;
+    const pendingDownloadUrls = downloadUrls.current;
+    mounted.current = true;
     return () => {
-      if (localImage?.url) URL.revokeObjectURL(localImage.url);
+      mounted.current = false;
+      imageRequestId.current += 1;
+      if (imageRequest.current) URL.revokeObjectURL(imageRequest.current.url);
+      imageRequest.current = null;
+      if (activeImageUrl.current) URL.revokeObjectURL(activeImageUrl.current);
+      activeImageUrl.current = null;
+      if (notificationTimer.current)
+        window.clearTimeout(notificationTimer.current);
+      clipboardRequest.current += 1;
+      for (const timer of pendingDownloadTimers) window.clearTimeout(timer);
+      for (const url of pendingDownloadUrls) URL.revokeObjectURL(url);
+      pendingDownloadTimers.clear();
+      pendingDownloadUrls.clear();
     };
-  }, [localImage]);
+  }, []);
   useEffect(() => {
-    const close = (event: KeyboardEvent) =>
-      event.key === "Escape" && setFullscreen(false);
+    if (fullscreen)
+      fullscreenRegion.current
+        ?.querySelector<HTMLElement>("button:not(:disabled), textarea")
+        ?.focus();
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && fullscreen) {
+        setFullscreen(false);
+        window.setTimeout(() => fullscreenButton.current?.focus(), 0);
+      }
+      if (event.key !== "Tab" || !fullscreenRegion.current || !fullscreen)
+        return;
+      const focusable = Array.from(
+        fullscreenRegion.current.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), textarea:not(:disabled), [tabindex="0"]',
+        ),
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable.at(-1)!;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
-  }, []);
+  }, [fullscreen]);
 
   const update = <K extends keyof OpenGraphInput>(
     key: K,
@@ -84,19 +135,33 @@ export function OpenGraphWorkspace() {
       setGenerated(null);
       setNotice("Generated output cleared because the metadata changed.");
     }
+    setMessage("");
   };
   const notify = (text: string) => {
+    if (notificationTimer.current)
+      window.clearTimeout(notificationTimer.current);
     setMessage(text);
-    window.setTimeout(() => setMessage(""), 2400);
+    notificationTimer.current = window.setTimeout(() => {
+      if (mounted.current) setMessage("");
+      notificationTimer.current = null;
+    }, 2400);
   };
   const generate = () => {
     setAttempted(true);
+    if (validation.errors.title || validation.errors.url) {
+      setGenerated(null);
+      setMessage("");
+      setNotice(
+        "Generation blocked. Correct the highlighted required or invalid fields.",
+      );
+      return;
+    }
     setGenerated(liveMetadata);
     recordRecent("open-graph-generator");
     setNotice(
       validation.valid
         ? ""
-        : "Invalid or missing properties were omitted. Review the highlighted fields and checklist.",
+        : "Invalid optional properties were omitted. Review the highlighted fields.",
     );
     notify("Metadata generated.");
   };
@@ -110,21 +175,30 @@ export function OpenGraphWorkspace() {
     recordRecent("open-graph-generator");
   };
   const reset = () => {
+    invalidatePendingImage();
+    removeLocalImage();
+    clipboardRequest.current += 1;
+    if (notificationTimer.current)
+      window.clearTimeout(notificationTimer.current);
+    notificationTimer.current = null;
+    setMessage("");
     setInput(DEFAULT_OPEN_GRAPH_INPUT);
     setGenerated(null);
     setAttempted(false);
     setAdvanced(false);
     setTwitterOpen(true);
-    setLocalImage(null);
     setLocalError("");
     setNotice("");
   };
   const copy = async () => {
     if (!output.length) return;
+    const request = ++clipboardRequest.current;
     try {
       await navigator.clipboard.writeText(output.join("\n"));
+      if (!mounted.current || request !== clipboardRequest.current) return;
       notify("Metadata copied to clipboard.");
     } catch {
+      if (!mounted.current || request !== clipboardRequest.current) return;
       setNotice(
         "Clipboard access is unavailable. Select and copy the code manually.",
       );
@@ -139,15 +213,44 @@ export function OpenGraphWorkspace() {
     anchor.href = url;
     anchor.download = "open-graph-meta-tags.html";
     anchor.click();
-    URL.revokeObjectURL(url);
+    downloadUrls.current.add(url);
+    const timer = window.setTimeout(() => {
+      URL.revokeObjectURL(url);
+      downloadUrls.current.delete(url);
+      downloadTimers.current.delete(timer);
+    }, 0);
+    downloadTimers.current.add(timer);
+  };
+  const invalidatePendingImage = () => {
+    imageRequestId.current += 1;
+    if (imageRequest.current) URL.revokeObjectURL(imageRequest.current.url);
+    imageRequest.current = null;
+  };
+  const removeLocalImage = () => {
+    invalidatePendingImage();
+    if (activeImageUrl.current) URL.revokeObjectURL(activeImageUrl.current);
+    activeImageUrl.current = null;
+    setLocalImage(null);
   };
   const loadLocalImage = (file?: File) => {
     if (!file) return;
+    invalidatePendingImage();
     const error = validateLocalSocialImage(file);
     if (error) return setLocalError(error);
+    const requestId = ++imageRequestId.current;
     const url = URL.createObjectURL(file);
+    imageRequest.current = { id: requestId, url };
     const image = new window.Image();
     image.onload = () => {
+      if (
+        !mounted.current ||
+        imageRequestId.current !== requestId ||
+        imageRequest.current?.url !== url
+      )
+        return;
+      imageRequest.current = null;
+      if (activeImageUrl.current) URL.revokeObjectURL(activeImageUrl.current);
+      activeImageUrl.current = url;
       setLocalImage({
         url,
         name: file.name,
@@ -159,6 +262,13 @@ export function OpenGraphWorkspace() {
     };
     image.onerror = () => {
       URL.revokeObjectURL(url);
+      if (
+        !mounted.current ||
+        imageRequestId.current !== requestId ||
+        imageRequest.current?.url !== url
+      )
+        return;
+      imageRequest.current = null;
       setLocalError("The selected image could not be decoded.");
     };
     image.src = url;
@@ -169,7 +279,8 @@ export function OpenGraphWorkspace() {
   const previewTitle = input.title.trim() || "Your page title";
   const previewDescription =
     input.description.trim() || "Your page description will appear here.";
-  const previewDomain = parseHttpUrl(input.url)?.hostname ?? "yourwebsite.com";
+  const previewDomain =
+    parseSocialHttpUrl(input.url)?.hostname ?? "yourwebsite.com";
   const checks = getChecklist(input, localImage);
 
   return (
@@ -211,6 +322,7 @@ export function OpenGraphWorkspace() {
               <FormSection title="Basic Information">
                 <TextField
                   label="Page Title"
+                  required
                   value={input.title}
                   onChange={(value) => update("title", value)}
                   placeholder="Enter your page title..."
@@ -229,6 +341,7 @@ export function OpenGraphWorkspace() {
                 />
                 <TextField
                   label="Website URL"
+                  required
                   type="url"
                   value={input.url}
                   onChange={(value) => update("url", value)}
@@ -280,6 +393,7 @@ export function OpenGraphWorkspace() {
                   </label>
                   <button
                     className="og-drop"
+                    type="button"
                     onClick={() => fileInput.current?.click()}
                   >
                     <Icon name="upload" size={22} />
@@ -327,7 +441,8 @@ export function OpenGraphWorkspace() {
                           </button>
                           <button
                             className="btn"
-                            onClick={() => setLocalImage(null)}
+                            aria-label="Remove preview image"
+                            onClick={removeLocalImage}
                           >
                             Remove
                           </button>
@@ -546,7 +661,11 @@ export function OpenGraphWorkspace() {
             </div>
             <div className="og-preview-column">
               <FormSection title="Social Media Preview">
-                <div className="tabs og-tabs" role="tablist">
+                <div
+                  className="tabs og-tabs"
+                  role="tablist"
+                  aria-label="Social preview platform"
+                >
                   {(
                     [
                       ["facebook", "Facebook"],
@@ -558,21 +677,33 @@ export function OpenGraphWorkspace() {
                     <button
                       key={value}
                       role="tab"
+                      id={`preview-tab-${value}`}
+                      aria-controls="social-preview-panel"
                       aria-selected={platform === value}
+                      tabIndex={platform === value ? 0 : -1}
+                      onKeyDown={handleTabKey}
                       onClick={() => setPlatform(value)}
                     >
                       {label}
                     </button>
                   ))}
                 </div>
-                <SocialPreview
-                  platform={platform}
-                  title={previewTitle}
-                  description={previewDescription}
-                  domain={previewDomain}
-                  localImage={localImage?.url}
-                  large={input.twitterCard === "summary_large_image"}
-                />
+                <div
+                  id="social-preview-panel"
+                  role="tabpanel"
+                  aria-label={`${platformLabel(platform)} illustrative preview`}
+                  aria-labelledby={`preview-tab-${platform}`}
+                  tabIndex={0}
+                >
+                  <SocialPreview
+                    platform={platform}
+                    title={previewTitle}
+                    description={previewDescription}
+                    domain={previewDomain}
+                    localImage={localImage?.url}
+                    large={input.twitterCard === "summary_large_image"}
+                  />
+                </div>
                 <p className="og-platform-note">
                   Illustrative only. Actual previews vary by platform, device,
                   cropping, caching and metadata availability. Remote images are
@@ -581,6 +712,10 @@ export function OpenGraphWorkspace() {
               </FormSection>
               <div
                 className={`og-output-section ${fullscreen ? "og-fullscreen" : ""}`}
+                ref={fullscreenRegion}
+                role={fullscreen ? "dialog" : "region"}
+                aria-modal={fullscreen || undefined}
+                aria-label="Generated metadata output"
               >
                 <div className="ph2">
                   <div className="pt">
@@ -608,7 +743,15 @@ export function OpenGraphWorkspace() {
                     </button>
                     <button
                       className="ib sm"
-                      onClick={() => setFullscreen(!fullscreen)}
+                      ref={fullscreenButton}
+                      onClick={() => {
+                        setFullscreen(!fullscreen);
+                        if (fullscreen)
+                          window.setTimeout(
+                            () => fullscreenButton.current?.focus(),
+                            0,
+                          );
+                      }}
                       aria-label={
                         fullscreen
                           ? "Exit fullscreen"
@@ -619,7 +762,11 @@ export function OpenGraphWorkspace() {
                     </button>
                   </div>
                 </div>
-                <div className="tabs og-tabs" role="tablist">
+                <div
+                  className="tabs og-tabs"
+                  role="tablist"
+                  aria-label="Generated metadata groups"
+                >
                   {(
                     [
                       ["all", "All Tags", generated?.all.length ?? 0],
@@ -638,20 +785,30 @@ export function OpenGraphWorkspace() {
                     <button
                       key={value}
                       role="tab"
+                      id={`output-tab-${value}`}
+                      aria-controls="metadata-output-panel"
                       aria-selected={tab === value}
+                      tabIndex={tab === value ? 0 : -1}
+                      onKeyDown={handleTabKey}
                       onClick={() => setTab(value)}
                     >
                       {label} <span className="tag2">{count}</span>
                     </button>
                   ))}
                 </div>
-                <textarea
-                  className="og-code"
-                  readOnly
-                  value={output.join("\n")}
-                  aria-label="Generated metadata code"
-                  placeholder="Your generated meta tags will appear here."
-                />
+                <div
+                  id="metadata-output-panel"
+                  role="tabpanel"
+                  aria-labelledby={`output-tab-${tab}`}
+                >
+                  <textarea
+                    className="og-code"
+                    readOnly
+                    value={output.join("\n")}
+                    aria-label="Generated metadata code"
+                    placeholder="Your generated meta tags will appear here."
+                  />
+                </div>
               </div>
               <FormSection title="Metadata Checklist">
                 <ul className="og-checklist">
@@ -687,7 +844,7 @@ export function OpenGraphWorkspace() {
           </b>
         </div>
         {message && (
-          <div className="toast" role="status">
+          <div className="toast" role="status" aria-live="polite">
             <Icon name="check" size={16} />
             {message}
           </div>
@@ -742,6 +899,7 @@ function TextField({
   hint,
   counter,
   error,
+  required = false,
 }: {
   label: string;
   value: string;
@@ -752,33 +910,53 @@ function TextField({
   hint?: string;
   counter?: string;
   error?: string;
+  required?: boolean;
 }) {
+  const id = useId();
+  const hintId = hint ? `${id}-hint` : undefined;
+  const counterId = counter ? `${id}-counter` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const describedBy = [hintId, counterId, errorId].filter(Boolean).join(" ");
   return (
-    <label className="og-field">
-      <span>{label}</span>
+    <div className="og-field">
+      <label htmlFor={id}>{label}</label>
       {textarea ? (
         <textarea
+          id={id}
           className="og-input"
           rows={3}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
           aria-invalid={Boolean(error)}
+          aria-describedby={describedBy || undefined}
+          required={required}
         />
       ) : (
         <input
+          id={id}
           className="og-input"
           type={type}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
           aria-invalid={Boolean(error)}
+          aria-describedby={describedBy || undefined}
+          required={required}
         />
       )}
-      {hint && <small>{hint}</small>}
-      {counter && <small className="og-counter">{counter}</small>}
-      {error && <strong role="alert">{error}</strong>}
-    </label>
+      {hint && <small id={hintId}>{hint}</small>}
+      {counter && (
+        <small id={counterId} className="og-counter">
+          {counter}
+        </small>
+      )}
+      {error && (
+        <strong id={errorId} role="alert">
+          {error}
+        </strong>
+      )}
+    </div>
   );
 }
 function SelectField({
@@ -794,14 +972,18 @@ function SelectField({
   options: ReadonlyArray<readonly [string, string]>;
   error?: string;
 }) {
+  const id = useId();
+  const errorId = error ? `${id}-error` : undefined;
   return (
-    <label className="og-field">
-      <span>{label}</span>
+    <div className="og-field">
+      <label htmlFor={id}>{label}</label>
       <select
+        id={id}
         className="og-input"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={Boolean(error)}
+        aria-describedby={errorId}
       >
         {options.map(([value, text]) => (
           <option value={value} key={value}>
@@ -809,8 +991,12 @@ function SelectField({
           </option>
         ))}
       </select>
-      {error && <strong role="alert">{error}</strong>}
-    </label>
+      {error && (
+        <strong id={errorId} role="alert">
+          {error}
+        </strong>
+      )}
+    </div>
   );
 }
 function Switch({
@@ -833,6 +1019,33 @@ function Switch({
       {label}
     </button>
   );
+}
+
+function handleTabKey(event: React.KeyboardEvent<HTMLButtonElement>) {
+  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+  const tabs = Array.from(
+    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+      '[role="tab"]',
+    ) ?? [],
+  );
+  const index = tabs.indexOf(event.currentTarget);
+  if (index < 0 || !tabs.length) return;
+  event.preventDefault();
+  const next =
+    event.key === "Home"
+      ? 0
+      : event.key === "End"
+        ? tabs.length - 1
+        : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) %
+          tabs.length;
+  tabs[next].focus();
+  tabs[next].click();
+}
+
+function platformLabel(platform: PreviewPlatform) {
+  return platform === "x"
+    ? "X (Twitter)"
+    : `${platform[0].toUpperCase()}${platform.slice(1)}`;
 }
 function SocialPreview({
   platform,
@@ -892,16 +1105,16 @@ function getChecklist(input: OpenGraphInput, local: LocalImage | null) {
         : "Add a page title (og:title).",
     },
     {
-      ok: Boolean(parseHttpUrl(input.url)),
+      ok: Boolean(parseSocialHttpUrl(input.url)),
       required: true,
-      text: parseHttpUrl(input.url)
+      text: parseSocialHttpUrl(input.url)
         ? "Valid page URL provided."
         : "Add a valid absolute page URL (og:url).",
     },
     {
-      ok: Boolean(parseHttpUrl(input.imageUrl)),
+      ok: Boolean(parseSocialHttpUrl(input.imageUrl)),
       required: true,
-      text: parseHttpUrl(input.imageUrl)
+      text: parseSocialHttpUrl(input.imageUrl)
         ? "Public image URL provided; availability is not verified."
         : "Add a public image URL; local previews are not included in tags.",
     },

@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_OPEN_GRAPH_INPUT,
   generateOpenGraphMetadata,
+  normalizeHandle,
+  parseSocialHttpUrl,
   validateLocalSocialImage,
   validateOpenGraphInput,
   type OpenGraphInput,
 } from "./open-graph";
+import { countCharacters } from "./meta-tags";
 
 const base: OpenGraphInput = {
   ...DEFAULT_OPEN_GRAPH_INPUT,
@@ -37,6 +40,15 @@ describe("Open Graph metadata", () => {
     expect(result.errors.locale).toBeTruthy();
     expect(result.errors.imageWidth).toBeTruthy();
     expect(result.errors.articlePublishedTime).toBeTruthy();
+  });
+
+  it("requires a trimmed title and valid absolute page URL", () => {
+    expect(
+      validateOpenGraphInput({ ...base, title: "   ", url: "" }).errors,
+    ).toMatchObject({
+      title: "Page title is required.",
+      url: "Enter a complete HTTP or HTTPS page URL.",
+    });
   });
 
   it("emits conditional article fields and omits profile fields", () => {
@@ -113,5 +125,108 @@ describe("Open Graph metadata", () => {
         type: "image/webp",
       }),
     ).toBeNull();
+  });
+
+  it("accepts the exact local image limit and rejects one byte over it", () => {
+    expect(
+      validateLocalSocialImage({
+        name: "limit.png",
+        size: 10 * 1024 * 1024,
+        type: "image/png",
+      }),
+    ).toBeNull();
+    expect(
+      validateLocalSocialImage({
+        name: "over.png",
+        size: 10 * 1024 * 1024 + 1,
+        type: "image/png",
+      }),
+    ).toBeTruthy();
+  });
+
+  it.each([
+    "https://user@example.com/page",
+    "https://user:secret@example.com/page",
+    "http://user@example.com/image.png",
+  ])("rejects and omits credential-containing URLs: %s", (url) => {
+    expect(parseSocialHttpUrl(url)).toBeNull();
+    const input = { ...base, url };
+    expect(validateOpenGraphInput(input).errors.url).toBeTruthy();
+    expect(generateOpenGraphMetadata(input).all.join("\n")).not.toContain(url);
+  });
+
+  it.each([
+    ["http://example.com", true],
+    ["https://例え.テスト/路径?q=一#片", true],
+    ["http://localhost:3000/page", true],
+    ["http://192.168.1.2/page", true],
+    ["example.com", false],
+    ["/relative", false],
+    ["//example.com/path", false],
+    ["javascript:alert(1)", false],
+    ["data:text/plain,test", false],
+    ["blob:test", false],
+    ["ftp://example.com/file", false],
+  ])("validates supported URL syntax for %s", (url, expected) => {
+    expect(Boolean(parseSocialHttpUrl(url))).toBe(expected);
+  });
+
+  it("keeps product, video and music as type-only metadata", () => {
+    for (const type of ["product", "video.other", "music.song"] as const) {
+      const output = generateOpenGraphMetadata({ ...base, type }).openGraph;
+      expect(output).toContain(
+        '<meta property="og:type" content="' + type + '" />',
+      );
+      expect(
+        output.some((line) => /property="(?:product|video|music):/u.test(line)),
+      ).toBe(false);
+    }
+  });
+
+  it("keeps image child properties conditional on a valid primary image", () => {
+    const output = generateOpenGraphMetadata({
+      ...base,
+      imageAlt: "Ignored",
+      imageWidth: "1200",
+      imageHeight: "630",
+      imageType: "image/png",
+      secureImageUrl: "https://example.com/secure.png",
+    }).openGraph.join("\n");
+    expect(output).not.toContain("og:image:");
+  });
+
+  it("normalizes handle boundaries and counts Unicode code points", () => {
+    expect(normalizeHandle("a".repeat(15))).toBe("@" + "a".repeat(15));
+    expect(normalizeHandle("a".repeat(16))).toBe("");
+    expect(normalizeHandle("@tool_nest")).toBe("@tool_nest");
+    expect(countCharacters("😀e\u0301")).toBe(3);
+  });
+
+  it("preserves ordering, multiline values and entity double escaping", () => {
+    const output = generateOpenGraphMetadata({
+      ...base,
+      title: "A &amp; B",
+      description: "first\nsecond",
+    }).all;
+    expect(output[0]).toContain("A &amp;amp; B");
+    expect(output[1]).toContain("first\nsecond");
+    expect(
+      output.findIndex((line) => line.includes("og:type")),
+    ).toBeGreaterThan(output.findIndex((line) => line.includes("og:url")));
+    expect(
+      output.findIndex((line) => line.includes("twitter:card")),
+    ).toBeGreaterThan(output.findIndex((line) => line.includes("og:locale")));
+  });
+
+  it("keeps malformed UTF-16 deterministic for browser encoding boundaries", () => {
+    const loneSurrogate = "\ud800";
+    const output = generateOpenGraphMetadata({
+      ...base,
+      title: "before" + loneSurrogate + "after",
+    }).all.join("\n");
+    expect(output).toContain(loneSurrogate);
+    expect(new TextEncoder().encode(loneSurrogate)).toEqual(
+      new TextEncoder().encode("\ufffd"),
+    );
   });
 });

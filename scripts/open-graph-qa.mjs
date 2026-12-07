@@ -18,6 +18,17 @@ try {
     await page.goto(`${baseUrl}/tools/open-graph-generator`, {
       waitUntil: "networkidle",
     });
+    await page.getByRole("button", { name: "Generate Meta Tags" }).click();
+    if (await page.getByLabel("Generated metadata code").inputValue())
+      throw new Error(`${name}: invalid required fields generated output`);
+    await page.getByText(/Generation blocked/).waitFor();
+    if (
+      (await page.getByLabel("Page Title").getAttribute("aria-invalid")) !==
+      "true"
+    )
+      throw new Error(`${name}: title validation was not exposed`);
+    if (!(await page.getByLabel("Page Title").getAttribute("aria-describedby")))
+      throw new Error(`${name}: title error was not described`);
     const overflow = await page.evaluate(
       () =>
         document.documentElement.scrollWidth -
@@ -47,6 +58,18 @@ try {
     waitUntil: "networkidle",
   });
   await page.getByRole("button", { name: "Load Sample" }).click();
+  const userRequests = [];
+  page.on("request", (request) => {
+    if (request.url().includes("images.example.invalid"))
+      userRequests.push(request.url());
+  });
+  await page
+    .getByLabel("Image URL")
+    .fill("https://images.example.invalid/social.jpg");
+  await page.waitForTimeout(100);
+  if (userRequests.length)
+    throw new Error("Remote image URL unexpectedly produced a request");
+  await page.getByRole("button", { name: "Generate Meta Tags" }).click();
   await page.getByLabel("Page Title").fill('Café & "Guide"');
   if (await page.getByLabel("Generated metadata code").inputValue())
     throw new Error("Output was not cleared after input changed");
@@ -74,6 +97,13 @@ try {
   )
     throw new Error("Twitter output tab failed");
   await page.getByRole("tab", { name: "X (Twitter)" }).click();
+  await page.keyboard.press("ArrowRight");
+  if (
+    (await page
+      .getByRole("tab", { name: "WhatsApp" })
+      .getAttribute("aria-selected")) !== "true"
+  )
+    throw new Error("Preview tab arrow navigation failed");
   await page.getByRole("tab", { name: "WhatsApp" }).click();
   await page.getByRole("tab", { name: "LinkedIn" }).click();
   await page.getByRole("tab", { name: "Facebook" }).click();
@@ -85,12 +115,30 @@ try {
   if ((await page.getByLabel("Image Width").inputValue()) !== "1440")
     throw new Error("Local image dimensions were not applied");
   await page.getByRole("button", { name: "Fullscreen code preview" }).click();
+  if ((await page.locator(".og-fullscreen").getAttribute("role")) !== "dialog")
+    throw new Error("Fullscreen output is not exposed as a dialog");
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Fullscreen code preview" }).waitFor();
+  const fullscreenButton = page.getByRole("button", {
+    name: "Fullscreen code preview",
+  });
+  await fullscreenButton.waitFor();
+  if (
+    !(await fullscreenButton.evaluate(
+      (node) => node === document.activeElement,
+    ))
+  )
+    throw new Error("Fullscreen focus was not restored");
   const axe = await new AxeBuilder({ page }).analyze();
   if (axe.violations.length)
     throw new Error(
-      `Accessibility violations: ${axe.violations.map((item) => item.id).join(", ")}`,
+      `Accessibility violations: ${axe.violations
+        .map(
+          (item) =>
+            `${item.id} [${item.nodes
+              .map((node) => node.target.join(" "))
+              .join("; ")}]`,
+        )
+        .join(", ")}`,
     );
   await page.evaluate(() =>
     document.documentElement.setAttribute("data-theme", "dark"),
@@ -104,9 +152,68 @@ try {
   ).text();
   if (!sitemap.includes("/tools/open-graph-generator"))
     throw new Error("Tool missing from sitemap");
+
+  await page.reload({ waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    const NativeImage = window.Image;
+    window.__ogDecodes = [];
+    window.__ogRevoked = [];
+    window.__ogNativeImage = NativeImage;
+    URL.revokeObjectURL = new Proxy(URL.revokeObjectURL, {
+      apply(target, thisArg, args) {
+        window.__ogRevoked.push(args[0]);
+        return Reflect.apply(target, thisArg, args);
+      },
+    });
+    window.Image = class {
+      naturalWidth = 0;
+      naturalHeight = 0;
+      onload = null;
+      onerror = null;
+      set src(value) {
+        this.url = value;
+        window.__ogDecodes.push(this);
+      }
+    };
+  });
+  const raceInput = page.locator('input[type="file"]');
+  await raceInput.setInputFiles(
+    resolve("public/blog/how-to-format-json-in-vscode.png"),
+  );
+  await raceInput.setInputFiles(
+    resolve("public/blog/how-many-pages-is-1000-words.png"),
+  );
+  await page.evaluate(() => {
+    const second = window.__ogDecodes[1];
+    second.naturalWidth = 1200;
+    second.naturalHeight = 630;
+    second.onload();
+    const first = window.__ogDecodes[0];
+    first.naturalWidth = 10;
+    first.naturalHeight = 10;
+    first.onload();
+  });
+  await page.getByText(/how-many-pages-is-1000-words\.png/).waitFor();
+  if (await page.getByText(/how-to-format-json-in-vscode\.png/).count())
+    throw new Error("Stale image decode replaced the latest image");
+  await raceInput.setInputFiles(
+    resolve("public/blog/how-to-remove-duplicate-lines.png"),
+  );
+  await page.getByRole("button", { name: "Reset" }).click();
+  await page.evaluate(() => {
+    const pending = window.__ogDecodes[2];
+    pending.naturalWidth = 900;
+    pending.naturalHeight = 500;
+    pending.onload();
+  });
+  if (await page.locator(".og-local").count())
+    throw new Error("Reset did not invalidate a pending image decode");
+  const revokedCount = await page.evaluate(() => window.__ogRevoked.length);
+  if (revokedCount < 3)
+    throw new Error("Superseded image Blob URLs were not revoked");
   await context.close();
   console.log(
-    "Open Graph Generator QA passed: responsive layout, stale output, conditional metadata, platform/output tabs, local image dimensions, fullscreen, accessibility, dark mode and sitemap.",
+    "Open Graph Generator QA passed: required validation, responsive layout, stale output, remote-request isolation, conditional metadata, keyboard tabs, local image dimensions and race ownership, Blob cleanup, fullscreen focus, accessibility, dark mode and sitemap.",
   );
 } finally {
   await browser.close();
