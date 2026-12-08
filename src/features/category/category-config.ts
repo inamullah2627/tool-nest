@@ -511,78 +511,167 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     slug: "image",
     label: "IMAGE OPTIMIZATION TOOLKIT",
     heading: "Free Online Image Tools",
-    lead: "Compress images privately in your browser and preview additional image utilities planned for future releases.",
+    lead: "Compress image files, adjust pixel dimensions and convert between JPG, PNG and WebP. Get started with Image Compressor, our browser-based tool for all three tasks.",
+    seo: {
+      title: "Free Online Image Tools – Compress, Resize & Convert — ToolNest",
+      description:
+        "Compress, resize and convert JPG, PNG and WebP images with ToolNest's free online image tools. Process files in your browser without registration.",
+      socialTitle: "Free Online Image Tools – Compress, Resize & Convert",
+    },
     button: "Browse Image Tools",
     comingSoon: false,
     groups: ["Compression"],
+    exploreHeading: "Explore Image Tools",
     exploreText:
-      "Use the available Image Compressor. Other image tools remain pending.",
+      "Choose Image Compressor to reduce file size, change image dimensions or export images in another supported format. Additional standalone image utilities are planned.",
+    cardDescriptions: {
+      "image-compressor":
+        "Compress file size, resize pixel dimensions and convert JPG (JPEG), PNG and WebP images. Adjust quality or target KB for JPG/WebP, set width and height, and process up to 20 images in a batch.",
+    },
     preview: "image",
-    featuresHeading: "Private Browser-Based Image Processing",
-    featuresText:
-      "Optimize supported images locally without uploads or registration.",
+    featuresHeading: "Prepare Images for Your Everyday Tasks",
     features: [
       [
         "min",
-        "Real Compression",
-        "Compress JPG and WebP or losslessly re-encode PNG images.",
+        "Reduce Image File Size",
+        "Adjust JPG or WebP quality and compare the resulting file size before downloading. Use a best-effort size target when working with an upload limit.",
+      ],
+      [
+        "image",
+        "Resize and Convert Images",
+        "Set pixel dimensions or export images in JPG, PNG or WebP to suit your layout and file format requirements.",
       ],
       [
         "layers",
-        "Batch Workflow",
-        "Process up to 20 images and download results individually or as a ZIP.",
+        "Process Multiple Images",
+        "Apply your selected settings to a batch of up to 20 images and download the results individually or as a ZIP file.",
       ],
       [
         "shieldCheck",
-        "Local & Private",
-        "Image pixels remain in browser memory and are never uploaded.",
-      ],
-      [
-        "eye",
-        "Actual Previews",
-        "Compare original files with their real encoded results.",
+        "Work Directly in Your Browser",
+        "Process selected image files locally without sending them to a compression API or installing additional software.",
       ],
     ],
-    stepsHeading: "How to Compress an Image",
+    stepsHeading: "How to Use ToolNest Image Tools",
     steps: [
-      ["upload", "Choose an Image", "Add a supported JPG, PNG or WebP file."],
+      [
+        "upload",
+        "Choose Your Images",
+        "Open Image Compressor and select static JPG, PNG or WebP files from your device.",
+      ],
       [
         "sliders",
-        "Set Compression",
-        "Choose quality, format and optional resize settings.",
+        "Select Your Processing Settings",
+        "Choose an output format, adjust quality for JPG or WebP, set a best-effort file size target or enter new pixel dimensions, depending on your task.",
       ],
       [
         "download",
-        "Download the Result",
-        "Compare the encoded file and save it locally.",
+        "Review and Download",
+        "Compare the output preview, file size and dimensions. Download individual results or save a processed batch as a ZIP file.",
       ],
     ],
-    educationHeading: "Practical Image Optimization",
+    educationHeading: "Choose the Right Image Workflow",
     education: [
       [
-        "Choose the Right Format",
-        "JPG suits photographs, PNG preserves lossless pixels and transparency, and WebP offers modern compression.",
+        "Reduce File Size Without Changing Dimensions",
+        [
+          [
+            "Large image files can be inconvenient when uploading content to a website, sending attachments or submitting online forms.",
+          ],
+          [
+            "If your image already has the right pixel dimensions, start by adjusting the output format or encoding quality. JPG and WebP allow you to balance file size against visible image quality.",
+          ],
+          [
+            "Use ",
+            {
+              label: "Image Compressor",
+              href: "/tools/image-compressor",
+            },
+            " to compare the original and processed file sizes before deciding which version to download.",
+          ],
+        ],
       ],
       [
-        "Balance Size and Quality",
-        "Lower quality usually reduces JPG and WebP file size, while results vary with image complexity.",
+        "Resize Images to Fit Your Layout",
+        [
+          [
+            "Image resizing changes the number of pixels in an image. This is useful when preparing images for website layouts, thumbnails or other spaces with specific width and height requirements.",
+          ],
+          [
+            "Enter the desired pixel dimensions and preserve the aspect ratio to avoid stretching the image. Reducing dimensions can also reduce file size, although the final result depends on the image content, format and encoding settings.",
+          ],
+        ],
       ],
       [
-        "Resize When Appropriate",
-        "Reducing pixel dimensions can save more bytes than encoder quality changes alone.",
+        "Choose Between JPG, PNG and WebP",
+        [
+          [
+            "Different image formats suit different tasks. JPG is commonly used for photographs, PNG supports transparency and lossless encoding of rendered pixels, and WebP can provide efficient image encoding for compatible applications and browsers.",
+          ],
+          [
+            "When converting a transparent image to JPG, transparent areas are replaced with a background color because JPG does not support transparency. Converting a JPG to PNG does not restore detail lost during earlier compression or automatically remove its background.",
+          ],
+          [
+            "Image Compressor supports conversion between static JPG, PNG and WebP images, subject to browser codec support.",
+          ],
+        ],
       ],
       [
-        "Verify the Result",
-        "Use the comparison preview and byte statistics before downloading an optimized file.",
+        "Work With Image Upload Limits",
+        [
+          [
+            "Some websites and online forms require images to stay below a specific file size.",
+          ],
+          [
+            "For JPG and WebP output, Image Compressor lets you enter a best-effort target file size. The tool attempts to meet the limit using available quality settings, but some images may remain above the requested size.",
+          ],
+          [
+            "If the output is still too large, consider reducing its pixel dimensions manually. Read our guide on ",
+            {
+              label: "how to reduce image size in KB",
+              href: "/blog/how-to-reduce-image-size-in-kb",
+            },
+            " for additional practical advice.",
+          ],
+        ],
       ],
     ],
     callout:
-      "Browser codecs and available memory vary by device, so output bytes can differ across browsers.",
+      "Output file size, visible quality and processing success depend on image content, selected settings, browser codecs and device capacity. Always review the processed image before using it.",
     faqHeading: "Image Tools FAQs",
-    faqs: activeFaq("image tools"),
-    ctaHeading: "Optimize Images Privately.",
+    faqs: [
+      [
+        "What are free online image tools?",
+        "Free online image tools are browser-accessible utilities for tasks such as reducing file size, resizing images and converting image formats. ToolNest currently provides these three workflows through its Image Compressor.",
+      ],
+      [
+        "Which image formats does ToolNest support?",
+        "Image Compressor accepts static JPG, JPEG, PNG and WebP images and can export them as JPG, PNG or WebP. Available encoding options depend on browser support. GIF and animated image processing are not supported.",
+      ],
+      [
+        "What is the difference between resizing and compressing an image?",
+        "Resizing changes an image's pixel dimensions, while compression aims to reduce its file size. You can compress an image without changing its dimensions or combine both methods when preparing a smaller image.",
+      ],
+      [
+        "Can I compress an image to a specific file size in KB?",
+        "Yes. Image Compressor offers best-effort file size targets for JPG and WebP output. It attempts to meet the requested limit using quality adjustments, but an exact or smaller result is not guaranteed.",
+      ],
+      [
+        "Does converting PNG to JPG preserve transparency?",
+        "No. JPG does not support transparency. Image Compressor replaces transparent areas with a background color when exporting to JPG. Choose PNG or compatible WebP output when transparency is needed.",
+      ],
+      [
+        "Can I process multiple images at once?",
+        "Yes. You can process up to 20 static images per batch, with an input limit of 20 MiB per image. Processed files can be downloaded individually or together as a ZIP file. Browser and device limits may also apply.",
+      ],
+      [
+        "Are my images uploaded to a server?",
+        "The Image Compressor processes selected image files locally in your browser without sending them to a compression API. Re-encoding generally removes original image metadata, but retaining an unchanged original can preserve it.",
+      ],
+    ],
+    ctaHeading: "Find More Free Online Tools",
     ctaText:
-      "Use the Image Compressor now and return as more image tools become available.",
+      "Explore ToolNest's other utilities for working with text, code, PDFs and everyday calculations. If you need another image utility, tell us what you would like to see.",
   },
   pdf: {
     ...planned(
