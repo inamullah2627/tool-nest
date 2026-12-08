@@ -329,7 +329,13 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     slug: "seo",
     label: "SEO OPTIMIZATION TOOLKIT",
     heading: "Free Online SEO Tools",
-    lead: "Optimize your website content, metadata and search visibility with essential SEO utilities.",
+    lead: "Generate search metadata, prepare social sharing tags and create clean URL slugs for your website. Choose the right utility for your publishing task and work directly in your browser.",
+    seo: {
+      title: "Free Online SEO Tools – Tags & URL Slugs — ToolNest",
+      description:
+        "Generate meta tags, Open Graph tags and clean URL slugs with free online SEO tools. Prepare website metadata without downloads or signup.",
+      socialTitle: "Free Online SEO Tools – Tags & URL Slugs",
+    },
     button: "Browse SEO Tools",
     comingSoon: false,
     groups: [
@@ -339,77 +345,167 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       "Technical SEO",
     ],
     exploreText:
-      "Find the right utility for metadata, content and technical SEO.",
+      "Find the right utility to prepare page metadata, social sharing tags or URL slugs. Additional tools for keyword analysis and crawler instructions are planned.",
+    cardDescriptions: {
+      "meta-tag-generator":
+        "Generate HTML title tags, meta descriptions, canonical tags and robots meta directives.",
+      "keyword-density-checker": "Analyze keyword frequency in text.",
+      "url-slug-generator":
+        "Convert text into clean URL slugs with customizable formatting and bulk generation.",
+      "robots-txt-generator": "Generate website crawler instructions.",
+      "open-graph-generator":
+        "Generate Open Graph and Twitter/X card tags with illustrative social previews.",
+    },
     preview: "seo",
-    featuresHeading: "Built for Smarter Search Optimization",
-    featuresText:
-      "Spend less time on repetitive setup and more time on quality content.",
+    featuresHeading: "Simplify Your Website Publishing Tasks",
     features: [
       [
-        "zap",
-        "Essential SEO Utilities",
-        "Handle common optimization tasks without installing extra software.",
+        "tag",
+        "Prepare Search Metadata",
+        "Create HTML title tags, meta descriptions and canonical tags using the details of your web page.",
       ],
       [
-        "check",
-        "Clear, Practical Output",
-        "Generate snippets and settings that are straightforward to review and copy.",
+        "share",
+        "Configure Social Sharing",
+        "Prepare Open Graph and Twitter/X card tags for content shared on supported social platforms.",
       ],
       [
-        "user",
-        "Built for Website Owners",
-        "Simple workflows for marketers, bloggers and developers alike.",
+        "route",
+        "Create Consistent URL Slugs",
+        "Convert page titles and other text into readable URL path segments with customizable formatting.",
       ],
       [
         "globe",
-        "Free and Accessible",
-        "Use essential SEO utilities without subscriptions or mandatory accounts.",
+        "Work Directly in Your Browser",
+        "Use the available generators without installing software or creating an account.",
       ],
     ],
-    stepsHeading: "From Page Details to Ready-to-Use Output",
+    stepsHeading: "How to Use ToolNest SEO Tools",
     steps: [
       [
         "cursor",
         "Choose a Tool",
-        "Select the SEO utility that matches your task.",
+        "Select a utility based on whether you need search metadata, social sharing tags or a URL slug.",
       ],
       [
         "edit",
-        "Add Your Details",
-        "Enter your page information, text or website settings.",
+        "Enter Your Page Details",
+        "Add your page information or text and configure the available options for your task.",
       ],
       [
         "check",
-        "Copy Your Output",
-        "Review the generated result and copy it into your website.",
+        "Review and Apply the Output",
+        "Check the generated result. Add metadata to your website's HTML head or SEO settings, and use generated slugs in the appropriate URL field.",
       ],
     ],
-    educationHeading: "Essential Online Tools for SEO",
+    educationHeading: "Choose the Right SEO Tool for Your Website",
     education: [
       [
-        "What Are Online SEO Tools?",
-        "Online SEO tools help prepare page titles, descriptions, URLs and crawler instructions.",
+        "Prepare Metadata for Search Engines",
+        [
+          [
+            "Every web page needs a descriptive title that helps visitors understand its purpose. A meta description can also provide a useful summary of the page.",
+          ],
+          [
+            "Use the ",
+            { href: "/tools/meta-tag-generator", label: "Meta Tag Generator" },
+            " to turn your page details into HTML title tags, meta descriptions, canonical tags and robots meta directives. Its illustrative desktop and mobile previews help you review how your page information might appear in search results.",
+          ],
+          [
+            "Search engines may display different titles or descriptions depending on the query and page content.",
+          ],
+        ],
       ],
       [
-        "Why Do Metadata and Open Graph Tags Matter?",
-        "Metadata shapes search results and social previews, helping people understand a page before they click.",
+        "Create Metadata for Social Sharing",
+        [
+          [
+            "Search metadata and social sharing metadata serve different purposes. Open Graph tags provide information that social platforms can use when displaying a shared link.",
+          ],
+          [
+            "The ",
+            {
+              href: "/tools/open-graph-generator",
+              label: "Open Graph Generator",
+            },
+            " helps you prepare social titles, descriptions, image URLs and optional Twitter/X card tags. You can review illustrative previews before adding the generated code to your website.",
+          ],
+          ["Actual link previews may vary across platforms."],
+        ],
       ],
       [
-        "Keywords, Slugs and Crawler Rules",
-        "Analysis highlights repetition, clean slugs improve readability, and robots.txt gives crawlers request guidance.",
+        "Generate Readable URL Slugs",
+        [
+          [
+            "A descriptive URL slug can help visitors understand what a page is about before opening it.",
+          ],
+          [
+            "Use the ",
+            { href: "/tools/url-slug-generator", label: "URL Slug Generator" },
+            " to convert page titles or other text into URL-ready path segments. Customize separators, remove unwanted characters or generate multiple slugs at once.",
+          ],
+          [
+            "If you change an existing published URL, consider the redirects and internal link updates that may be needed. Generating a new slug does not automatically update your website.",
+          ],
+        ],
       ],
       [
-        "Building a Repeatable SEO Workflow",
-        "Checking metadata, copy and URLs before publishing makes every page more consistent.",
+        "Understand Keyword Frequency and Crawler Instructions",
+        [
+          [
+            "Keyword frequency can help you identify repeated words in your content, but it does not determine content quality or guarantee higher rankings.",
+          ],
+          [
+            "The dedicated Keyword Density Checker is planned for ToolNest. In the meantime, the ",
+            { href: "/tools/word-counter", label: "Word Counter" },
+            " provides basic single-word frequency statistics.",
+          ],
+          [
+            "A robots.txt file provides crawling instructions to compliant search engine crawlers. Our Robots.txt Generator is also planned. If you need help understanding crawler rules today, read our guide on ",
+            {
+              href: "/blog/how-to-create-robots-txt-file",
+              label: "how to create a robots.txt file",
+            },
+            ".",
+          ],
+          [
+            "Remember that robots.txt alone does not guarantee that a URL will stay out of search results or protect confidential information.",
+          ],
+        ],
       ],
     ],
     callout:
-      "No tool can guarantee search rankings. Treat these utilities as helpers for good on-page practice, not shortcuts.",
+      "No tool can guarantee search rankings. Review generated output before applying it, and use these utilities as part of a broader website publishing and SEO workflow.",
     faqHeading: "SEO Tools FAQs",
-    faqs: activeFaq("SEO tools"),
-    ctaHeading: "Optimize With Confidence.",
+    faqs: [
+      [
+        "What are free online SEO tools?",
+        "Free online SEO tools are utilities that help with specific search optimization and website publishing tasks. ToolNest currently offers tools for generating HTML metadata, social sharing tags and URL slugs.",
+      ],
+      [
+        "Are ToolNest SEO tools free to use?",
+        "Yes. The currently available SEO tools are free to use and do not require an account or software installation.",
+      ],
+      [
+        "What is the difference between Meta Tag Generator and Open Graph Generator?",
+        "Meta Tag Generator prepares HTML titles, meta descriptions, canonical tags and other page metadata. Open Graph Generator focuses on social sharing metadata and optional Twitter/X card tags.",
+      ],
+      [
+        "Will using these SEO tools improve my Google rankings?",
+        "These tools help you prepare metadata and format URLs, but they cannot guarantee rankings. Search performance depends on many factors, including content quality, relevance and technical implementation.",
+      ],
+      [
+        "Do I need to add the generated SEO tags to my website?",
+        "Yes. Review the generated metadata and add it to the appropriate HTML head or SEO settings on your website. Generated URL slugs should be applied through your website's URL or slug settings.",
+      ],
+      [
+        "Are Keyword Density Checker and Robots.txt Generator available?",
+        "Not yet. Both tools are planned additions to the SEO Tools category and are currently marked as coming soon.",
+      ],
+    ],
+    ctaHeading: "Find More Tools for Your Website",
     ctaText:
-      "Explore more free online utilities for your website and everyday digital tasks.",
+      "Explore ToolNest's other free utilities for formatting code, editing text, preparing images and handling everyday digital tasks. If a tool you need is missing, tell us what you would like to see.",
   },
   image: {
     slug: "image",
