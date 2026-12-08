@@ -17,6 +17,7 @@ export type CategoryConfig = {
   groups: string[];
   exploreHeading?: string;
   exploreText: string;
+  searchPlaceholder?: string;
   cardDescriptions?: Record<string, string>;
   preview: "code" | "text" | "seo" | "image" | "pdf" | "calculator";
   featuresHeading: string;
@@ -25,6 +26,7 @@ export type CategoryConfig = {
   stepsHeading: string;
   steps: Array<[IconName, string, string]>;
   educationHeading: string;
+  educationIntro?: string;
   education: Array<[string, string | EducationParagraph[], EducationLink?]>;
   callout?: string;
   calloutIndex?: number;
@@ -34,26 +36,6 @@ export type CategoryConfig = {
   ctaHeading: string;
   ctaText: string;
 };
-
-const activeFaq = (name: string): Array<[string, string]> => [
-  [
-    `What are online ${name.toLowerCase()}?`,
-    `They are browser-based utilities for common ${name.toLowerCase()} tasks, available without installing software.`,
-  ],
-  [
-    `Are ToolNest ${name.toLowerCase()} free?`,
-    "Yes. The tools are free to use, with no subscription or registration required.",
-  ],
-  [
-    "Is my data stored or shared?",
-    "Where a tool supports it, processing is designed to happen in your browser. Avoid entering passwords, private keys or confidential information into any online utility.",
-  ],
-  [
-    `Can I use ${name.toLowerCase()} on mobile devices?`,
-    "Yes. The layout is responsive and works on phones and tablets.",
-  ],
-];
-
 
 export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
   developer: {
@@ -818,7 +800,13 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     slug: "calculators",
     label: "EVERYDAY CALCULATION TOOLKIT",
     heading: "Free Online Calculators",
-    lead: "Calculate date differences and explore practical browser-based utilities for everyday calculations.",
+    lead: "Calculate the time between dates, find future or past dates, and count business days with ToolNest's browser-based Date Difference Calculator. More everyday calculators are planned.",
+    seo: {
+      title: "Free Online Calculators – Date & Business Days — ToolNest",
+      description:
+        "Explore free online calculators at ToolNest. Count days between dates, add or subtract calendar periods, and calculate business days in your browser.",
+      socialTitle: "Free Online Calculators – Date & Business Days",
+    },
     button: "Browse Calculators",
     comingSoon: false,
     groups: [
@@ -827,83 +815,162 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       "Financial Calculators",
       "Health Calculators",
     ],
+    exploreHeading: "Explore Calculator Tools",
     exploreText:
-      "Use the available calculator or preview utilities planned for future releases.",
+      "Choose Date Difference Calculator to measure calendar intervals, calculate future or past dates, or count working days. Additional calculators will become available as they are released.",
+    searchPlaceholder: "Search calculators...",
+    cardDescriptions: {
+      "date-difference-calculator":
+        "Calculate days between dates, measure weeks, months and years, add or subtract calendar periods, and count business days using custom working days and holidays.",
+    },
     preview: "calculator",
-    featuresHeading: "Straightforward Browser-Based Calculations",
-    featuresText:
-      "Clear inputs, documented conventions and useful result breakdowns.",
+    featuresHeading: "Simplify Your Everyday Date Calculations",
     features: [
       [
-        "calendar",
-        "Calendar Calculations",
-        "Calculate date differences, date arithmetic and business days.",
+        "clock",
+        "Measure Time Between Dates",
+        "Find the number of days between two dates and review the corresponding weeks, calendar months and years.",
       ],
       [
-        "shieldCheck",
-        "Browser-Based",
-        "Available calculations run locally without uploading your inputs.",
+        "calendar",
+        "Calculate Future and Past Dates",
+        "Add or subtract days, weeks, months and years to find dates for schedules, reminders and everyday planning.",
       ],
       [
         "sliders",
-        "Documented Options",
-        "Adjust inclusion rules, working weeks and other relevant settings.",
+        "Count Working Days",
+        "Calculate business days using your selected working weekdays and manually entered holidays.",
       ],
       [
         "globe",
-        "Free Access",
-        "Use available calculators without registration or subscriptions.",
+        "Calculate Directly in Your Browser",
+        "Use the available calculator without installing additional software or creating an account.",
       ],
     ],
-    stepsHeading: "Calculate in Three Simple Steps",
+    stepsHeading: "How to Use ToolNest Calculators",
     steps: [
       [
         "cursor",
-        "Choose a Calculator",
-        "Select an available calculator for your task.",
+        "Choose a Calculation Mode",
+        "Open Date Difference Calculator and select Date Difference, Add / Subtract Dates, or Business Days, depending on your task.",
       ],
       [
         "edit",
-        "Enter Your Values",
-        "Provide the dates or numbers requested by the calculator.",
+        "Enter Your Dates and Settings",
+        "Provide the required dates, calendar periods or working-day preferences. Check whether your calculation should include both the start and end dates where applicable.",
       ],
       [
         "check",
-        "Review the Result",
-        "Check the output, conventions and detailed breakdown.",
+        "Review Your Results",
+        "Check the calculated date or time interval and make sure your selected counting method matches the task you are completing.",
       ],
     ],
-    educationHeading: "Understanding Online Calculators",
+    educationHeading: "Choose the Right Calculator for Your Task",
+    educationIntro:
+      "Online calculators can simplify everyday tasks that would otherwise require manual calculations. ToolNest currently focuses on calendar-based calculations through its Date Difference Calculator, with additional calculator tools planned for future releases.",
     education: [
       [
-        "What Are Online Calculators?",
-        "Focused calculators help solve everyday numerical and calendar tasks directly in a browser.",
+        "Calculate the Number of Days Between Two Dates",
+        [
+          [
+            "Knowing the time between two dates can help when planning projects, tracking events or reviewing a schedule.",
+          ],
+          [
+            "For example, there are 10 elapsed days between January 1 and January 11, 2025. If both dates are included in the count, the result is 11 days.",
+          ],
+          [
+            "Use the ",
+            {
+              label: "Date Difference Calculator",
+              href: "/tools/date-difference-calculator",
+            },
+            " to compare dates and review the interval in days, weeks, complete calendar months and years. Choose the counting method that matches your needs.",
+          ],
+        ],
       ],
       [
-        "Calendar Calculations",
-        "Date calculations need real month lengths, leap-year rules and explicit boundary conventions.",
+        "Add or Subtract Calendar Periods",
+        [
+          [
+            "Sometimes you need to find a date rather than measure the difference between two existing dates. You might want to know when a 30-day period ends or what date falls three months before an event.",
+          ],
+          [
+            "Date arithmetic allows you to add or subtract years, months, weeks and days from a starting date.",
+          ],
+          [
+            "Calendar months have different lengths, so adding one month is not always the same as adding 30 days. For example, adding one calendar month to January 31, 2025, produces February 28, 2025, using the calculator's month-end adjustment.",
+          ],
+        ],
       ],
       [
-        "Understanding Results",
-        "Always review whether a result uses inclusive dates, calendar days, business days or estimates.",
+        "Calculate Business Days and Working Days",
+        [
+          [
+            "Business-day calculations are useful when estimating project timelines, processing periods and work schedules.",
+          ],
+          [
+            "A standard Monday-to-Friday schedule excludes weekends, but not every organization follows the same working week.",
+          ],
+          [
+            "ToolNest lets you select working weekdays and manually enter holidays to exclude from your calculation. National and regional holidays are not automatically loaded, so check that your holiday list is complete before relying on the result.",
+          ],
+        ],
       ],
       [
-        "Future Calculator Toolkit",
-        "Date Difference Calculator is available now. Other listed calculators remain planned and do not have processing interfaces.",
+        "Understand Calendar Calculation Results",
+        [
+          [
+            "Calendar-based calculations and exact elapsed-time calculations are not always interchangeable.",
+          ],
+          [
+            "Leap years, month lengths and inclusive counting can affect the result. A calendar day also does not necessarily represent exactly 24 elapsed hours when daylight saving time changes occur.",
+          ],
+          [
+            "The available calculator works with calendar dates rather than time-of-day or time-zone inputs. Use its results for date-based planning and review the selected settings before applying them to important deadlines.",
+          ],
+        ],
       ],
     ],
     callout:
-      "Calculator results depend on the chosen conventions. For legal, financial, health or contractual decisions, verify the applicable rules with a qualified professional.",
-    faqHeading: "Calculator FAQs",
+      "Inclusive counting, working weekdays and manually entered holidays can change a date calculation. For legal, contractual or official deadlines, confirm the applicable counting rules before relying on a result.",
+    calloutIndex: 3,
+    faqHeading: "Calculator Tools FAQs",
     faqs: [
-      ...activeFaq("calculators"),
       [
-        "Which calculator is available now?",
-        "Date Difference Calculator is currently available. Other calculator cards are marked Coming Soon.",
+        "What are free online calculators?",
+        "Free online calculators are browser-accessible utilities that help you perform specific calculations without installing software. ToolNest currently offers date differences, date arithmetic and business-day calculations through its Date Difference Calculator.",
+      ],
+      [
+        "Are ToolNest calculators free to use?",
+        "Yes. The currently available calculator is free to use and does not require registration or a software download.",
+      ],
+      [
+        "Which calculators are currently available on ToolNest?",
+        "Date Difference Calculator is currently available. It includes three modes for measuring date differences, adding or subtracting calendar periods, and counting business days. Additional calculators are planned.",
+      ],
+      [
+        "How do I calculate the number of days between two dates?",
+        "Open Date Difference Calculator, enter your start and end dates, and review the calculated interval. Enable inclusive counting if you need to count both dates.",
+      ],
+      [
+        "What is the difference between calendar days and business days?",
+        "Calendar days include every day in the selected period. Business days count only the selected working weekdays, excluding any holidays you have manually entered.",
+      ],
+      [
+        "Can I add months or years to a date?",
+        "Yes. The Add / Subtract Dates mode supports years, months, weeks and days. When the target month does not contain the original day number, the calculator adjusts the result to the last valid day of that month.",
+      ],
+      [
+        "Does the Business Days calculator automatically exclude public holidays?",
+        "No. You can customize working weekdays and manually enter holidays to exclude. The calculator does not automatically load national or regional holiday calendars.",
+      ],
+      [
+        "Can I calculate exact hours between dates in different time zones?",
+        "No. The calculator works with calendar dates and does not accept time-of-day or time-zone inputs. Any hours, minutes or seconds shown as conversions are based on nominal calendar-day lengths rather than exact elapsed timestamps.",
       ],
     ],
-    ctaHeading: "Calculate Dates with Confidence",
+    ctaHeading: "Discover More Free Online Tools",
     ctaText:
-      "Use the Date Difference Calculator for calendar durations, date arithmetic and customizable business-day counts.",
+      "Explore ToolNest's utilities for working with text, code, images and PDF files. If there is another calculator you would find useful, tell us what you would like to see.",
   },
 };

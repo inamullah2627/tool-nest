@@ -221,7 +221,10 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
                 <input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder={`Search ${category.shortName.toLowerCase()} tools...`}
+                  placeholder={
+                    config.searchPlaceholder ??
+                    `Search ${category.shortName.toLowerCase()} tools...`
+                  }
                   aria-label={`Search ${category.name}`}
                 />
                 {query && (
@@ -356,6 +359,7 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
           <div className="wrap">
             <div className="edu">
               <h2>{config.educationHeading}</h2>
+              {config.educationIntro && <p>{config.educationIntro}</p>}
               {config.education.map(([heading, text, guide], index) => (
                 <div key={heading}>
                   <h3>{heading}</h3>
@@ -551,7 +555,7 @@ function CategoryPreview({ kind }: { kind: CategoryConfigPreview }) {
     seo: "search-preview",
     image: "preview.png",
     pdf: "documents.pdf",
-    calculator: "calculator",
+    calculator: "Date Difference",
   } as const;
   return (
     <div className="art" aria-hidden="true">
@@ -612,31 +616,26 @@ function CategoryPreview({ kind }: { kind: CategoryConfigPreview }) {
           )}
           {kind === "calculator" && (
             <>
-              <div className="calc-result">25% of 80 = 20</div>
-              <div className="kp">
-                {[
-                  "7",
-                  "8",
-                  "9",
-                  "÷",
-                  "4",
-                  "5",
-                  "6",
-                  "×",
-                  "1",
-                  "2",
-                  "3",
-                  "%",
-                ].map((key) => (
-                  <span key={key}>{key}</span>
-                ))}
+              <div className="row">
+                <span className="tag">Start date: January 1, 2025</span>
+                <span className="tag">End date: January 11, 2025</span>
+              </div>
+              <div className="calc-result">10 days</div>
+              <div className="row">
+                <span className="tag">1 week and 3 days</span>
+                <span className="tag">Example · Exclusive counting</span>
               </div>
             </>
           )}
         </div>
         <div className="term">
-          <span>$</span>{" "}
-          {kind === "calculator" ? "calc 25% of 80" : `${kind} --preview`}
+          {kind === "calculator" ? (
+            "calendar --preview"
+          ) : (
+            <>
+              <span>$</span> {`${kind} --preview`}
+            </>
+          )}
           <b />
         </div>
       </div>
