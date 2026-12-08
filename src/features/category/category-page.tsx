@@ -157,6 +157,7 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
                 </div>
                 <h1>{config.heading}</h1>
                 <p className="lead">{config.lead}</p>
+                {config.leadDetail && <p>{config.leadDetail}</p>}
                 <a
                   className="btn pr"
                   href="#category-directory"
@@ -180,7 +181,7 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
                     : [
                         "Free to Use",
                         "No Registration",
-                        "Browser-Based Utilities",
+                        config.browserLabel ?? "Browser-Based Utilities",
                       ]
                   ).map((item) => (
                     <span key={item}>
@@ -378,7 +379,7 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
                       )}
                     </p>
                   ))}
-                  {index === 2 && config.callout && (
+                  {index === (config.calloutIndex ?? 2) && config.callout && (
                     <div className="callout">
                       <Icon name="shieldCheck" size={20} />
                       <p>{config.callout}</p>
@@ -395,7 +396,8 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
               <div className="sh">
                 <h2>Explore More Tool Categories</h2>
                 <p>
-                  Discover more useful tools for your everyday digital tasks.
+                  {config.relatedText ??
+                    "Discover more useful tools for your everyday digital tasks."}
                 </p>
               </div>
               <Link className="btn" href="/tools">

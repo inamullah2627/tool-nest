@@ -9,6 +9,8 @@ export type CategoryConfig = {
   label: string;
   heading: string;
   lead: string;
+  leadDetail?: string;
+  browserLabel?: string;
   seo?: { title: string; description: string; socialTitle?: string };
   button: string;
   comingSoon: boolean;
@@ -25,6 +27,8 @@ export type CategoryConfig = {
   educationHeading: string;
   education: Array<[string, string | EducationParagraph[], EducationLink?]>;
   callout?: string;
+  calloutIndex?: number;
+  relatedText?: string;
   faqHeading: string;
   faqs: Array<[string, string]>;
   ctaHeading: string;
@@ -50,25 +54,6 @@ const activeFaq = (name: string): Array<[string, string]> => [
   ],
 ];
 
-const plannedFaq = (name: string, list: string): Array<[string, string]> => [
-  [
-    `Are ${name} available now?`,
-    `No. ${name[0].toUpperCase()}${name.slice(1)} are planned and not yet available.`,
-  ],
-  [`Which ${name} are planned?`, list],
-  [
-    `Will the ${name} be free?`,
-    "Our intention is to offer essential utilities without mandatory accounts, but final details have not been confirmed.",
-  ],
-  [
-    `When will the ${name} launch?`,
-    "No release date has been set. Details may change as the tools are designed.",
-  ],
-  [
-    "Can I suggest a tool?",
-    "Yes. Use the Suggest a Tool link to tell us what you would like to see.",
-  ],
-];
 
 export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
   developer: {
@@ -674,71 +659,160 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       "Explore ToolNest's other utilities for working with text, code, PDFs and everyday calculations. If you need another image utility, tell us what you would like to see.",
   },
   pdf: {
-    ...planned(
-      "pdf",
-      "PDF PRODUCTIVITY TOOLKIT",
-      "Free Online PDF Tools",
-      "Merge PDF documents privately in your browser and preview additional PDF utilities planned for future releases.",
-      ["PDF Management"],
-      "pdf",
-      "PDF Tools FAQs",
-      "Manage PDF Documents Privately.",
-      "Use PDF Merger now and return as more PDF utilities become available.",
-    ),
+    slug: "pdf",
+    label: "BROWSER-BASED PDF UTILITIES",
+    heading: "Free Online PDF Tools",
+    lead: "Working with several PDF documents shouldn't require complicated software. ToolNest offers a free, browser-based PDF Merger that lets you combine files, choose the pages you need, and arrange documents before downloading a single PDF.",
+    leadDetail:
+      "PDF Merger is currently available, with more PDF utilities planned for future releases.",
+    browserLabel: "Browser-Based Processing",
+    seo: {
+      title: "Free Online PDF Tools – Merge PDFs | ToolNest",
+      description:
+        "Explore free online PDF tools at ToolNest. Merge PDF files, select page ranges, reorder documents, and download your combined PDF directly in your browser.",
+    },
     button: "Browse PDF Tools",
     comingSoon: false,
+    groups: ["PDF Management"],
+    preview: "pdf",
     exploreHeading: "Explore PDF Tools",
     exploreText:
-      "Use the available PDF Merger. Other PDF tools remain pending.",
-    featuresHeading: "Practical Browser-Based PDF Processing",
-    featuresText:
-      "Combine documents locally with clear controls and documented compatibility limits.",
+      "Find the right utility for your PDF workflow. Start with PDF Merger to combine documents and select the pages you want to keep in your final file.",
+    cardDescriptions: {
+      "pdf-merger":
+        "Join PDF files, reorder documents, select page ranges, and rotate selected pages from each source, then combine them in your browser.",
+    },
+    featuresHeading: "Why Use ToolNest PDF Tools?",
+    features: [
+      [
+        "file",
+        "Browser-Based Processing",
+        "PDF Merger processes your documents directly in your browser. Your files do not need to be uploaded to a remote server for merging.",
+      ],
+      [
+        "shieldCheck",
+        "Free and Easy to Access",
+        "Open the merger, select your documents, and download the combined file without creating an account or installing additional software.",
+      ],
+      [
+        "user",
+        "More Control Over Your Documents",
+        "Choose complete documents or specific pages from each file. Arrange your sources in the right order and preview your documents before exporting.",
+      ],
+      [
+        "globe",
+        "Useful for Everyday Tasks",
+        "Combine invoices, assignments, application documents, reports, and other files into a single PDF that is easier to organize and share.",
+      ],
+    ],
     stepsHeading: "Merge PDFs in Three Simple Steps",
     steps: [
-      ["upload", "Select PDF Files", "Choose two or more PDF documents."],
+      [
+        "upload",
+        "Select Your PDF Files",
+        "Add at least two PDF documents from your device. You can select multiple files at once or add them individually.",
+      ],
       [
         "list",
-        "Arrange Documents",
-        "Reorder files and select the pages to include.",
+        "Arrange and Review",
+        "Reorder your documents, choose individual pages or page ranges, and adjust their orientation where needed. Review your selections before merging.",
       ],
       [
         "download",
         "Merge and Download",
-        "Create and save the merged PDF locally.",
+        "Combine the selected pages into one PDF. Preview the merged document, check the page order, and download the finished file.",
       ],
     ],
     educationHeading: "Working With PDF Documents Online",
     education: [
       [
-        "What Is a PDF Merger?",
-        "A PDF merger combines pages from multiple documents into one PDF in the selected order.",
+        "Combine Complete Documents or Selected Pages",
+        [
+          [
+            "Sometimes you need to combine several documents without including every page. For example, you might want to attach selected invoices to a report or bring together relevant pages from different study materials.",
+          ],
+          [
+            "ToolNest's ",
+            { href: "/tools/pdf-merger", label: "PDF Merger" },
+            " lets you include complete files, individual pages, odd or even pages, and custom page ranges. You can also change the order of your source documents before creating the final PDF.",
+          ],
+        ],
       ],
       [
-        "Selecting and Arranging Pages",
-        "PDF Merger supports document reordering, custom ranges, odd or even pages and rotation.",
+        "Choose the Right PDF Workflow",
+        [
+          [
+            "Merging, splitting, compressing, and organizing PDFs serve different purposes. A merger brings pages from multiple documents into one file, while a splitter separates pages into different outputs.",
+          ],
+          [
+            "A page organizer focuses on arranging pages within a document. PDF compression, on the other hand, aims to reduce file size. Choosing the right utility depends on what you want your final document to look like.",
+          ],
+          [
+            "PDF Merger is currently available on ToolNest. Dedicated splitting, compression, conversion, and page organization tools are planned.",
+          ],
+        ],
       ],
       [
-        "Preserving Page Quality",
-        "Pages are copied without rasterizing their visual content, while original page dimensions are retained.",
+        "Understand PDF and Image Conversion",
+        [
+          [
+            "Converting a PDF to JPG turns document pages into images. Converting JPG images to PDF combines images into a document that is easier to distribute or print.",
+          ],
+          [
+            "These conversion workflows are different from merging existing PDFs. If you need to resize or compress standalone images, explore our ",
+            { href: "/tools/category/image", label: "Image Tools" },
+            " category.",
+          ],
+        ],
       ],
       [
-        "Future PDF Toolkit",
-        "PDF Merger is available now. Splitter, compressor, organizer and conversion tools remain planned.",
+        "Check Your Documents Before Sharing",
+        "PDF Merger copies selected pages into a new PDF without converting them into images. However, document-level features such as digital signatures, interactive forms, bookmarks, and attachments may not carry over as expected.",
       ],
     ],
     callout:
-      "Digital signatures, forms, bookmarks, attachments and other document-level features may not survive PDF merging.",
+      "Always review the merged document before sharing or submitting it. Password-protected and encrypted PDF files are not supported by the current merger.",
+    calloutIndex: 3,
+    relatedText:
+      "Find additional utilities for working with images, text, code, SEO, and everyday calculations.",
     faqHeading: "PDF Tools FAQs",
     faqs: [
-      ...activeFaq("PDF tools"),
       [
-        "Which PDF tool is available now?",
-        "PDF Merger is currently available. All other PDF tool cards remain Coming Soon.",
+        "What are online PDF tools?",
+        "Online PDF tools help you perform document-related tasks through a web browser. Depending on the utility, these tasks may include merging, splitting, compressing, converting, or organizing PDF files.",
+      ],
+      [
+        "Are ToolNest PDF tools free to use?",
+        "The currently available PDF Merger is free to use. You do not need to create an account or install additional software to merge and download your documents.",
+      ],
+      [
+        "Are my PDF files uploaded to a server?",
+        "The PDF Merger processes document files locally in your browser. The merging workflow does not require sending your PDF documents to a remote processing server.",
+      ],
+      [
+        "Can I merge selected pages from multiple PDFs?",
+        "Yes. You can choose individual pages, custom page ranges, or odd and even pages from each source document before combining them into one PDF.",
+      ],
+      [
+        "Can I use the PDF Merger on my phone?",
+        "The interface is designed for different screen sizes. Actual processing performance depends on your browser, available memory, and the size of your documents.",
+      ],
+      [
+        "Can I merge password-protected PDF files?",
+        "No. The current PDF Merger does not support encrypted or password-protected PDF documents.",
+      ],
+      [
+        "Which PDF tools are currently available?",
+        "PDF Merger is currently available. PDF Splitter, PDF Compressor, PDF to JPG, JPG to PDF, and PDF Page Organizer are planned for future releases.",
+      ],
+      [
+        "Are there any PDF file size limits?",
+        "You can add up to 20 PDF files, with a maximum of 25 MiB per file and 100 MiB per batch. Each source can contain up to 1,000 pages, with a combined source limit of 3,000 pages.",
       ],
     ],
-    ctaHeading: "Manage PDF Documents Privately.",
+    ctaHeading: "Make Everyday PDF Tasks Simpler",
     ctaText:
-      "Use PDF Merger to combine, reorder, select and rotate PDF pages directly in your browser.",
+      "Start with PDF Merger to bring your documents together, or explore other ToolNest utilities for your everyday work.",
   },
   calculators: {
     slug: "calculators",
@@ -833,100 +907,3 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       "Use the Date Difference Calculator for calendar durations, date arithmetic and customizable business-day counts.",
   },
 };
-
-function planned(
-  slug: "image" | "pdf" | "calculators",
-  label: string,
-  heading: string,
-  lead: string,
-  groups: string[],
-  preview: CategoryConfig["preview"],
-  faqHeading: string,
-  ctaHeading: string,
-  ctaText: string,
-): CategoryConfig {
-  const singular = slug === "calculators" ? "calculator" : slug;
-  const names =
-    slug === "image"
-      ? "an image compressor, resizer, cropper and format converters"
-      : slug === "pdf"
-        ? "a PDF merger, splitter, compressor, organizer and converters"
-        : "age, BMI, percentage, loan, discount and date difference calculators";
-  return {
-    slug,
-    label,
-    heading,
-    lead,
-    button: "Browse Planned Tools",
-    comingSoon: true,
-    groups,
-    exploreHeading: `Explore Planned ${slug === "calculators" ? "Calculators" : `${slug.toUpperCase() === "PDF" ? "PDF" : "Image"} Tools`}`,
-    exploreText: `Preview the ${singular} utilities we are planning to build.`,
-    preview,
-    featuresHeading: `What We Are Planning for ${slug === "calculators" ? "Calculators" : `${slug === "pdf" ? "PDF" : "Image"} Tools`}`,
-    featuresText: "A look at the experience we are working toward.",
-    features: [
-      [
-        slug === "calculators" ? "calc" : slug === "pdf" ? "file" : "image",
-        "Planned Utilities",
-        `A focused set of practical ${singular} tools.`,
-      ],
-      [
-        "shieldCheck",
-        "Browser-First Goal",
-        "We aim to process files in your browser wherever technically possible.",
-      ],
-      [
-        "user",
-        "Made for Everyday Work",
-        "Designed for clear, straightforward workflows.",
-      ],
-      [
-        "globe",
-        "Free Access, Planned",
-        "Our goal is to offer essential utilities without mandatory accounts.",
-      ],
-    ],
-    stepsHeading: `How ${slug === "calculators" ? "Calculators Are" : `${slug === "pdf" ? "PDF" : "Image"} Tools Are`} Planned to Work`,
-    steps: [
-      ["cursor", "Choose a Tool", `Select the ${singular} utility you need.`],
-      [
-        "edit",
-        "Add Your Input",
-        "Enter the requested values or select a file in the planned interface.",
-      ],
-      [
-        "check",
-        "Get Your Result",
-        "Review the output and save it where supported.",
-      ],
-    ],
-    educationHeading: `Why ${slug === "calculators" ? "Everyday Calculators Are Useful" : `${slug === "pdf" ? "Simple PDF Tools Help" : "Image Optimization Matters"}`}`,
-    education: [
-      [
-        `What Are Online ${slug === "calculators" ? "Calculators" : `${slug === "pdf" ? "PDF" : "Image"} Tools`}?`,
-        `Online ${singular} utilities handle common everyday tasks. They are planned for ToolNest but are not available yet.`,
-      ],
-      [
-        "Everyday Uses",
-        "Focused online utilities save time on small but frequent tasks without requiring dedicated desktop software.",
-      ],
-      [
-        "Understanding the Results",
-        "Results depend on the values or files provided and should always be reviewed before use.",
-      ],
-      [
-        "What to Expect From the Future Toolkit",
-        "We plan to start with a practical set and expand over time. No release dates have been set.",
-      ],
-    ],
-    callout:
-      slug === "calculators"
-        ? "Calculators provide general estimates only. For financial or health decisions, consult a qualified professional."
-        : `These tools are planned and not yet available. Nothing on this page processes ${slug === "pdf" ? "documents" : "images"} today.`,
-    faqHeading,
-    faqs: plannedFaq(`${singular} tools`, `Planned tools include ${names}.`),
-    ctaHeading,
-    ctaText,
-  };
-}
