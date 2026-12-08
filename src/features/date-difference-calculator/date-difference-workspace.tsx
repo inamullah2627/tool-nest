@@ -74,11 +74,13 @@ function DateField({
   label,
   value,
   onChange,
+  disabled = false,
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
+  disabled?: boolean;
 }) {
   const parsed = parseDateOnly(value);
   const descriptionId = `${id}-description`;
@@ -93,9 +95,10 @@ function DateField({
           min="0001-01-01"
           max="9999-12-31"
           required
+          disabled={disabled}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          aria-invalid={Boolean(parsed.error)}
+          aria-invalid={!disabled && Boolean(parsed.error)}
           aria-describedby={descriptionId}
         />
         <button
@@ -108,9 +111,11 @@ function DateField({
         </button>
       </div>
       <small id={descriptionId}>
-        {parsed.dayNumber === undefined
-          ? parsed.error
-          : formatDate(parsed.dayNumber, true)}
+        {disabled
+          ? "\u00a0"
+          : parsed.dayNumber === undefined
+            ? parsed.error
+            : formatDate(parsed.dayNumber, true)}
       </small>
     </div>
   );
@@ -165,13 +170,13 @@ function ResultPlaceholder({
 
 export function DateDifferenceWorkspace() {
   const { recordRecent } = usePreferences();
-  const initial = today();
+  const [ready, setReady] = useState(false);
   const [mode, setMode] = useState<Mode>("difference");
-  const [start, setStart] = useState(initial);
-  const [end, setEnd] = useState(initial);
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
   const [inclusive, setInclusive] = useState(false);
   const [details, setDetails] = useState(true);
-  const [arithmeticStart, setArithmeticStart] = useState(initial);
+  const [arithmeticStart, setArithmeticStart] = useState("");
   const [operation, setOperation] = useState<Operation>("add");
   const [amounts, setAmounts] = useState({
     years: "0",
@@ -179,8 +184,8 @@ export function DateDifferenceWorkspace() {
     weeks: "0",
     days: "0",
   });
-  const [businessStart, setBusinessStart] = useState(initial);
-  const [businessEnd, setBusinessEnd] = useState(initial);
+  const [businessStart, setBusinessStart] = useState("");
+  const [businessEnd, setBusinessEnd] = useState("");
   const [businessInclusive, setBusinessInclusive] = useState(false);
   const [showUnits, setShowUnits] = useState(false);
   const [workingDays, setWorkingDays] = useState(
@@ -191,14 +196,8 @@ export function DateDifferenceWorkspace() {
   const [holidayOpen, setHolidayOpen] = useState(false);
   const [result, setResult] = useState<
     DateDifferenceResult | DateArithmeticResult | BusinessDaysResult | null
-  >(() =>
-    calculateDateDifference(
-      parseDateOnly(initial).dayNumber!,
-      parseDateOnly(initial).dayNumber!,
-      false,
-    ),
-  );
-  const [resultMode, setResultMode] = useState<Mode | null>("difference");
+  >(null);
+  const [resultMode, setResultMode] = useState<Mode | null>(null);
   const [stale, setStale] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -206,11 +205,24 @@ export function DateDifferenceWorkspace() {
   const notificationOwner = useRef(0);
   const clipboardOwner = useRef(0);
   const mounted = useRef(false);
+  const initialized = useRef(false);
   const errorRef = useRef<HTMLDivElement>(null);
   const titles = MODE_TITLES[mode];
 
   useEffect(() => {
     mounted.current = true;
+    if (!initialized.current) {
+      initialized.current = true;
+      const initial = today();
+
+      // Browser-local defaults and readiness must commit in the same batch.
+      setStart(initial);
+      setEnd(initial);
+      setArithmeticStart(initial);
+      setBusinessStart(initial);
+      setBusinessEnd(initial);
+      setReady(true);
+    }
     return () => {
       mounted.current = false;
       notificationOwner.current += 1;
@@ -281,6 +293,7 @@ export function DateDifferenceWorkspace() {
   );
 
   const calculateMode = (selectedMode: Mode, announce = true) => {
+    if (!ready) return;
     try {
       let next:
         DateDifferenceResult | DateArithmeticResult | BusinessDaysResult;
@@ -326,6 +339,7 @@ export function DateDifferenceWorkspace() {
   const reset = () => {
     clipboardOwner.current += 1;
     clearNotification();
+    const initial = today();
     const defaultDay = parseDateOnly(initial).dayNumber!;
     if (mode === "difference") {
       setStart(initial);
@@ -444,7 +458,12 @@ export function DateDifferenceWorkspace() {
 
   return (
     <section className="tool-workspace-section date-calculator-section">
-      <div className="wrap">
+      <fieldset
+        className="wrap min-w-0 border-0"
+        aria-label="Date calculator"
+        disabled={!ready}
+        data-calculator-ready={ready}
+      >
         {error && (
           <div className="alert" role="alert" ref={errorRef} tabIndex={-1}>
             <Icon name="alert" size={18} />
@@ -523,7 +542,11 @@ export function DateDifferenceWorkspace() {
             title={titles[0]}
             footer={
               <div className="calculator-actions">
-                <button className="btn pr" onClick={calculate}>
+                <button
+                  className="btn pr"
+                  disabled={!ready}
+                  onClick={calculate}
+                >
                   <Icon name="calc" size={16} />
                   {titles[2]}
                 </button>
@@ -552,6 +575,7 @@ export function DateDifferenceWorkspace() {
                   id="difference-start"
                   label="Start Date"
                   value={start}
+                  disabled={!ready}
                   onChange={(value) => update(setStart, value)}
                 />
                 <div className="calculator-swap">
@@ -574,6 +598,7 @@ export function DateDifferenceWorkspace() {
                   id="difference-end"
                   label="End Date"
                   value={end}
+                  disabled={!ready}
                   onChange={(value) => update(setEnd, value)}
                 />
                 <div className="calculator-options">
@@ -802,8 +827,14 @@ export function DateDifferenceWorkspace() {
               </>
             )}
           </CalculatorPanel>
-          <CalculatorPanel title={titles[1]} live>
-            {!result || resultMode !== mode ? (
+          <CalculatorPanel title={titles[1]} live={ready}>
+            {!ready ? (
+              <div className="calculator-placeholder" role="status">
+                <Icon name="info" size={28} />
+                <h3>Preparing calculator...</h3>
+                <p>Date controls will be available shortly.</p>
+              </div>
+            ) : !result || resultMode !== mode ? (
               <ResultPlaceholder stale={stale} action={titles[2]} />
             ) : (
               <ResultContent
@@ -828,7 +859,7 @@ export function DateDifferenceWorkspace() {
           Dates and holidays are processed only in browser memory. They are
           never uploaded or persisted.
         </div>
-      </div>
+      </fieldset>
     </section>
   );
 }
