@@ -11,7 +11,12 @@ import {
   plannedCategoryTools,
   tools,
 } from "@/data/tools";
-import type { CategoryId } from "@/types/tool";
+import {
+  defaultDirectoryQuery,
+  readDirectoryQuery,
+  writeDirectoryQuery,
+  type DirectoryQuery,
+} from "./directory-query";
 import { categoryIcons, ExactToolCard } from "@/features/home/react-home-page";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildFaqPageSchema } from "@/lib/seo/structured-data";
@@ -24,81 +29,101 @@ const upcomingTools = [
   ...tools.filter((tool) => tool.implementationStatus !== "operational"),
   ...plannedCategoryTools,
 ];
+const popularToolIds = [
+  "json-formatter",
+  "word-counter",
+  "meta-tag-generator",
+  "css-minifier",
+];
+const popularTools = popularToolIds.flatMap((id) =>
+  operationalTools.filter((tool) => tool.id === id),
+);
 const faqs = [
   [
-    "Are all ToolNest tools free to use?",
-    "Yes. Every tool listed here is free to use, and no subscription is required.",
+    "How do I find the right tool on ToolNest?",
+    "Search by tool name or enter a task or term, such as validate JSON. Narrow the results with filters or sort them by name.",
   ],
   [
-    "How do I find the right tool?",
-    "Use the search field, pick a category, or combine filters and sorting to narrow the directory.",
+    "Are the available tools free to use?",
+    "Yes. Tools under Available Now are free to use and require no account.",
   ],
   [
-    "Do I need to download any software?",
-    "No. The tools are designed to run in your web browser, so nothing needs to be installed.",
-  ],
-  [
-    "Can I use these tools on my phone?",
-    "Yes. The layout adapts to phones and tablets, with touch-friendly controls.",
+    "How do I filter tools by category?",
+    "Choose a category above the results or in Filters. To return to the full available catalog, select the All Tools shortcut above the results or Clear Filters.",
   ],
   [
     "Can I save my favorite tools?",
-    "Yes. Tap the heart on any tool card, then use the Favorites filter to find it again.",
+    "Select the heart on a tool card, then choose Favorites under Quick Access. Favorites are stored in your current browser and do not sync across devices.",
   ],
   [
-    "Will more tools be added in the future?",
-    "We plan to expand the collection over time, including Image, PDF and Calculator categories. No release dates have been set.",
+    "What is the difference between Available Now and Coming Soon?",
+    "Available Now shows tools you can open today. Coming Soon lists planned tools and shows what each one is intended to do.",
+  ],
+  [
+    "Can I browse the tool directory on my phone?",
+    "Yes. Use search or the category shortcuts, and open Filters to choose availability or access Favorites and Recently Used.",
   ],
 ] as const;
 
-type ReactToolsPageProps = {
-  initialQuery: string;
-  initialCategory: "all" | CategoryId;
-  initialAvailability: "now" | "soon";
-};
-
 export function ReactToolsPage({
-  initialQuery,
-  initialCategory,
-  initialAvailability,
-}: ReactToolsPageProps) {
+  initialFilters,
+}: {
+  initialFilters: DirectoryQuery;
+}) {
   const { favorites, recent } = usePreferences();
   const availableToolCount = operationalTools.length;
   const activeCategoryCount = new Set(
     operationalTools.map((tool) => tool.category),
   ).size;
-  const [query, setQuery] = useState(initialQuery);
-  const [category, setCategory] = useState<"all" | CategoryId>(initialCategory);
+  const [directoryQuery, setDirectoryQuery] = useState(initialFilters);
+  const { query, category, availability } = directoryQuery;
   const [quick, setQuick] = useState<QuickFilter>("all");
-  const [availability, setAvailability] = useState<"now" | "soon">(
-    initialAvailability,
-  );
   const [sort, setSort] = useState("rec");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
+  const [announcement, setAnnouncement] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLHeadingElement>(null);
   const filterButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
+    function handleKeyDown(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        searchRef.current?.focus();
+        if (!dialogRef.current?.open) searchRef.current?.focus();
       }
-      if (event.key === "Escape" && filtersOpen) {
-        setFiltersOpen(false);
-        filterButtonRef.current?.focus();
-      }
-    };
+    }
+    function restoreFilters() {
+      const params = new URLSearchParams(window.location.search);
+      const next = readDirectoryQuery((key) => params.get(key));
+      setDirectoryQuery(next);
+      if (next.availability === "soon") setQuick("all");
+    }
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [filtersOpen]);
+    window.addEventListener("popstate", restoreFilters);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("popstate", restoreFilters);
+    };
+  }, []);
 
-  useEffect(() => {
-    if (filtersOpen) drawerCloseRef.current?.focus();
-  }, [filtersOpen]);
+  function updateFilters(changes: Partial<DirectoryQuery>) {
+    const next = { ...directoryQuery, ...changes };
+    setDirectoryQuery(next);
+    if (next.availability === "soon") setQuick("all");
+    const url = new URL(window.location.href);
+    writeDirectoryQuery(url, next);
+    if (url.href !== window.location.href) {
+      window.history.replaceState(null, "", url);
+    }
+  }
+
+  function closeFilters() {
+    dialogRef.current?.close();
+  }
 
   const filtered = useMemo(() => {
     let result = [...operationalTools];
@@ -146,38 +171,43 @@ export function ReactToolsPage({
     return result;
   }, [category, query, sort]);
   const reset = () => {
-    setQuery("");
-    setCategory("all");
+    updateFilters(defaultDirectoryQuery);
     setQuick("all");
-    setAvailability("now");
     setSort("rec");
   };
+  function resetAndFocusResults() {
+    resultsRef.current?.focus({ preventScroll: true });
+    reset();
+  }
   const filters = (
     <>
       <FilterGroup
         title="Categories"
         options={[
           ["all", "All Tools", "grid"],
-          ["developer", "Developer Tools", "code"],
-          ["text", "Text Tools", "type"],
-          ["seo", "SEO Tools", "search"],
-          ["image", "Image Tools", "image"],
-          ["pdf", "PDF Tools", "file"],
-          ["calculators", "Calculators", "calc"],
+          ...categories.map((item) => [
+            item.id,
+            item.name,
+            categoryIcons[item.id],
+          ]),
         ]}
         current={category}
-        onChange={(value) => setCategory(value as typeof category)}
+        onChange={(value) =>
+          updateFilters({ category: value as DirectoryQuery["category"] })
+        }
       />
-      <FilterGroup
-        title="Quick Access"
-        options={[
-          ["all", "All Available Tools", "zap"],
-          ["favorites", "Favorites", "heart"],
-          ["recent", "Recently Used", "clock"],
-        ]}
-        current={quick}
-        onChange={(value) => setQuick(value as QuickFilter)}
-      />
+      {availability === "now" && (
+        <FilterGroup
+          title="Quick Access"
+          options={[
+            ["all", "All Available Tools", "zap"],
+            ["favorites", "Favorites", "heart"],
+            ["recent", "Recently Used", "clock"],
+          ]}
+          current={quick}
+          onChange={(value) => setQuick(value as QuickFilter)}
+        />
+      )}
       <FilterGroup
         title="Availability"
         options={[
@@ -185,7 +215,11 @@ export function ReactToolsPage({
           ["soon", "Coming Soon", "clock"],
         ]}
         current={availability}
-        onChange={(value) => setAvailability(value as typeof availability)}
+        onChange={(value) =>
+          updateFilters({
+            availability: value as DirectoryQuery["availability"],
+          })
+        }
       />
       <button
         className="btn"
@@ -206,6 +240,24 @@ export function ReactToolsPage({
           : category === "all"
             ? "All Tools"
             : categoryMap[category].name;
+  const resultCount =
+    availability === "soon" ? filteredUpcoming.length : filtered.length;
+  const resultSummary = resultCount
+    ? `${formatToolCount(resultCount)} found in ${resultTitle}.`
+    : `No tools found in ${resultTitle}.`;
+  const activeFilters = [
+    query.trim() && `Search: ${query.trim()}`,
+    category !== "all" && categoryMap[category].name,
+    availability === "soon" && "Coming Soon",
+    quick === "favorites" && "Favorites",
+    quick === "recent" && "Recently Used",
+  ].filter(Boolean);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setAnnouncement(resultSummary), 350);
+    return () => window.clearTimeout(timer);
+  }, [resultSummary]);
+
   return (
     <div className="page-tools">
       <DesignHeader />
@@ -256,14 +308,19 @@ export function ReactToolsPage({
             </nav>
             <span className="eyebrow">
               <Icon name="zap" size={14} />
-              YOUR DIGITAL TOOLKIT
+              TOOL DIRECTORY
             </span>
-            <h1>Explore All Tools</h1>
+            <h1>Explore All Online Tools</h1>
             <p className="lead">
-              Discover free, powerful and easy-to-use online tools designed to
-              simplify your everyday digital tasks.
+              Browse the ToolNest online tools directory to find the right tool
+              for your task. Search by name or keyword, explore six categories,
+              and filter available tools to quickly find what you need.
             </p>
-            <div className="trust">
+            <div
+              className="trust"
+              role="group"
+              aria-label="Available tool details"
+            >
               {[
                 `${availableToolCount} Available Tools`,
                 `${activeCategoryCount} Active Categories`,
@@ -288,7 +345,9 @@ export function ReactToolsPage({
                 <input
                   ref={searchRef}
                   value={query}
-                  onChange={(event) => setQuery(event.target.value)}
+                  onChange={(event) =>
+                    updateFilters({ query: event.target.value })
+                  }
                   type="text"
                   placeholder="Search tools by name, category or keyword..."
                   autoComplete="off"
@@ -297,7 +356,10 @@ export function ReactToolsPage({
                 {query && (
                   <button
                     className="ib"
-                    onClick={() => setQuery("")}
+                    onClick={() => {
+                      searchRef.current?.focus();
+                      updateFilters({ query: "" });
+                    }}
                     aria-label="Clear search"
                   >
                     <Icon name="x" size={18} />
@@ -311,18 +373,19 @@ export function ReactToolsPage({
               style={{ justifyContent: "flex-start", margin: "16px 0 0" }}
             >
               <span>Popular:</span>
-              {[
-                "JSON Formatter",
-                "Word Counter",
-                "Meta Tag Generator",
-                "CSS Minifier",
-              ].map((name) => (
+              {popularTools.map((tool) => (
                 <button
                   className="chip"
-                  key={name}
-                  onClick={() => setQuery(name)}
+                  key={tool.id}
+                  onClick={() => {
+                    setQuick("all");
+                    updateFilters({
+                      ...defaultDirectoryQuery,
+                      query: tool.name,
+                    });
+                  }}
                 >
-                  {name}
+                  {tool.name}
                 </button>
               ))}
             </div>
@@ -331,11 +394,8 @@ export function ReactToolsPage({
                 label="All Tools"
                 sub={`${availableToolCount} tools`}
                 icon="grid"
-                active={category === "all" && availability === "now"}
-                onClick={() => {
-                  setCategory("all");
-                  setAvailability("now");
-                }}
+                active={activeFilters.length === 0}
+                onClick={reset}
               />
               {categories.map((item) => (
                 <CategoryButton
@@ -350,8 +410,14 @@ export function ReactToolsPage({
                   active={category === item.id && availability === "now"}
                   onClick={() =>
                     operationalTools.some((tool) => tool.category === item.id)
-                      ? (setCategory(item.id), setAvailability("now"))
-                      : setAvailability("soon")
+                      ? updateFilters({
+                          category: item.id,
+                          availability: "now",
+                        })
+                      : updateFilters({
+                          category: item.id,
+                          availability: "soon",
+                        })
                   }
                 />
               ))}
@@ -367,21 +433,29 @@ export function ReactToolsPage({
               <div style={{ minWidth: 0 }}>
                 <div className="tb">
                   <div>
-                    <h2 style={{ fontSize: 24, fontWeight: 600 }}>
+                    <h2
+                      ref={resultsRef}
+                      tabIndex={-1}
+                      style={{ fontSize: 24, fontWeight: 600 }}
+                    >
                       {resultTitle}
                     </h2>
                     <span style={{ fontSize: 14, color: "var(--m)" }}>
-                      {availability === "soon"
-                        ? filteredUpcoming.length
-                        : filtered.length}{" "}
-                      {availability === "soon" ? "upcoming " : ""}tools
+                      {resultCount} {availability === "soon" ? "upcoming " : ""}
+                      {resultCount === 1 ? "tool" : "tools"}
                     </span>
                   </div>
                   <div className="tool-directory-controls">
                     <button
                       ref={filterButtonRef}
                       className="btn fbtn"
-                      onClick={() => setFiltersOpen(true)}
+                      aria-haspopup="dialog"
+                      aria-controls="tools-filters"
+                      onClick={() => {
+                        dialogRef.current?.showModal();
+                        setFiltersOpen(true);
+                        drawerCloseRef.current?.focus();
+                      }}
                     >
                       <Icon name="sliders" size={16} />
                       Filters
@@ -414,26 +488,48 @@ export function ReactToolsPage({
                     </div>
                   </div>
                 </div>
+                <div className="sr-only" role="status">
+                  {announcement}
+                </div>
+                {activeFilters.length > 0 && (
+                  <div className="tool-directory-active-filters">
+                    <span>Active filters: {activeFilters.join(" · ")}</span>
+                    <button className="btn" onClick={resetAndFocusResults}>
+                      Clear Filters
+                    </button>
+                  </div>
+                )}
                 {availability === "soon" ? (
                   filteredUpcoming.length ? (
                     <UpcomingGrid tools={filteredUpcoming} view={view} />
                   ) : (
-                    <EmptyState reset={reset} quick={quick} />
+                    <EmptyState reset={resetAndFocusResults} quick={quick} />
                   )
                 ) : filtered.length ? (
                   <div className={`tg ${view === "list" ? "lv" : ""}`}>
                     {filtered.map((tool) => (
-                      <ExactToolCard tool={tool} detailedIcon key={tool.id} />
+                      <ExactToolCard
+                        tool={tool}
+                        detailedIcon
+                        contextualLinkName
+                        key={tool.id}
+                      />
                     ))}
                   </div>
                 ) : (
-                  <EmptyState reset={reset} quick={quick} />
+                  <EmptyState reset={resetAndFocusResults} quick={quick} />
                 )}
               </div>
             </div>
           </div>
         </section>
-        <ComingSoon />
+        <ComingSoon
+          browse={() => {
+            setSort("rec");
+            updateFilters({ ...defaultDirectoryQuery, availability: "soon" });
+            resultsRef.current?.focus();
+          }}
+        />
         <Editorial />
         <section style={{ paddingTop: 0 }}>
           <div className="wrap">
@@ -465,8 +561,8 @@ export function ReactToolsPage({
             <div className="cta" style={{ padding: "56px 32px" }}>
               <h2 style={{ fontSize: 36 }}>Can’t Find the Tool You Need?</h2>
               <p>
-                We’re always looking for new ways to make your everyday tasks
-                easier. Tell us what tool you would like to see next.
+                Looking for a tool that isn’t available yet? Suggest a new tool
+                or contact us to share your feedback.
               </p>
               <Link href="/contact?inquiry=suggest-a-tool" className="btn w">
                 Suggest a Tool
@@ -479,57 +575,67 @@ export function ReactToolsPage({
         </section>
       </main>
       <DesignFooter />
-      {filtersOpen && (
-        <div
-          className="drawer open"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="tools-filter-title"
-        >
-          <button
-            className="bk"
-            aria-label="Close filters"
-            onClick={() => setFiltersOpen(false)}
-          />
-          <aside>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 12,
-              }}
-            >
-              <h3 id="tools-filter-title" style={{ fontSize: 20 }}>
-                Filters
-              </h3>
-              <button
-                ref={drawerCloseRef}
-                className="ib"
-                aria-label="Close filters"
-                onClick={() => {
-                  setFiltersOpen(false);
-                  filterButtonRef.current?.focus();
-                }}
-              >
-                <Icon name="x" />
-              </button>
-            </div>
-            {filters}
+      <dialog
+        ref={dialogRef}
+        id="tools-filters"
+        className="drawer open tool-filter-dialog"
+        aria-labelledby="tools-filter-title"
+        onClose={() => {
+          setFiltersOpen(false);
+          filterButtonRef.current?.focus();
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeFilters();
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Tab") return;
+          const controls =
+            event.currentTarget.querySelectorAll<HTMLButtonElement>("button");
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }}
+      >
+        <aside>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: 12,
+            }}
+          >
+            <h3 id="tools-filter-title" style={{ fontSize: 20 }}>
+              Filters
+            </h3>
             <button
-              className="btn pr"
-              onClick={() => setFiltersOpen(false)}
-              style={{ width: "100%", justifyContent: "center", marginTop: 16 }}
+              ref={drawerCloseRef}
+              className="ib"
+              aria-label="Close filters"
+              onClick={closeFilters}
             >
-              Show{" "}
-              {availability === "soon"
-                ? filteredUpcoming.length
-                : filtered.length}{" "}
-              tools
+              <Icon name="x" />
             </button>
-          </aside>
-        </div>
-      )}
+          </div>
+          {filters}
+          <div className="sr-only" role="status">
+            {filtersOpen ? announcement : ""}
+          </div>
+          <button
+            className="btn pr"
+            onClick={closeFilters}
+            style={{ width: "100%", justifyContent: "center", marginTop: 16 }}
+          >
+            Show {formatToolCount(resultCount)}
+          </button>
+        </aside>
+      </dialog>
     </div>
   );
 }
@@ -664,7 +770,7 @@ function EmptyState({
         {quick === "favorites"
           ? "Tap the heart on any tool to save it here for quick access."
           : quick === "recent"
-            ? "Tools you open will appear here so you can jump back in quickly."
+            ? "Use a tool to format, calculate, or process something. Tools you use will appear here."
             : "Try a different keyword or adjust your filters."}
       </p>
       <button className="btn pr" onClick={reset}>
@@ -673,12 +779,19 @@ function EmptyState({
     </div>
   );
 }
-function ComingSoon() {
+function ComingSoon({ browse }: { browse: () => void }) {
   return (
     <section>
       <div className="wrap">
         <div className="sh c">
-          <h2>More Powerful Tools Are on the Way</h2>
+          <h2>Upcoming Tools</h2>
+          <p>
+            Preview upcoming additions to Image Tools, PDF Tools, and
+            Calculators.
+          </p>
+          <button className="btn" onClick={browse}>
+            Browse all {upcomingTools.length} upcoming tools
+          </button>
         </div>
         <div className="bento">
           {categories
@@ -711,7 +824,7 @@ function ComingSoon() {
                   <span className="cico">
                     <Icon name={categoryIcons[category.id]} size={22} />
                   </span>
-                  <span className="soon">Coming Soon</span>
+                  <span className="soon">Upcoming additions</span>
                 </div>
                 <h3 style={{ zIndex: 1 }}>{category.name}</h3>
                 <p style={{ zIndex: 1 }}>{category.description}</p>
@@ -744,36 +857,25 @@ function Editorial() {
     <section style={{ paddingTop: 0 }}>
       <div className="wrap">
         <div className="ed">
-          <h2>Free Online Tools for Every Workflow</h2>
+          <h2>Find the Right Tool for Your Task</h2>
           <div>
             <p>
-              ToolNest brings together practical online tools for developers,
-              designers, students, marketers and content creators. Instead of
-              hunting for a different site each time, you can format code, clean
-              up text or prepare SEO metadata from one familiar place.
+              Search the tool directory by name or task, or browse online tools
+              by category. Developer tools format code, text tools help you
+              count words or clean up text, and SEO tools generate metadata and
+              URL slugs. You can also compress images, merge PDFs, or calculate
+              the time between dates.
             </p>
             <p>
-              Where a tool supports it, processing happens directly in your
-              browser, so there is nothing to install. Open a tool, paste your
-              input and copy the result in moments.
+              Use Available Now to find tools you can open today. Coming Soon
+              shows planned additions. Refine your results by category or search
+              term, then sort by name or use the recommended order.
             </p>
             <p>
-              Every tool is free and does not require registration. We are
-              expanding our Developer, Text, SEO, Image, PDF and Calculator
-              collections over time.
+              Select the heart on any available tool to save it to Favorites.
+              Open Favorites under Quick Access to find it again in the same
+              browser.
             </p>
-            <ul>
-              {[
-                "Built for quick, everyday tasks",
-                "No installation or sign-up needed",
-                "Works across desktop, tablet and mobile",
-              ].map((label) => (
-                <li key={label}>
-                  <Icon name="check" size={18} />
-                  {label}
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
       </div>

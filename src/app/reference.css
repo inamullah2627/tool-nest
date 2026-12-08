@@ -7475,6 +7475,15 @@ footer .tag {
 .tool-directory-controls .sel {
   max-width: 100%;
 }
+
+.tool-directory-active-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
 .sel {
   font: 500 14px var(--bf);
   color: var(--h);
@@ -8810,7 +8819,7 @@ kbd,
   color: var(--bg);
 }
 
-.mobile-navigation {
+:is(.mobile-navigation, .tool-filter-dialog) {
   margin: 0;
   padding: 0;
   border: 0;
@@ -8821,12 +8830,12 @@ kbd,
   background: transparent;
   color: inherit;
 }
-.mobile-navigation:not([open]) {
+:is(.mobile-navigation, .tool-filter-dialog):not([open]) {
   display: none;
 }
-.mobile-navigation::backdrop {
+:is(.mobile-navigation, .tool-filter-dialog)::backdrop {
   background: rgba(2, 6, 23, 0.5);
 }
-html:has(.mobile-navigation[open]) {
+html:has(:is(.mobile-navigation, .tool-filter-dialog)[open]) {
   overflow: hidden;
 }
