@@ -28,10 +28,7 @@ for (const slug of slugs) {
   const robots = (await robotsLocator.count())
     ? await robotsLocator.getAttribute("content")
     : null;
-  check(
-    `${slug} indexing`,
-    !robots?.includes("noindex"),
-  );
+  check(`${slug} indexing`, !robots?.includes("noindex"));
 }
 
 await page.goto(`${base}/tools/category/developer`, {
@@ -42,7 +39,7 @@ check(
   "category search",
   (await page.locator(".category-directory .tc").count()) === 1,
 );
-await page.getByRole("tab", { name: "Minifier" }).click();
+await page.getByRole("button", { name: "Minifier", exact: true }).click();
 check(
   "category filter",
   (await page.locator(".category-directory .tc").count()) === 1,
@@ -95,9 +92,7 @@ check("serious accessibility violations", serious.length === 0);
 const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
 check(
   "active categories in sitemap",
-  slugs.every((slug) =>
-    sitemap.includes(`/tools/category/${slug}`),
-  ),
+  slugs.every((slug) => sitemap.includes(`/tools/category/${slug}`)),
 );
 
 await browser.close();

@@ -6,6 +6,7 @@ export type CategoryConfig = {
   label: string;
   heading: string;
   lead: string;
+  seo?: { title: string; description: string };
   button: string;
   comingSoon: boolean;
   groups: string[];
@@ -18,8 +19,8 @@ export type CategoryConfig = {
   stepsHeading: string;
   steps: Array<[IconName, string, string]>;
   educationHeading: string;
-  education: Array<[string, string]>;
-  callout: string;
+  education: Array<[string, string, { href: string; label: string }?]>;
+  callout?: string;
   faqHeading: string;
   faqs: Array<[string, string]>;
   ctaHeading: string;
@@ -70,86 +71,106 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     slug: "developer",
     label: "DEVELOPER TOOLKIT",
     heading: "Free Online Developer Tools",
-    lead: "Format, optimize, encode and transform your code with powerful browser-based tools built for modern developers.",
+    lead: "Format and validate JSON, beautify HTML, or minify CSS directly in your browser. These free developer tools work without an account, so you can open the utility you need and get back to your code.",
+    seo: {
+      title: "Free Online Developer Tools – Code Utilities — ToolNest",
+      description:
+        "Use free online developer tools to format and validate JSON, beautify HTML and minify CSS. Browser-based code utilities with no signup required.",
+    },
     button: "Browse Developer Tools",
     comingSoon: false,
     groups: ["Formatter", "Minifier", "Encoder & Decoder"],
-    exploreText: "Find the right utility for your development workflow.",
+    exploreText:
+      "Browse the developer toolkit by task or search by tool name. Coming Soon cards show which utilities are still planned.",
     preview: "code",
-    featuresHeading: "Built for a Better Development Workflow",
-    featuresText: "Spend less time on repetitive tasks and more time building.",
+    featuresHeading: "What You Can Do With These Tools",
+    featuresText:
+      "Use these online developer tools for quick checks, cleanup before a code review, or preparing a stylesheet for delivery.",
     features: [
       [
         "zap",
-        "Fast and Lightweight",
-        "Quickly access essential utilities without installing additional software.",
+        "Inspect a JSON Response",
+        "Expand a compact response so you can follow nested objects and arrays, then address any syntax errors the validator reports.",
       ],
       [
         "shieldCheck",
-        "Privacy-Focused",
-        "Designed for local browser processing wherever technically supported.",
+        "Keep Code Processing in Your Browser",
+        "The available utilities process the code you enter in your browser. Selecting a local file opens it in the tool without sending its contents to a server.",
       ],
       [
         "code",
-        "Developer-Friendly",
-        "Clean interfaces, readable code and straightforward workflows.",
+        "Make Markup Easier to Review",
+        "Apply consistent indentation to an HTML snippet so you can see how elements are nested before sharing it in a review.",
       ],
       [
         "globe",
-        "Free and Accessible",
-        "Use essential developer utilities without subscriptions or mandatory accounts.",
+        "Trim Stylesheet Size",
+        "Remove unnecessary CSS characters and compare the input and output sizes before using the result.",
       ],
     ],
-    stepsHeading: "From Input to Output in Three Simple Steps",
+    stepsHeading: "How to Use the Developer Tools",
     steps: [
       [
         "cursor",
         "Choose a Tool",
-        "Select the developer utility that matches your task.",
+        "Pick JSON Formatter to inspect or validate JSON, HTML Formatter to tidy markup, or CSS Minifier to reduce stylesheet size.",
       ],
       [
         "edit",
         "Add Your Input",
-        "Paste your code, text or data into the tool interface.",
+        "Paste your snippet or open a supported local file. Check the file types and settings shown in the tool you chose.",
       ],
       [
         "check",
-        "Get Your Result",
-        "Process your input and copy or download the result where supported.",
+        "Review and Save Your Result",
+        "Run the relevant action and check the output or any reported errors. Copy the result or download it using the options shown in the tool.",
       ],
     ],
-    educationHeading: "Essential Online Tools for Developers",
+    educationHeading: "Choose the Right Tool for Your Code",
     education: [
       [
-        "What Are Online Developer Tools?",
-        "Online developer tools are small, focused utilities that run in your browser and handle routine tasks such as tidying code, shrinking files or converting data.",
+        "JSON Formatter for API Responses",
+        "If an API returns JSON on one line, format it to inspect the structure and validate it before passing it to another tool. For a file you already have open in your editor, see the guide on how to",
+        {
+          href: "/blog/how-to-format-json-in-vscode",
+          label: "format JSON in VS Code",
+        },
       ],
       [
-        "Why Are Code Formatting Tools Useful?",
-        "Formatting adds consistent indentation and line breaks, which makes code easier to read and review. Minification removes whitespace and comments so files are smaller to deliver.",
+        "HTML Formatter for Readable Markup",
+        "Use the HTML Formatter when inconsistent indentation makes a template or copied snippet difficult to follow. Review the formatted output in context before replacing the original, especially where whitespace affects how the page displays.",
       ],
       [
-        "Understanding Encoding and Decoding",
-        "Base64 represents data using readable characters, while URL encoding replaces reserved characters so they can travel safely inside a web address. Both are reversible transformations, not encryption.",
-      ],
-      [
-        "Improving Your Everyday Development Workflow",
-        "Keeping reliable utilities one click away shortens small interruptions and works on any device with a modern browser.",
+        "CSS Minifier for Smaller Stylesheets",
+        "Use the CSS Minifier when you need a compact stylesheet for delivery. Keep an editable source copy, review the byte savings, and check the license-comment setting before using the minified file. The tool keeps recognized license comments by default.",
       ],
     ],
-    callout:
-      "Encoding is not encryption. Avoid pasting secrets into any online tool unless you are sure how it handles your data.",
     faqHeading: "Developer Tools FAQs",
     faqs: [
-      ...activeFaq("developer tools"),
       [
-        "What is the difference between formatting and minification?",
-        "Formatting makes code easier for people to read. Minification removes unnecessary characters to reduce file size.",
+        "What developer tools are available on ToolNest?",
+        "You can format and validate JSON, beautify HTML, and minify CSS. The directory marks planned utilities as Coming Soon.",
+      ],
+      [
+        "Are ToolNest developer tools free to use?",
+        "Yes. You can use the available utilities for free without signing up.",
+      ],
+      [
+        "Is my code processed in my browser?",
+        "Yes. JSON, HTML, and CSS inputs are processed in browser memory. ToolNest can separately save your favorite and recent tool IDs on your device.",
+      ],
+      [
+        "What is the difference between code formatting and minification?",
+        "Formatting adds consistent spacing and line breaks for readability. Minification removes unnecessary characters to reduce file size.",
+      ],
+      [
+        "Can I use these developer tools without installing software?",
+        "Yes. Open a tool in a modern browser and paste a snippet or select a supported local file.",
       ],
     ],
-    ctaHeading: "Build Smarter. Work Faster.",
+    ctaHeading: "Explore More Free Online Tools",
     ctaText:
-      "Discover more free online utilities designed to simplify your everyday workflow.",
+      "Browse the full ToolNest directory for text, SEO, and other utilities, or suggest a tool for a task you handle often.",
   },
   text: {
     slug: "text",
@@ -422,8 +443,16 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     stepsHeading: "Merge PDFs in Three Simple Steps",
     steps: [
       ["upload", "Select PDF Files", "Choose two or more PDF documents."],
-      ["list", "Arrange Documents", "Reorder files and select the pages to include."],
-      ["download", "Merge and Download", "Create and save the merged PDF locally."],
+      [
+        "list",
+        "Arrange Documents",
+        "Reorder files and select the pages to include.",
+      ],
+      [
+        "download",
+        "Merge and Download",
+        "Create and save the merged PDF locally.",
+      ],
     ],
     educationHeading: "Working With PDF Documents Online",
     education: [

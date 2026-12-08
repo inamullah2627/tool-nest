@@ -1394,6 +1394,7 @@ a.bc:hover .go svg,
   transition: 0.2s;
 }
 .tabs button[aria-selected="true"],
+.ctabs button[aria-pressed="true"],
 .home-tool-filters button[aria-pressed="true"] {
   background: var(--card);
   color: var(--p);
@@ -7790,6 +7791,9 @@ kbd,
 .ctabs button {
   white-space: nowrap;
 }
+.ctabs button:focus-visible {
+  outline-offset: -2px;
+}
 .ctr > span {
   font-size: 14px;
   color: var(--m);
@@ -7891,6 +7895,14 @@ kbd,
 }
 .category-directory {
   padding: 48px 0 96px;
+}
+#category-directory {
+  scroll-margin-top: 96px;
+}
+.edu .category-guide {
+  color: var(--category-foreground, var(--p));
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 .category-block {
   padding-top: 0;

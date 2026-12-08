@@ -22,22 +22,25 @@ export async function generateMetadata({
   const category = categoryMap[slug as CategoryId];
   const comingSoon = !category.active;
   const title = `${category.name} — Free Online Utilities`;
-  const description = categoryConfigs[slug as CategoryId].lead;
+  const config = categoryConfigs[slug as CategoryId];
+  const socialTitle = config.seo?.title ?? title;
+  const description = config.seo?.description ?? config.lead;
   return {
-    title,
+    title: config.seo ? { absolute: config.seo.title } : title,
     description,
     ...(comingSoon && { robots: { index: false, follow: true } }),
     alternates: { canonical: `/tools/category/${slug}` },
     openGraph: {
       type: "website",
-      title,
+      title: socialTitle,
+      ...(config.seo && { siteName: siteConfig.name }),
       description,
       url: `/tools/category/${slug}`,
       images: [siteConfig.socialImage],
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: socialTitle,
       description,
       images: [siteConfig.socialImage],
     },
