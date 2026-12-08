@@ -34,149 +34,172 @@ export const disclaimerHighlights: Array<{
 export const disclaimerSections: LegalSection[] = [
   {
     id: "disclaimer-general",
-    title: "General Disclaimer",
+    title: "Introduction and Scope",
     content: (
       <>
         <p>
-          ToolNest provides browser-based utilities and draft educational
-          content for general informational and practical use. This page
-          describes known limitations but has not received legal review.
+          ToolNest provides free browser-based utilities, website information,
+          and practical guides. You can use the current tools without
+          registering. This draft explains what the tools and guides can help
+          with and what to check before relying on them.
         </p>
         <p>
-          Use of the tools and content, and decisions based on their output,
-          remain the user&apos;s responsibility. Final risk-allocation wording
-          requires confirmation by the legal operator.
+          The <a href="/privacy-policy">Privacy Policy draft</a> explains how
+          ToolNest handles information. The{" "}
+          <a href="/terms-and-conditions">Terms &amp; Conditions draft</a>{" "}
+          covers access, acceptable use, and user responsibilities. This
+          Disclaimer is pending legal review.
         </p>
       </>
     ),
   },
   {
     id: "disclaimer-accuracy",
-    title: "Accuracy of Information",
+    title: "General Information and Tool Accuracy",
     content: (
       <>
         <p>
-          Errors, omissions and outdated information can occur. ToolNest does
-          not currently claim that every page, example or output is complete,
-          current or suitable for every situation.
-        </p>
-        <p>
-          Important information should be checked against an authoritative
-          source appropriate to the user&apos;s circumstances.
-        </p>
-      </>
-    ),
-  },
-  {
-    id: "disclaimer-results",
-    title: "Tool Results and Limitations",
-    content: (
-      <>
-        <p>
-          Tool output depends on input, implementation rules, browser
-          capabilities and the limits of each tool. A technically valid result
-          may still be unsuitable for a particular project or purpose.
-        </p>
-        <p>
-          Keep original files or source text where relevant and independently
-          verify important output before publishing, deploying or relying on it.
+          ToolNest’s utilities assist with everyday digital tasks. Outputs can
+          vary with your inputs, settings, supported formats, browser
+          capabilities, and the rules each tool uses. Check results that matter
+          to your work before relying on them.
         </p>
       </>
     ),
   },
   {
     id: "disclaimer-developer-tools",
-    title: "Developer Tools Disclaimer",
+    title: "Developer Tools",
     content: (
       <>
         <p>
-          The operational JSON Formatter parses JSON using browser JavaScript,
-          rejects duplicate object keys, rejects unsafe numeric values and
-          excessive nesting, and can format, minify, validate or sort keys.
-          These checks do not prove compatibility with every parser, programming
-          language, API or production system.
+          JSON Formatter can format, minify, and validate supported JSON. HTML
+          Formatter and CSS Minifier can format or minify supported source.
+          Unsupported syntax, malformed input, and processing limits can cause
+          errors or affect the output.
         </p>
         <p>
-          Formatting changes whitespace, while sorting changes property order.
-          Review and test output in the actual target environment before use.
+          Syntax checks and formatting have a limited scope. Test the output in
+          your target environment and review it for functional correctness,
+          compatibility, and security before deploying it.
         </p>
       </>
     ),
   },
   {
     id: "disclaimer-text-tools",
-    title: "Text Tools Disclaimer",
+    title: "Text Tools",
     content: (
       <>
         <p>
-          The operational Word Counter uses <code>Intl.Segmenter</code> where
-          available and Unicode-aware fallbacks otherwise. Word, sentence and
-          paragraph counts may differ from other editors because language,
-          punctuation, abbreviations, emoji and formatting rules vary.
-        </p>
-        <p>
-          Reading time is estimated at 200 words per minute and speaking time at
-          130 words per minute. Keyword density is an arithmetic analysis, not a
-          writing-quality or SEO assessment.
+          Word Counter results can vary with text structure, language, Unicode
+          characters, and counting conventions. Case Converter, Remove Duplicate
+          Lines, and Text Cleaner apply the conversion, comparison, or cleanup
+          options you select. Check transformed text before replacing an
+          original, especially if capitalization, spacing, or repeated lines
+          carry meaning.
         </p>
       </>
     ),
   },
   {
     id: "disclaimer-seo-tools",
-    title: "SEO Tools Disclaimer",
+    title: "SEO Tools",
     content: (
       <>
         <p>
-          The Meta Tag Generator escapes generated text, validates only complete
-          HTTP or HTTPS URLs and produces metadata locally. Its
-          title/description guidance is advisory and its search-result previews
-          are illustrative.
-        </p>
-        <p>
-          No ToolNest feature guarantees search rankings, traffic, indexing,
-          display format, SEO performance or advertising approval. Search
-          engines and platforms may ignore, rewrite or render metadata
-          differently.
+          Meta Tag Generator, URL Slug Generator, and Open Graph Generator help
+          you prepare tags and URLs to use on your site. Review the output and
+          apply it where appropriate. Search engines and social platforms may
+          rewrite, ignore, or display metadata differently. These tools offer no
+          guarantee of indexing, rankings, organic traffic, click-through rates,
+          or search and social preview appearance.
         </p>
       </>
     ),
   },
   {
     id: "disclaimer-image-pdf",
-    title: "Image and PDF Tools Disclaimer",
+    title: "Image Tools",
     content: (
       <>
-        <div className="callout">
-          <span aria-hidden="true">i</span>
-          <p>
-            <strong>Not currently available.</strong> Image and PDF catalog
-            entries are planned interfaces, not operational processing tools.
-          </p>
-        </div>
         <p>
-          If these tools are implemented later, their actual formats, limits,
-          local/server processing and quality effects must be audited before
-          this disclaimer is updated.
+          Image Compressor processes supported static JPEG, PNG, and WebP files
+          in your browser. Output size and quality depend on the source,
+          selected settings, and browser support and memory. A target file size
+          is best effort. Compression may change image quality, and the tool may
+          return the original when it is smaller than the re-encoded result.
+        </p>
+        <p>
+          Keep the original and inspect the result before using it. Metadata
+          such as EXIF or GPS information may survive, especially when the
+          original is retained. Check the downloaded file if metadata matters.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "disclaimer-pdf",
+    title: "PDF Tools",
+    content: (
+      <>
+        <p>
+          PDF Merger combines supported documents or selected pages in the order
+          you choose and generates the output locally. Encrypted or
+          password-protected PDFs are unsupported. Unreadable files and browser
+          memory limits can prevent a merge or preview.
+        </p>
+        <p>
+          PDF preview and merging are separate operations, so a preview error
+          can occur even when merging works. The merger copies pages into a new
+          PDF. Check the downloaded file for the expected page count, order, and
+          content, and verify any advanced PDF features you need in your chosen
+          viewer.
         </p>
       </>
     ),
   },
   {
     id: "disclaimer-calculators",
-    title: "Calculator Tools Disclaimer",
+    title: "Calculator Tools",
     content: (
       <>
-        <div className="callout">
-          <span aria-hidden="true">i</span>
-          <p>
-            <strong>Not currently available.</strong> Calculator catalog entries
-            are planned and produce no active calculations.
-          </p>
-        </div>
         <p>
-          Any future calculator would require formula, rounding, unit and
-          professional-use limitations to be documented before release.
+          Date Difference Calculator has three modes. Date Difference counts
+          between calendar dates. Add / Subtract Dates offsets a starting date
+          by calendar units. Business Days counts using your selected working
+          weekdays and manually entered holidays.
+        </p>
+        <p>
+          Exclusive counting omits the later boundary and inclusive counting
+          includes it. Reversed ranges count from the earlier date to the later
+          date and show a notice. Calendar calculations account for leap years
+          and month lengths. Month and year offsets can land on the last valid
+          day of the destination month when the original day does not exist
+          there.
+        </p>
+        <p>
+          Hours, minutes, and seconds are conversions of counted calendar days,
+          based on 24 hours per day. They do not measure elapsed time between
+          timestamps or account for clock changes. The calculator does not
+          determine official holidays, jurisdiction-specific working days, or
+          legal and contractual counting rules. Verify official, contractual,
+          tax, court, immigration, employment, and other consequential deadlines
+          with the relevant authority.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "disclaimer-financial-medical",
+    title: "Financial and Medical Information",
+    content: (
+      <>
+        <p>
+          Current tools provide general utility results without personalized
+          financial or medical advice. Financial and health calculators are
+          planned features. Tool-specific limitations and disclosures need
+          review before any of those tools are released.
         </p>
       </>
     ),
@@ -187,104 +210,102 @@ export const disclaimerSections: LegalSection[] = [
     content: (
       <>
         <p>
-          Current blog material is sample draft content, uses{" "}
-          <code>noindex, nofollow</code> and remains outside the sitemap. It
-          should not be treated as reviewed or published guidance.
-        </p>
-        <p>
-          Future articles and tutorials may not cover every situation or reflect
-          later product and industry changes. Important information should be
-          independently verified.
+          ToolNest publishes educational guides with practical instructions and
+          examples. They provide general information and can become outdated as
+          software, standards, and platforms change. Verify important details
+          against current documentation or another authoritative source before
+          applying them.
         </p>
       </>
     ),
   },
   {
     id: "disclaimer-professional-advice",
-    title: "No Professional Advice",
+    title: "No Personalized Professional Advice",
     content: (
       <>
         <p>
-          ToolNest is not presented as a provider of legal, medical, financial,
-          tax or other regulated professional advice. Tool outputs and articles
-          should not replace advice from an appropriately qualified
-          professional.
-        </p>
-        <p>
-          The exact scope and wording of this exclusion requires legal review
-          based on the final operator, audience and available tools.
+          Use the tools and guides for general information and practical
+          assistance. Seek qualified advice when a decision calls for
+          professional judgment, including legal, financial, health, tax, or
+          security-sensitive technical matters.
         </p>
       </>
     ),
   },
   {
     id: "disclaimer-external-links",
-    title: "External Links Disclaimer",
+    title: "External Links and Third-Party Services",
     content: (
       <>
         <p>
-          ToolNest may link to external websites. External content,
-          availability, security and privacy practices are controlled by their
-          respective operators, and a link should not be interpreted as an
-          endorsement.
-        </p>
-        <p>
-          No runtime analytics, advertising, email delivery, CMS or database
-          integration is active in the audited application; production hosting
-          and monitoring providers remain unverified.
+          External websites control their own content, terms, and privacy
+          practices. A link is provided as a reference and does not imply
+          endorsement. ToolNest also uses bundled libraries for local tool
+          processing. Those libraries are separate from external services that
+          receive information. See the{" "}
+          <a href="/privacy-policy">Privacy Policy draft</a> for more about
+          website requests and tool data.
         </p>
       </>
     ),
   },
   {
     id: "disclaimer-advertising",
-    title: "Advertising Disclaimer",
+    title: "Advertising and Future Integrations",
     content: (
       <>
         <p>
-          No advertising service is active or approved. Advertising, including
-          any possible third-party provider, is planned business functionality
-          only.
-        </p>
-        <p>
-          If advertising is introduced, provider disclosures, endorsement
-          language, data practices and required user controls must be reviewed
-          before activation.
+          The audited application has no active analytics or advertising
+          integration. Google Analytics and Google AdSense are planned for after
+          deployment. Before activating either one, ToolNest needs to review its
+          data handling, update relevant disclosures, and assess applicable
+          controls.
         </p>
       </>
     ),
   },
   {
     id: "disclaimer-availability",
-    title: "Service Availability",
+    title: "Website Availability and Changes",
     content: (
       <>
         <p>
-          Tools and website functionality may be changed, interrupted or
-          discontinued. No uptime, support-response or uninterrupted-access
-          commitment has been established.
+          Features may be updated, corrected, temporarily unavailable, or
+          discontinued. Availability and compatibility depend on the service,
+          browser, and device. Any changes remain subject to applicable
+          mandatory legal protections.
         </p>
-        <p>“Coming Soon” labels describe plans rather than release promises.</p>
+      </>
+    ),
+  },
+  {
+    id: "disclaimer-results",
+    title: "User Responsibility and Output Verification",
+    content: (
+      <>
+        <p>
+          Choose inputs you are authorized to process, check supported formats,
+          and select settings suitable for your task. Keep originals where
+          appropriate, review generated files or text, and verify important
+          calculations before relying on them. Protect sensitive information on
+          your device, including saved files and clipboard contents.
+        </p>
       </>
     ),
   },
   {
     id: "disclaimer-liability",
-    title: "Limitation of Liability",
+    title: "Warranty and Liability Limitations",
     content: (
       <>
-        <div className="callout">
-          <span aria-hidden="true">!</span>
-          <p>
-            <strong>Draft clause requiring legal review.</strong> No liability
-            cap, excluded-loss category or jurisdiction-specific exception has
-            been finalized.
-          </p>
-        </div>
         <p>
-          This draft does not assert an enforceable limitation until the legal
-          operator, governing law and applicable consumer protections are
-          confirmed.
+          The tools have practical limits in accuracy, availability, and
+          compatibility. Final warranty and liability language requires
+          qualified legal review and must preserve rights, remedies, and
+          liability that applicable law protects. See the{" "}
+          <a href="/terms-and-conditions">Terms &amp; Conditions draft</a> for
+          the current treatment of these provisions.
         </p>
       </>
     ),
@@ -295,23 +316,23 @@ export const disclaimerSections: LegalSection[] = [
     content: (
       <>
         <p>
-          This draft must be updated as operational tools, third-party services
-          and platform functionality change. A verified effective date, version
-          history and material-change notice process have not been established.
+          ToolNest may update this Disclaimer when tools or guides change, new
+          tools or integrations become available, or relevant legal requirements
+          change. The effective date and final publication remain pending.
         </p>
       </>
     ),
   },
   {
     id: "disclaimer-contact",
-    title: "Contact Us",
+    title: "Contact Information",
     content: (
       <>
         <p>
-          Questions may be prepared through the{" "}
-          <a href="/contact">Contact page</a>, but message delivery is not
-          configured. A verified legal contact email, postal address and
-          operator identity remain required before publication.
+          The <a href="/contact">Contact page</a> has a form that validates
+          entries in your browser. It cannot deliver messages. A monitored
+          support and privacy channel still needs to be in place before public
+          launch.
         </p>
       </>
     ),

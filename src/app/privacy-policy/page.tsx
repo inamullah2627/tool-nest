@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/site";
 export const metadata: Metadata = {
   title: "Privacy Policy Draft",
   description:
-    "Draft ToolNest privacy disclosures based on the currently audited application behavior.",
+    "Draft ToolNest privacy disclosures on browser-based tool processing, local storage, site search, and contact availability.",
   alternates: { canonical: "/privacy-policy" },
   robots: { index: false, follow: false },
   openGraph: {

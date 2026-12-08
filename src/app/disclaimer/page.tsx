@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/site";
 export const metadata: Metadata = {
   title: "Disclaimer Draft",
   description:
-    "Draft ToolNest disclaimer covering verified tool limitations and content disclosures pending legal review.",
+    "Draft ToolNest disclaimer covering tool accuracy, image and PDF processing, date calculations, and published guides.",
   alternates: { canonical: "/disclaimer" },
   robots: { index: false, follow: false },
   openGraph: {

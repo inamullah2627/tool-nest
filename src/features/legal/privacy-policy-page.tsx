@@ -10,44 +10,35 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          This working draft describes the privacy-relevant behavior currently
-          verified in the ToolNest codebase. It applies to the ToolNest website
-          and available browser-based tools, but is not a finalized legal
-          policy.
+          ToolNest provides browser-based tools for code, text, metadata,
+          images, PDFs, and date calculations. The individual operator
+          identified for this draft is Inam Ullah, based in Pakistan. The
+          operator’s legal identity is pending final confirmation.
         </p>
         <p>
-          ToolNest&apos;s legal operator, governing jurisdiction, hosting
-          environment and launch configuration have not yet been confirmed.
-          Those details require review before this page can be published as a
-          binding policy.
+          This notice covers the ToolNest website and its operational tools. It
+          explains what happens to the inputs you give a tool, what your browser
+          remembers, and what information can accompany a website request.
         </p>
       </>
     ),
   },
   {
     id: "privacy-information",
-    title: "Information Involved",
+    title: "Information and Data Processing",
     content: (
       <>
-        <h3>Tool input</h3>
         <p>
-          Available tools accept text, code, metadata or local files in your
-          browser. The current implementations process that input locally and do
-          not send it to a ToolNest server.
+          Tool inputs include text, code, metadata, selected files, and
+          calculation inputs such as dates. Tools use these inputs to produce
+          results such as formatted code, compressed images, merged PDFs, or
+          date calculations.
         </p>
-        <h3>Contact form details</h3>
         <p>
-          The Contact form accepts a name, email address, inquiry type, optional
-          tool, subject and message. Delivery is not configured: validation
-          occurs in the browser and the information is not transmitted or
-          persisted.
-        </p>
-        <h3>Technical server information</h3>
-        <p>
-          Production hosting has not been selected or audited. A future hosting
-          provider may process ordinary request data such as IP addresses,
-          requested URLs, timestamps and browser information in infrastructure
-          logs. No claim about those logs or their retention is made yet.
+          Separately, the site remembers certain display and tool preferences on
+          your device. Website requests can carry search terms or filters. The
+          Contact form holds the details you enter in the browser while you use
+          the form.
         </p>
       </>
     ),
@@ -58,235 +49,271 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          JSON Formatter uses a browser Web Worker. Word Counter and Meta Tag
-          Generator run in browser memory. Supported uploads use browser file
-          APIs, while downloads use locally created browser objects. None of
-          these implementations contains an application network request for user
-          input.
+          The 13 operational tools covered by the audit process supported inputs
+          in your browser. Depending on the tool, processing uses browser
+          component state, Web Workers, local file objects, canvas, or temporary
+          browser-managed buffers. Some tools create Blobs and object URLs for
+          previews or downloads.
         </p>
         <p>
-          Clipboard actions run only after a user action and remain subject to
-          browser permissions. Tool input and generated output are not written
-          to ToolNest localStorage.
+          The inspected processing paths handle tool inputs without sending them
+          to a ToolNest server or an external processing API. Your browser still
+          makes ordinary requests for pages, assets, and some worker code.
+          Source review covered all 13 tools. Local browser network spot checks
+          covered Word Counter, Image Compressor, and PDF Merger.
         </p>
-        <div className="callout">
-          <span aria-hidden="true">!</span>
-          <p>
-            Avoid entering passwords, private keys or similarly sensitive
-            material into any online tool, even when processing is local.
-          </p>
-        </div>
+      </>
+    ),
+  },
+  {
+    id: "privacy-files",
+    title: "Selected Files and Generated Results",
+    content: (
+      <>
+        <p>
+          When you choose files for Image Compressor, PDF Merger, or a tool that
+          accepts text files, the tool reads them locally. Where available,
+          downloads are generated in the browser and clipboard actions run when
+          you choose to copy or paste. Downloaded files and copied content can
+          remain on your device.
+        </p>
+        <p>
+          Where used, the application releases preview or download object URLs
+          and closes workers as their workspaces or previews are cleared.
+          Browser-managed memory and storage behavior varies. Resource cleanup
+          does not guarantee secure erasure or deletion on a fixed schedule.
+          Image Compressor can keep an original file when appropriate, so image
+          metadata such as location information may survive.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "privacy-requests",
+    title: "Website Requests and Site Search",
+    content: (
+      <>
+        <p>
+          Opening or navigating ToolNest makes ordinary requests for pages and
+          assets. Search terms and filters can appear in URL query parameters
+          and may be sent with site requests. Contact links may include an
+          inquiry type or a tool selection in the URL. Those URLs may appear in
+          browser history and may be handled by the eventual hosting
+          infrastructure.
+        </p>
+        <p>
+          Avoid entering sensitive personal information into site search. The
+          production host and its request handling, logging, and retention
+          practices still need to be confirmed before public launch.
+        </p>
       </>
     ),
   },
   {
     id: "privacy-storage",
-    title: "Cookies and Browser Storage",
+    title: "Cookies and Local Storage",
     content: (
       <>
         <p>
-          The current application stores only interface preferences in browser
-          localStorage:
+          Cookies can accompany browser requests. Local storage keeps values on
+          your device for the site to read and does not automatically attach
+          them to requests. No application-set cookies were detected in the
+          sampled local runtime. Production behavior still needs to be checked.
         </p>
         <ul>
           <li>
-            <code>toolnest:favorites</code> for favorited tool identifiers.
+            <code>theme</code> Stores the selected display theme. It has no
+            application-defined expiration. You can change the theme using the
+            site control.
           </li>
           <li>
-            <code>toolnest:recent</code> for up to eight recently used tool
-            identifiers.
+            <code>toolnest:favorites</code> Stores IDs of tools you choose to
+            favorite. Remove a tool from favorites or clear browser site data to
+            remove the saved selection.
           </li>
-          <li>The theme preference managed by the theme component.</li>
+          <li>
+            <code>toolnest:recent</code> Automatically records up to eight tool
+            IDs during supported tool interactions. Older entries are replaced
+            as the list fills. There is no time-based expiration.
+          </li>
         </ul>
         <p>
-          These values remain on your device until changed or cleared through
-          your browser. The application code does not currently set cookies, use
-          sessionStorage or use IndexedDB. Final hosting behavior must still be
-          audited before launch.
+          You can clear all three entries by clearing ToolNest’s site data in
+          your browser. These preferences are separate from tool processing.
+          Tool inputs, selected files, and generated results are not
+          intentionally written to these keys. Whether automatic recent-tool
+          history requires consent or qualifies for an exception must be
+          assessed before launch.
         </p>
       </>
     ),
   },
   {
     id: "privacy-contact",
-    title: "Contact Form",
+    title: "Contact and Communications",
     content: (
       <>
         <p>
-          The Contact page currently provides a user interface and local
-          validation only. Its modular submission handler always returns an
-          unavailable status and performs no network transmission, database
-          write, email delivery or browser-storage write.
+          The Contact form asks for a name, email address, inquiry type,
+          subject, and message. An optional tool selection appears for bug
+          reports and feature requests. The form validates your entries locally.
+          Its submission adapter does not send messages or save the form
+          contents to a database or browser storage.
         </p>
         <p>
-          Before message delivery is enabled, this section must identify the
-          provider, purposes, lawful basis where applicable, recipients,
-          retention period and deletion process.
+          A working privacy contact channel is pending. Please keep sensitive
+          details out of the form.
         </p>
       </>
     ),
   },
   {
     id: "privacy-analytics",
-    title: "Analytics Services",
+    title: "Analytics and Advertising",
     content: (
       <>
         <p>
-          <strong>
-            No analytics service is active in the audited application code.
-          </strong>{" "}
-          Analytics may be considered later but is planned, not current
-          functionality.
-        </p>
-        <p>
-          Before analytics is enabled, this draft must be updated with the
-          provider, collected events, identifiers, cookie or storage behavior,
-          retention, international transfers and applicable consent or opt-out
-          controls.
-        </p>
-      </>
-    ),
-  },
-  {
-    id: "privacy-advertising",
-    title: "Advertising",
-    content: (
-      <>
-        <p>
-          <strong>
-            No advertising service, advertising script or cookie-consent system
-            is active.
-          </strong>{" "}
-          Advertising is a possible future business model only. ToolNest has no
-          verified advertising provider or approved integration.
-        </p>
-        <p>
-          Advertising must not be activated until the provider and data flow are
-          audited, this policy is finalized, and any required consent and
-          preference controls are implemented.
+          The audited application has no active analytics or advertising
+          integration. Google Analytics and Google AdSense are planned for after
+          deployment. Before either is activated, ToolNest needs to review the
+          data it would collect or share, update its disclosures, and assess the
+          consent or other controls required.
         </p>
       </>
     ),
   },
   {
     id: "privacy-third-parties",
-    title: "Third-Party Services and Links",
+    title: "Third-Party Services",
     content: (
       <>
         <p>
-          The audited runtime has no configured analytics, advertising,
-          email-delivery, CMS or database integration. Fonts are bundled through
-          the application&apos;s build system rather than requested from Google
-          by page visitors.
+          Next.js serves the website, and Google Fonts are bundled during the
+          build. PDF.js and pdf-lib support local PDF preview and merging. Other
+          bundled libraries help with formatting, compression, and conversion.
+          In the inspected paths, these libraries run as part of ToolNest
+          without sending tool inputs to an external processing service.
         </p>
         <p>
-          ToolNest pages may link to external websites. Following an external
-          link is a separate action governed by that website&apos;s policies.
-          Production hosting, monitoring and deployment services remain
-          unverified and must be added here before launch.
+          When you follow a link to another website, that site handles your
+          visit under its own privacy practices. ToolNest has not selected a
+          production hosting provider or configured a contact delivery service.
         </p>
       </>
     ),
   },
   {
     id: "privacy-retention",
-    title: "Retention and Security",
+    title: "Data Retention",
     content: (
       <>
         <p>
-          Tool input and Contact form fields are currently held only in
-          temporary browser component memory and disappear when the relevant
-          page state is discarded. Local interface preferences remain until
-          changed or cleared.
+          Tool inputs and generated results generally stay in temporary
+          browser-managed state. Reloading or closing the page ordinarily
+          discards the state managed by the application. Saved preferences last
+          as described above. Downloaded files remain under your control, and
+          copied content can remain in the clipboard depending on your browser
+          and operating system.
         </p>
         <p>
-          No server-side retention schedule can be stated because production
-          hosting and delivery services are not configured. Security controls
-          and incident-response contacts also require pre-launch review.
+          Production request retention still needs to be confirmed. The current
+          Contact form has no message delivery or retention system.
         </p>
       </>
     ),
   },
   {
-    id: "privacy-rights",
-    title: "Privacy Rights",
+    id: "privacy-security",
+    title: "Data Security",
     content: (
       <>
         <p>
-          Privacy rights depend on the operator, user location, processing
-          purposes and applicable law. This draft does not claim compliance with
-          GDPR, UK GDPR, CCPA/CPRA or another named privacy framework.
-        </p>
-        <p>
-          You may submit a privacy question through the Contact page. Because
-          delivery is not configured, no rights-request channel is currently
-          operational. A verified contact method and identity-verification
-          process are required before launch.
+          Processing supported tool inputs in your browser limits what needs to
+          be sent to a server. Avoid entering passwords, private keys, or other
+          sensitive information, and check where your browser saves files and
+          what your clipboard retains. Production security controls still need
+          to be reviewed after the host is selected and the site is deployed for
+          verification.
         </p>
       </>
     ),
   },
   {
     id: "privacy-children",
-    title: "Children's Privacy",
+    title: "Children’s Privacy",
     content: (
       <>
-        <div className="callout">
-          <span aria-hidden="true">!</span>
-          <p>
-            <strong>Draft section requiring legal review.</strong> The intended
-            minimum user age and child-data rules have not been established.
-          </p>
-        </div>
         <p>
-          No age threshold or parental-consent claim is made until the target
-          audience, operator jurisdiction and applicable requirements are
-          confirmed.
+          ToolNest offers general-purpose utilities intended to remain
+          accessible without a general age gate. Access to the tools is separate
+          from the collection of children’s personal information. Children
+          should avoid entering unnecessary personal details in tools, site
+          search, or the Contact form.
+        </p>
+        <p>
+          Children’s privacy obligations and any future collection through the
+          Contact form require qualified legal review.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "privacy-rights",
+    title: "Privacy Rights and Choices",
+    content: (
+      <>
+        <p>
+          You can clear ToolNest site data, remove favorites, manage downloaded
+          files and clipboard contents, and keep sensitive information out of
+          search queries. These are controls you can use on your device. Any
+          statutory privacy rights depend on the applicable law and your
+          circumstances.
+        </p>
+        <p>
+          ToolNest needs a monitored privacy contact and a process for handling
+          rights requests before launch. The current form cannot deliver those
+          requests.
         </p>
       </>
     ),
   },
   {
     id: "privacy-transfers",
-    title: "International Transfers",
+    title: "International Users and Data Transfers",
     content: (
       <>
         <p>
-          Hosting locations, service-provider locations and transfer mechanisms
-          have not been selected or verified. This section must be completed if
-          future infrastructure processes personal information outside a
-          user&apos;s country.
+          ToolNest is intended for an international audience. The operator’s
+          supplied country is Pakistan. Hosting and infrastructure providers,
+          processing locations, and any applicable international transfer
+          arrangements are pending confirmation.
         </p>
       </>
     ),
   },
   {
     id: "privacy-changes",
-    title: "Changes to This Draft",
+    title: "Changes to This Policy",
     content: (
       <>
         <p>
-          This draft will change as ToolNest&apos;s operator, hosting,
-          integrations and legal requirements are confirmed. A real effective
-          date, change-notice process and version history must be established
-          before indexing or public launch.
+          ToolNest may update this notice as its features, infrastructure, or
+          data practices change. The effective date is pending final launch
+          approval and legal review.
         </p>
       </>
     ),
   },
   {
     id: "privacy-contact-us",
-    title: "Contact Us",
+    title: "Contact Information",
     content: (
       <>
         <p>
-          Use the{" "}
-          <a href="/contact?inquiry=privacy-concern">
-            Contact page with Privacy Concern selected
-          </a>{" "}
-          for privacy-related feedback. The form currently cannot deliver
-          messages, and no verified privacy email address or postal address is
-          available.
+          The <a href="/contact?inquiry=privacy-concern">Contact page</a> lets
+          you preview the form with Privacy Concern selected. Message delivery
+          is unavailable. A working, monitored privacy contact must be in place
+          before public launch.
         </p>
       </>
     ),
@@ -298,14 +325,13 @@ export function PrivacyPolicyPage() {
     <LegalPageLayout
       title="Privacy Policy"
       label="LEGAL & PRIVACY"
-      description="Review the verified privacy behavior of ToolNest, together with the disclosures that still require legal and operational confirmation."
+      description="How ToolNest handles tool inputs, browser preferences, and website requests."
       icon="shieldCheck"
-      updated="Draft — not finalized"
+      updated="Draft — effective date pending"
       draftNotice={
         <>
-          <strong>Draft content.</strong> This page is based on a code audit,
-          not legal review. It is excluded from indexing and must be completed
-          before production publication.
+          <strong>Draft content.</strong> Hosting, a working privacy contact,
+          and legal review are pending. This draft is excluded from indexing.
         </>
       }
       highlights={[
@@ -313,7 +339,7 @@ export function PrivacyPolicyPage() {
           icon: "monitor",
           title: "Browser-Based Processing",
           description:
-            "Available tools process user input locally in the browser.",
+            "The audited tools process supported inputs in your browser.",
         },
         {
           icon: "user",
@@ -323,20 +349,19 @@ export function PrivacyPolicyPage() {
         },
         {
           icon: "eye",
-          title: "Audited Disclosures",
+          title: "Browser Preferences",
           description:
-            "Active behavior is separated from planned services and unknown hosting details.",
+            "This browser can remember your theme, favorites, and recent tools.",
         },
         {
           icon: "shieldCheck",
-          title: "Draft Safeguards",
-          description:
-            "Unverified legal and operational claims are clearly marked for review.",
+          title: "Contact Delivery Pending",
+          description: "The current Contact form validates entries locally.",
         },
       ]}
       sections={sections}
-      contactHeading="Have a Privacy Question?"
-      contactText="Use the privacy-preselected Contact form. Delivery remains unavailable until a real service is configured."
+      contactHeading="Privacy Contact"
+      contactText="You can view the form. It cannot deliver messages or privacy requests."
       contactHref="/contact?inquiry=privacy-concern"
       contactIcon="shieldCheck"
       relatedDocuments={[

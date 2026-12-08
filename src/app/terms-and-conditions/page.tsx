@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/site";
 export const metadata: Metadata = {
   title: "Terms & Conditions Draft",
   description:
-    "Draft ToolNest terms and conditions pending operator, jurisdiction and legal review.",
+    "Draft ToolNest terms covering access, acceptable use, user responsibilities, tool results, and service limitations.",
   alternates: { canonical: "/terms-and-conditions" },
   robots: { index: false, follow: false },
   openGraph: {

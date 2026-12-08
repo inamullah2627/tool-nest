@@ -15,43 +15,53 @@ const categoryIcons: Record<CategoryId, IconName> = {
 };
 
 const sectionLinks = [
-  ["Our story", "about-story"],
+  ["What ToolNest offers", "about-story"],
   ["Purpose", "about-mission"],
   ["Principles", "about-values"],
   ["Categories", "about-categories"],
   ["Privacy", "privacy"],
 ] as const;
 
+const categoryDescriptions: Record<CategoryId, string> = {
+  developer: "Format JSON and HTML, validate JSON, or minify CSS.",
+  text: "Count words, change letter case, remove duplicate lines, and clean up text.",
+  seo: "Prepare meta tags, URL slugs, and Open Graph tags for sharing.",
+  image: "Compress supported JPEG, PNG, and WebP images.",
+  pdf: "Combine PDFs, choose pages, and arrange them in the order you need.",
+  calculators:
+    "Compare dates, add or subtract time on the calendar, and count business days.",
+};
+
 const values: Array<[IconName, string, string]> = [
   [
     "spark",
     "Simplicity",
-    "Clean interfaces that help users focus on completing their tasks.",
+    "Task-specific controls keep the options relevant to the job at hand.",
   ],
   [
     "accessibility",
     "Accessibility",
-    "Tools designed to be usable across devices and different user needs.",
+    "The layout adapts to phones and larger screens, with light and dark modes.",
   ],
   [
     "shieldCheck",
     "Privacy",
-    "Browser-based processing wherever possible, with minimal unnecessary data collection.",
+    "Supported tool inputs are processed on your device.",
   ],
   [
     "zap",
-    "Performance",
-    "Lightweight experiences designed to reduce unnecessary loading and complexity.",
+    "Practical Workflows",
+    "Go from input to a result you can review, copy, or download where supported.",
   ],
   [
     "unlock",
     "Free Access",
-    "Essential utilities available without mandatory subscriptions or account registration.",
+    "The tools available today are free to use without registration.",
   ],
   [
     "refresh",
     "Continuous Improvement",
-    "A growing collection of tools shaped by practical needs and user feedback.",
+    "Accessibility and clearer instructions are priorities as the toolkit grows.",
   ],
 ];
 
@@ -60,25 +70,25 @@ const audiences: Array<[string, IconName, string, string]> = [
     "#4F46E5",
     "code",
     "Developers",
-    "Format code, validate structured data and simplify common development tasks.",
+    "Format code snippets or check JSON before using it in a project.",
   ],
   [
     "#9333EA",
     "penline",
     "Writers and Content Creators",
-    "Analyze text, count words and improve everyday writing workflows.",
+    "Check a draft?s word count or clean up a copied list.",
   ],
   [
     "#059669",
     "search",
-    "SEO Professionals and Marketers",
-    "Generate metadata and simplify website optimization tasks.",
+    "Website Owners and SEO Professionals",
+    "Draft a page title, URL slug, or social sharing tags before publishing.",
   ],
   [
     "#0284C7",
     "grad",
     "Students and Everyday Users",
-    "Access convenient utilities for studying, productivity and everyday digital tasks.",
+    "Combine handouts into one PDF or check the number of days between dates.",
   ],
 ];
 
@@ -150,11 +160,15 @@ function HeroVisualCard({
 }
 
 export function AboutPage() {
-  const activeCategories = categories.filter((category) => category.active);
-  const upcomingCategories = categories.filter((category) => !category.active);
-  const operationalCount = tools.filter(
+  const operationalTools = tools.filter(
     (tool) => tool.implementationStatus === "operational",
-  ).length;
+  );
+  const activeCategories = categories.filter((category) =>
+    operationalTools.some((tool) => tool.category === category.id),
+  );
+  const plannedTools = tools.filter(
+    (tool) => tool.implementationStatus === "planned",
+  );
 
   return (
     <div className="about-page">
@@ -179,16 +193,11 @@ export function AboutPage() {
             </nav>
             <div className="cg about-hero-grid">
               <div className="about-hero-copy">
-                <span className="eyebrow">ABOUT TOOLNEST</span>
-                <h1>Simplifying Everyday Digital Tasks</h1>
+                <h1>About ToolNest</h1>
                 <p className="lead">
-                  ToolNest brings essential online tools together in one place,
-                  helping developers, writers, creators and website owners
-                  complete everyday tasks without unnecessary complexity.
-                </p>
-                <p className="about-hero-summary">
-                  Our goal is simple: make useful digital tools accessible,
-                  intuitive and convenient for everyone.
+                  ToolNest brings practical browser-based tools together for
+                  everyday digital tasks. Open a utility and get to work without
+                  installing software or creating an account.
                 </p>
                 <div className="about-actions">
                   <Link href="/tools" className="btn pr">
@@ -202,7 +211,7 @@ export function AboutPage() {
               <div
                 className="about-visual-grid"
                 role="img"
-                aria-label="Illustration of ToolNest tool categories"
+                aria-label="Sample tasks in the ToolNest toolkit"
               >
                 <HeroVisualCard category="developer" label="JSON Formatter">
                   <div className="about-code">
@@ -213,24 +222,24 @@ export function AboutPage() {
                     <span>{"}"}</span>
                   </div>
                 </HeroVisualCard>
-                <HeroVisualCard category="text" label="Text Analysis">
+                <HeroVisualCard category="text" label="Word Counter">
                   <div className="about-number">128</div>
                   <div className="about-lines">
                     <i className="long" />
                     <i className="short" />
                   </div>
                 </HeroVisualCard>
-                <HeroVisualCard category="seo" label="SEO Metadata">
+                <HeroVisualCard category="seo" label="Meta Tag Generator">
                   <div className="about-lines">
                     <i className="long" />
                     <i />
                     <i className="short" />
                   </div>
                 </HeroVisualCard>
-                <HeroVisualCard category="image" label="Image Optimization">
+                <HeroVisualCard category="image" label="Image Compressor">
                   <div className="about-image-art" />
                 </HeroVisualCard>
-                <HeroVisualCard category="pdf" label="PDF Management">
+                <HeroVisualCard category="pdf" label="PDF Merger">
                   <div className="about-lines">
                     <i className="long" />
                     <i />
@@ -240,7 +249,7 @@ export function AboutPage() {
                 </HeroVisualCard>
                 <HeroVisualCard
                   category="calculators"
-                  label="Everyday Calculations"
+                  label="Date Difference Calculator"
                 >
                   <div className="about-keypad">
                     {Array.from({ length: 9 }, (_, index) => (
@@ -258,27 +267,18 @@ export function AboutPage() {
             <div className="ed about-story-grid">
               <div>
                 <span className="eyebrow">WHY TOOLNEST EXISTS</span>
-                <h2>Useful Tools Shouldn&apos;t Be Complicated</h2>
+                <h2>What Is ToolNest?</h2>
               </div>
               <div className="about-story-copy">
                 <p>
-                  Everyday digital tasks often mean juggling several websites
-                  and apps: one to format code, another to count words and a
-                  third to prepare page metadata.
+                  ToolNest is an organized collection of online utilities for
+                  working with code, text, website metadata, images, PDFs, and
+                  dates. It gives you one place to find a tool for a quick task.
                 </p>
                 <p>
-                  Many online utilities add friction along the way, with
-                  cluttered pages, unclear options or sign-up walls before you
-                  can do something simple.
-                </p>
-                <p>
-                  People should be able to use essential tools without creating
-                  an account. Open a tool, add your input and get your result.
-                </p>
-                <p>
-                  ToolNest brings useful utilities together in one consistent,
-                  convenient experience, so every tool feels familiar from your
-                  first visit.
+                  Choose a category, open an available tool, and add your text,
+                  file, or settings. Each tool shows the options relevant to
+                  that task.
                 </p>
                 <div className="cmp about-workflows">
                   <div className="ide">
@@ -286,15 +286,13 @@ export function AboutPage() {
                       <i />
                       <i />
                       <i />
-                      <span>Scattered workflow</span>
+                      <span>Common tasks</span>
                     </div>
                     <div className="about-workflow-tags">
                       {[
-                        "JSON site",
-                        "Word count site",
-                        "SEO checker",
-                        "Image app",
-                        "Sign-up needed",
+                        "Read structured data",
+                        "Check a draft?s length",
+                        "Prepare search metadata",
                       ].map((item) => (
                         <span className="tag about-dashed-tag" key={item}>
                           {item}
@@ -332,12 +330,13 @@ export function AboutPage() {
             <SectionHeading eyebrow="OUR PURPOSE" title="What Drives Us" />
             <div className="cmp about-purpose-grid">
               <FeatureCard icon="target" title="Our Mission">
-                Make essential digital utilities accessible, easy to use and
-                available without unnecessary barriers.
+                Make everyday digital tasks easier with straightforward
+                utilities that run in a browser, without extra installations or
+                accounts.
               </FeatureCard>
               <FeatureCard icon="compass" title="Our Vision" color="#8B5CF6">
-                Build a trusted collection of online tools that simplifies
-                everyday work for people around the world.
+                Expand the toolkit over time and improve usability and
+                accessibility, with clear descriptions of what each tool can do.
               </FeatureCard>
             </div>
           </div>
@@ -347,7 +346,7 @@ export function AboutPage() {
           <div className="wrap">
             <SectionHeading
               eyebrow="OUR PRINCIPLES"
-              title="Built Around What Matters"
+              title="Why Use ToolNest?"
             />
             <div className="fcg f3 about-values-grid">
               {values.map(([icon, title, description]) => (
@@ -363,23 +362,25 @@ export function AboutPage() {
           <div className="wrap">
             <div className="about-ecosystem-head">
               <div className="sh">
-                <h2>One Platform. Multiple Possibilities.</h2>
-                <p>
-                  Explore a growing collection of utilities designed for
-                  different everyday workflows.
-                </p>
+                <h2>Tools You Can Use Today</h2>
+                <p>Browse by task to find the utility you need.</p>
               </div>
               <Link href="/tools" className="btn">
                 View All Tools
               </Link>
             </div>
             <div className="about-category-grid">
-              {categories.map((category) => {
-                const count = tools.filter(
+              {activeCategories.map((category) => {
+                const count = operationalTools.filter(
                   (tool) => tool.category === category.id,
                 ).length;
-                const content = (
-                  <>
+                return (
+                  <Link
+                    key={category.id}
+                    href={`/tools/category/${category.id}`}
+                    className={`bc about-category-card about-category-${category.id}`}
+                    style={colorStyle(category.color)}
+                  >
                     <span className="about-watermark">
                       <Icon name={categoryIcons[category.id]} size={96} />
                     </span>
@@ -387,37 +388,14 @@ export function AboutPage() {
                       <span className="cico">
                         <Icon name={categoryIcons[category.id]} size={22} />
                       </span>
-                      {!category.active && (
-                        <span className="soon">Coming Soon</span>
-                      )}
                     </div>
                     <h3>{category.name}</h3>
-                    <p>{category.description}</p>
-                    {category.active && (
-                      <span className="go">
-                        Browse {count} tools <Icon name="arrow" size={18} />
-                      </span>
-                    )}
-                  </>
-                );
-                return category.active ? (
-                  <Link
-                    key={category.id}
-                    href={`/tools/category/${category.id}`}
-                    className={`bc about-category-card about-category-${category.id}`}
-                    style={colorStyle(category.color)}
-                  >
-                    {content}
+                    <p>{categoryDescriptions[category.id]}</p>
+                    <span className="go">
+                      {count} available {count === 1 ? "tool" : "tools"}{" "}
+                      <Icon name="arrow" size={18} />
+                    </span>
                   </Link>
-                ) : (
-                  <div
-                    key={category.id}
-                    className={`bc off about-category-card about-category-${category.id}`}
-                    style={colorStyle(category.color)}
-                    aria-label={`${category.name}, coming soon`}
-                  >
-                    {content}
-                  </div>
                 );
               })}
             </div>
@@ -427,8 +405,8 @@ export function AboutPage() {
         <section className="about-condensed-section">
           <div className="wrap">
             <SectionHeading
-              eyebrow="WHO IT'S FOR"
-              title="Designed for Everyday Work"
+              eyebrow="EVERYDAY USE"
+              title="Who Can Use ToolNest?"
             />
             <div className="fcg about-audience-grid">
               {audiences.map(([color, icon, title, description]) => (
@@ -451,26 +429,13 @@ export function AboutPage() {
               <div className="ed about-privacy-grid">
                 <div>
                   <span className="eyebrow">PRIVACY BY DESIGN</span>
-                  <h2>Your Work Should Stay Yours</h2>
+                  <h2>How ToolNest Processes Your Input</h2>
                   <p>
-                    ToolNest is built so that supported tools handle your input
-                    in the browser, with clear communication about how each tool
-                    works.
+                    The current tools process supported inputs in your browser.
+                    For example, Image Compressor and PDF Merger work with files
+                    you select locally and generate the downloads on your
+                    device.
                   </p>
-                  <ul>
-                    {[
-                      "Supported tools process your input directly in the browser.",
-                      "No mandatory account registration.",
-                      "No unnecessary uploading of tool input.",
-                      "Clear communication about how individual tools handle data.",
-                      "Transparent privacy practices.",
-                    ].map((item) => (
-                      <li key={item}>
-                        <Icon name="check" size={18} />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
                   <Link href="/privacy-policy" className="about-text-link">
                     Read our Privacy Policy draft{" "}
                     <Icon name="arrow" size={16} />
@@ -480,18 +445,11 @@ export function AboutPage() {
                   <span className="cico">
                     <Icon name="shieldCheck" size={28} />
                   </span>
-                  <h3>Tool input and website data are different things</h3>
+                  <h3>Ordinary Website Requests</h3>
                   <p>
-                    Where a tool supports it, what you type or paste is
-                    processed locally in your browser rather than sent to a
-                    server.
-                  </p>
-                  <hr />
-                  <p>
-                    Like most websites, ToolNest may use general analytics and
-                    cookies, and may show advertising in the future. These work
-                    separately from your tool input. The current Privacy Policy
-                    is a non-indexed draft pending legal and hosting review.
+                    Pages and assets still load over the network. Site search
+                    terms can appear in request URLs, and theme, favorites, and
+                    recent tool IDs can be saved in your browser.
                   </p>
                 </aside>
               </div>
@@ -503,13 +461,13 @@ export function AboutPage() {
           <div className="wrap">
             <SectionHeading
               eyebrow="ALWAYS IMPROVING"
-              title="A Growing Collection of Useful Tools"
+              title="What?s Available and What?s Planned"
             />
             <div className="about-roadmap-grid">
               <article className="tc">
-                <span className="about-status">Available Now</span>
+                <h3 className="about-status">Available Now</h3>
                 <p className="about-roadmap-summary">
-                  {operationalCount} working tools across{" "}
+                  {operationalTools.length} working tools across{" "}
                   {activeCategories.length} active categories
                 </p>
                 <ul>
@@ -524,33 +482,29 @@ export function AboutPage() {
                 </ul>
               </article>
               <article className="tc">
-                <span className="soon">Coming Soon</span>
+                <h3 className="soon">Planned Tools</h3>
+                <p className="about-roadmap-summary">
+                  The catalog lists {plannedTools.length} planned tools.
+                </p>
                 <ul>
-                  {upcomingCategories.map((category) => (
-                    <li key={category.id}>
-                      <span className="cico" style={colorStyle(category.color)}>
-                        <Icon name={categoryIcons[category.id]} size={16} />
-                      </span>
-                      {category.name}
+                  {plannedTools.map((tool) => (
+                    <li key={tool.slug}>
+                      <Icon name="chev" size={16} />
+                      {tool.name}
                     </li>
                   ))}
                 </ul>
               </article>
               <article className="tc">
-                <span className="about-status muted">Future Improvements</span>
-                <ul>
-                  {[
-                    "Additional utilities",
-                    "Improved accessibility",
-                    "Better tool experiences",
-                    "More practical guides and tutorials",
-                  ].map((item) => (
-                    <li key={item}>
-                      <Icon name="chev" size={16} />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+                <h3 className="about-status muted">Practical Guides</h3>
+                <p>
+                  ToolNest publishes step-by-step guides on topics such as
+                  formatting JSON, reducing image size, and removing duplicate
+                  lines.
+                </p>
+                <Link href="/blog" className="about-text-link">
+                  Browse the ToolNest guides <Icon name="arrow" size={16} />
+                </Link>
               </article>
             </div>
           </div>
@@ -560,19 +514,15 @@ export function AboutPage() {
           <div className="wrap">
             <div className="about-feedback">
               <div>
-                <h2>Help Shape the Future of ToolNest</h2>
+                <h2>Contact and Feedback</h2>
                 <p>
-                  Have an idea for a useful tool or a suggestion to improve the
-                  platform? We welcome practical feedback that helps make
-                  ToolNest more useful.
+                  The Contact form validates entries in your browser. Message
+                  delivery is currently unavailable.
                 </p>
               </div>
               <div className="about-actions">
-                <Link className="btn pr" href="/contact?inquiry=suggest-a-tool">
-                  Suggest a Tool
-                </Link>
                 <Link className="btn" href="/contact">
-                  Contact Us
+                  View the Contact Page
                 </Link>
               </div>
             </div>
@@ -584,15 +534,15 @@ export function AboutPage() {
             <div className="cta about-cta">
               <span className="mono-d about-mono-left">{"{ }"}</span>
               <span className="mono-d about-mono-right">&lt;/&gt;</span>
-              <h2>All Your Tools. One Place.</h2>
+              <h2>Find Your Next Tool</h2>
               <p>
-                Discover simple, accessible online utilities designed to make
-                everyday digital tasks easier.
+                Open the tools directory and choose an available utility for
+                your task.
               </p>
               <Link href="/tools" className="btn w">
                 Explore All Tools
               </Link>
-              <Link href="/#categories" className="sl">
+              <Link href="#about-categories" className="sl">
                 Browse Categories
               </Link>
             </div>

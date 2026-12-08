@@ -22,7 +22,7 @@ export function DisclaimerPage() {
       highlights={disclaimerHighlights}
       sections={disclaimerSections}
       contactHeading="Have Questions About This Disclaimer?"
-      contactText="Use the Contact page for feedback. Message delivery remains unavailable until a real service is configured."
+      contactText="You can view the Contact form. It validates entries locally and cannot deliver messages."
       contactHref="/contact"
       contactIcon="msg"
       relatedDocuments={[

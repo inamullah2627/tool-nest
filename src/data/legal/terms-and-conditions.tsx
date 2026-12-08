@@ -9,8 +9,7 @@ export const termsHighlights: Array<{
   {
     icon: "unlock",
     title: "Free Access",
-    description:
-      "Access available online utilities without mandatory subscriptions.",
+    description: "Use the current tools without registration or payment.",
   },
   {
     icon: "shieldCheck",
@@ -32,18 +31,23 @@ export const termsHighlights: Array<{
 export const termsSections: LegalSection[] = [
   {
     id: "terms-introduction",
-    title: "Introduction",
+    title: "Introduction and Scope",
     content: (
       <>
         <p>
-          These draft Terms &amp; Conditions describe proposed rules for access
-          to and use of the ToolNest website and its online tools (the
-          “Service”).
+          ToolNest provides browser-based utilities, public information pages,
+          and educational guides for an international audience. These draft
+          Terms &amp; Conditions cover access to those pages and use of the
+          tools. The individual operator identified for this draft is Inam
+          Ullah, based in Pakistan. The operator’s legal identity still needs
+          final confirmation.
         </p>
         <p>
-          “ToolNest”, “we”, “us” and “our” would refer to the website operator.
-          The operator&apos;s legal identity, address and company status are not
-          specified or implied by this draft.
+          The <a href="/privacy-policy">Privacy Policy draft</a> explains how
+          ToolNest handles information. The{" "}
+          <a href="/disclaimer">Disclaimer draft</a> covers limitations of the
+          tools and educational content. These terms are pending legal review
+          and approval.
         </p>
       </>
     ),
@@ -54,13 +58,30 @@ export const termsSections: LegalSection[] = [
     content: (
       <>
         <p>
-          The finalized Terms are intended to govern use of ToolNest. Until
-          legal review and publication are complete, this draft should not be
-          treated as a final agreement.
+          Visitors can read public pages or use the tools without creating an
+          account. The current site has no checkbox or other explicit acceptance
+          step. The final terms need to explain how they apply to each type of
+          use and how acceptance is established where required.
         </p>
         <p>
-          The process for accepting updated terms, including use on behalf of an
-          organization, requires confirmation before launch.
+          Future features may have additional terms. Any required notice or
+          acceptance process, including for revised terms, will need legal
+          review before it is used.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "terms-eligibility",
+    title: "Eligibility and General Access",
+    content: (
+      <>
+        <p>
+          ToolNest is designed to make its general-purpose tools available
+          without a general age gate. Access to a tool is separate from legal
+          capacity to enter an agreement and from the handling of children’s
+          personal information. Any future contact or account features need
+          their own review, including whether parental involvement is required.
         </p>
       </>
     ),
@@ -71,233 +92,194 @@ export const termsSections: LegalSection[] = [
     content: (
       <>
         <p>
-          ToolNest provides browser-based utilities for developers, writers, SEO
-          professionals and everyday users, including formatters, text analysis
-          and metadata generation.
-        </p>
-        <p>
-          Some tools are operational while other catalog entries and categories
-          are marked as planned or Coming Soon. Planned features are not release
-          commitments and may change or never be released.
+          Available tools cover developer utilities for JSON, HTML, and CSS,
+          text processing, SEO metadata and slug generation, image compression,
+          PDF merging, and date calculations. Supported formats, limits, and
+          features may change. Catalog entries marked Coming Soon describe
+          planned features whose availability and release timing remain open.
         </p>
       </>
     ),
   },
   {
-    id: "terms-eligibility",
-    title: "Eligibility and Access",
+    id: "terms-free-access",
+    title: "Free Access and Registration",
     content: (
       <>
         <p>
-          Users are responsible for ensuring that their use of ToolNest is
-          permitted under rules that apply to them and for providing their own
-          compatible device, browser and internet access.
+          The current tools require neither registration nor payment. File
+          formats, input sizes, and browser capabilities can affect what you can
+          process. If paid features are introduced, prices and any applicable
+          payment terms would need to be disclosed before users choose to pay.
         </p>
-        <div className="callout">
-          <span aria-hidden="true">!</span>
-          <p>
-            <strong>Draft note.</strong> No minimum age, contracting-capacity
-            rule or jurisdiction-specific eligibility requirement has been
-            established.
-          </p>
-        </div>
       </>
     ),
   },
   {
     id: "terms-permitted-use",
-    title: "Permitted Use",
+    title: "Acceptable Use",
     content: (
       <>
         <p>
-          Available tools are intended for lawful personal, educational and
-          professional use, subject to finalized Terms and any clear
-          requirements shown on an individual tool page.
+          Use ToolNest lawfully and respect the rights of others. You can use
+          developer tools to format or validate source code and for ordinary
+          development work.
         </p>
         <p>
-          Users should use the Service reasonably and avoid conduct that impairs
-          access or operation for others.
+          <span id="terms-prohibited-activities">
+            Do not attempt unauthorized access, exploit vulnerabilities without
+            authorization, disrupt access for others, or use the service to
+            deliver malicious code or cause harm. Do not unlawfully distribute
+            content you process or generate. If communication features become
+            available, use them for legitimate inquiries and avoid spam,
+            harassment, or impersonation.
+          </span>
         </p>
       </>
     ),
   },
   {
-    id: "terms-prohibited-activities",
-    title: "Prohibited Activities",
+    id: "terms-user-responsibilities",
+    title: "User Responsibilities",
     content: (
       <>
-        <p>The finalized Terms are expected to prohibit using ToolNest to:</p>
-        <ul>
-          <li>Engage in illegal activity or assist others in doing so.</li>
-          <li>Use the Service for malicious purposes.</li>
-          <li>Distribute malware, viruses or harmful code.</li>
-          <li>
-            Attempt unauthorized access to the Service, infrastructure or
-            another person&apos;s information.
-          </li>
-          <li>Interfere with or disrupt website operation.</li>
-          <li>Infringe intellectual property or other rights.</li>
-          <li>
-            Abuse infrastructure through excessive automation or attempted
-            overload.
-          </li>
-        </ul>
         <p>
-          The enforceability and wording of these restrictions require legal
-          review.
+          Use inputs you have permission to process and check the tool’s
+          supported formats. Keep originals or backups where appropriate and
+          review outputs before sharing, publishing, or relying on them. Protect
+          sensitive material on your device, including copies in downloads and
+          the clipboard.
         </p>
       </>
     ),
   },
   {
     id: "terms-user-content",
-    title: "User Content and Tool Input",
+    title: "User-Provided Content and Files",
     content: (
       <>
         <p>
-          Users are responsible for the information entered into tools and for
-          having the right to use it. Passwords, private keys and similarly
-          sensitive material should not be entered into any online tool.
-        </p>
-        <p>
-          Operational tools process input locally in the browser. The Contact
-          form currently validates locally but does not deliver or persist
-          messages. Any future server-based processing must be disclosed before
-          activation.
-        </p>
-        <p>
-          ToolNest does not currently claim ownership of content entered into
-          tools or results generated from that content. The final ownership and
-          licence wording requires legal confirmation.
+          The inspected tools process supported text, source code, metadata,
+          images, PDFs, and calculation inputs in your browser. ToolNest does
+          not claim ownership of or seek a license to inputs you process locally
+          under this draft. You remain responsible for the rights and
+          permissions needed to use your inputs and any resulting output. See
+          the <a href="/privacy-policy">Privacy Policy draft</a> for details
+          about tool processing and website requests.
         </p>
       </>
     ),
   },
   {
     id: "terms-intellectual-property",
-    title: "Intellectual Property Rights",
+    title: "Intellectual Property",
     content: (
       <>
         <p>
-          Rights in the ToolNest name, logo, website content, interface designs,
-          source code and third-party materials must be confirmed before the
-          final Terms make ownership or licensing claims.
+          Rights in ToolNest’s original website content, branding, interface,
+          and software belong to their respective owners. The operator still
+          needs to confirm ownership and permissions for those materials.
+          Third-party libraries and open-source components remain subject to
+          their own terms.
         </p>
         <p>
-          Third-party and open-source software remains subject to its applicable
-          licences. This draft does not claim a trademark registration, company
-          ownership structure or rights beyond those that can later be verified.
-        </p>
-      </>
-    ),
-  },
-  {
-    id: "terms-tool-results",
-    title: "Tool Accuracy and Results",
-    content: (
-      <>
-        <p>
-          Tool outputs may contain errors, omissions or limitations and may vary
-          based on input, browser capabilities and language rules. Users should
-          independently verify important results before relying on them.
-        </p>
-        <p>
-          ToolNest is not presented as legal, medical or financial advice. The
-          precise disclaimer and allocation of responsibility require legal
-          review.
+          Rights in inputs and generated outputs depend on the underlying
+          material and applicable law. Processing content with a ToolNest
+          utility does not itself grant permission to reuse someone else’s
+          material.
         </p>
       </>
     ),
   },
   {
     id: "terms-third-parties",
-    title: "Third-Party Links and Services",
+    title: "Third-Party Software and External Services",
     content: (
       <>
         <p>
-          ToolNest may contain links to external websites. External sites have
-          their own terms and privacy practices, and users should review them
-          separately.
+          ToolNest uses Next.js to serve the site, PDF.js for previews, and
+          pdf-lib for PDF merging. Other bundled components support formatting
+          and compression. Their respective licenses may apply. These bundled
+          tools run locally when processing supported inputs in the inspected
+          paths. No external tool processing API was detected.
         </p>
         <p>
-          No analytics, advertising, email delivery, CMS or database service is
-          currently configured in the audited application. Production hosting
-          and monitoring providers remain unverified.
+          External websites have their own terms and privacy practices.
+          Production hosting is pending selection. The current Contact form has
+          no delivery provider.
         </p>
       </>
     ),
   },
   {
-    id: "terms-advertising",
-    title: "Advertising",
+    id: "terms-tool-results",
+    title: "Tool Results and Accuracy",
     content: (
       <>
         <p>
-          No advertising service is active. Advertising is a possible future
-          business model only, and this draft does not state that Google AdSense
-          or another provider is approved or integrated.
+          Formatting and validation depend on supported syntax and formats.
+          Review code before using it in a project. Generated metadata does not
+          control how search engines or social platforms display, index, or rank
+          a page.
         </p>
         <p>
-          Advertising terms, provider responsibilities and required user
-          controls must be reviewed before any advertising is enabled.
+          Image compression can change quality and may preserve metadata if the
+          original file is retained. PDF support varies by document. Open merged
+          files and confirm the expected pages, order, and content before using
+          them.
+        </p>
+        <p>
+          Date calculations depend on the selected conventions and inputs.
+          Counting with the end date included can produce a different result
+          from excluding it. Business-day results use your selected working days
+          and manually entered holidays. Check official holidays and deadlines
+          with the relevant authority. See the{" "}
+          <a href="/disclaimer">Disclaimer draft</a> for more on tool
+          limitations.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "terms-educational-content",
+    title: "Educational and Blog Content",
+    content: (
+      <>
+        <p>
+          ToolNest publishes educational guides and practical examples for
+          general information. Articles may become outdated and may not apply to
+          your situation. Verify information before using it for important
+          decisions, and seek qualified advice when your circumstances call for
+          it.
         </p>
       </>
     ),
   },
   {
     id: "terms-availability",
-    title: "Service Availability and Modifications",
+    title: "Service Availability and Changes",
     content: (
       <>
         <p>
-          Tools and features may be updated, modified, suspended or
-          discontinued. The Service may experience interruption or errors, and
-          planned items should not be treated as guaranteed availability.
-        </p>
-        <p>
-          Any final commitments about uptime, support, maintenance or notice of
-          material changes must be confirmed operationally and legally.
+          Maintenance and technical problems can interrupt access. Tools and
+          features may be corrected, updated, or discontinued. Save copies of
+          important results while they are available. Changes to the service are
+          subject to any mandatory rights that apply.
         </p>
       </>
     ),
   },
   {
-    id: "terms-warranties",
-    title: "Disclaimer of Warranties",
+    id: "terms-advertising",
+    title: "Advertising and Future Integrations",
     content: (
       <>
-        <div className="callout">
-          <span aria-hidden="true">!</span>
-          <p>
-            <strong>Draft clause requiring legal review.</strong> The scope and
-            enforceability of warranty exclusions depend on applicable law and
-            the operator&apos;s jurisdiction.
-          </p>
-        </div>
         <p>
-          The attached design proposes that the Service be provided “as is” and
-          “as available”, without guarantees that cannot yet be verified. No
-          final warranty exclusion is asserted by this draft.
-        </p>
-      </>
-    ),
-  },
-  {
-    id: "terms-liability",
-    title: "Limitation of Liability",
-    content: (
-      <>
-        <div className="callout">
-          <span aria-hidden="true">!</span>
-          <p>
-            <strong>Draft clause requiring legal review.</strong> Liability
-            caps, excluded losses and non-excludable liabilities have not been
-            determined.
-          </p>
-        </div>
-        <p>
-          No final limitation of liability is stated until the legal operator,
-          jurisdiction and applicable consumer protections are confirmed.
+          The audited application has no active advertising or analytics
+          integration. Google Analytics and Google AdSense are planned for after
+          deployment. Before activation, ToolNest needs to review what each
+          integration would collect or share, update relevant disclosures, and
+          assess applicable consent or other controls.
         </p>
       </>
     ),
@@ -308,45 +290,71 @@ export const termsSections: LegalSection[] = [
     content: (
       <>
         <p>
-          The audited privacy behavior and outstanding disclosures are described
-          in the <a href="/privacy-policy">draft Privacy Policy</a>. That
-          document is also pending legal and production-infrastructure review.
+          The <a href="/privacy-policy">Privacy Policy draft</a> explains local
+          processing, ordinary page and asset requests, search URLs, and saved
+          browser preferences such as theme, favorites, and recent tools. It
+          also describes the current limits of the Contact form and the
+          production practices that still need confirmation.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "terms-warranties",
+    title: "Warranty Limitations",
+    content: (
+      <>
+        <p>
+          ToolNest provides general-purpose utilities. Results and file
+          compatibility depend on the tool, inputs, and browser. The draft gives
+          no assurance of perfect accuracy, error-free or uninterrupted
+          operation, absolute security, or suitability for a particular purpose.
+          Any final warranty language is subject to legal review and must
+          preserve mandatory rights and protections.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "terms-liability",
+    title: "Limitation of Liability",
+    content: (
+      <>
+        <p>
+          A final liability provision would need to account for the nature of
+          the service and the responsibilities the law places on the operator
+          and users. Any limitation must preserve liability and remedies that
+          applicable law protects. This section remains subject to qualified
+          legal review.
         </p>
       </>
     ),
   },
   {
     id: "terms-restriction",
-    title: "Restriction of Access",
+    title: "Access Restrictions and Misuse",
     content: (
       <>
         <p>
-          ToolNest does not currently provide user accounts. A future operator
-          may need to restrict website access where use is abusive, unlawful,
-          insecure or harmful, subject to applicable law and technical
-          capability.
-        </p>
-        <p>
-          The grounds, process, duration and appeal mechanism for any
-          restriction require confirmation before publication.
+          Reasonable measures may be used to protect the site against abuse,
+          security threats, or disruption, subject to applicable legal
+          obligations. ToolNest currently provides tools without user accounts.
         </p>
       </>
     ),
   },
   {
     id: "terms-governing-law",
-    title: "Governing Law and Disputes",
+    title: "Governing Law and Dispute Resolution",
     content: (
       <>
-        <div className="callout">
-          <span aria-hidden="true">!</span>
-          <p>
-            <strong>Required placeholder.</strong> No governing law, courts,
-            arbitration process or dispute venue has been selected. These
-            details must be based on the verified legal operator and qualified
-            legal advice.
-          </p>
-        </div>
+        <p>
+          The operator’s supplied country is Pakistan. The owner has yet to
+          confirm a proposed governing law or dispute resolution approach. Those
+          decisions require qualified legal review, including how any provisions
+          would interact with mandatory protections for users in relevant
+          markets.
+        </p>
       </>
     ),
   },
@@ -356,23 +364,24 @@ export const termsSections: LegalSection[] = [
     content: (
       <>
         <p>
-          A final version should explain how updates take effect, how the “Last
-          updated” date is maintained and when additional notice is provided. No
-          effective-date or acceptance mechanism is currently established.
+          These terms may change when ToolNest updates its features or
+          infrastructure, or when relevant requirements change. The effective
+          date, publication process, notice requirements, and any acceptance
+          step are pending final review.
         </p>
       </>
     ),
   },
   {
     id: "terms-contact",
-    title: "Contact Us",
+    title: "Contact Information",
     content: (
       <>
         <p>
-          Questions may be prepared through the{" "}
-          <a href="/contact">Contact page</a>, but message delivery is not
-          configured. A verified legal contact email, postal address and service
-          process remain required before launch.
+          The <a href="/contact">Contact page</a> has a form that validates
+          entries in your browser. It cannot deliver messages at this stage.
+          Working support and privacy channels are required before public
+          launch.
         </p>
       </>
     ),
