@@ -98,6 +98,8 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
   const source: CategoryTool[] = config.comingSoon
     ? plannedCategoryTools.filter((tool) => tool.category === slug)
     : tools.filter((tool) => tool.category === slug);
+  const cardDescription = (tool: CategoryTool) =>
+    config.cardDescriptions?.[tool.slug] ?? tool.shortDescription;
   const available = config.comingSoon ? 0 : source.filter(isOperational).length;
   const upcoming = source.length - available;
   const term = query.trim().toLowerCase();
@@ -105,7 +107,7 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
     (tool) =>
       (group === "all" || tool.group === group) &&
       (!term ||
-        `${tool.name} ${tool.shortDescription} ${tool.group}`
+        `${tool.name} ${cardDescription(tool)} ${tool.group}`
           .toLowerCase()
           .includes(term)),
   );
@@ -283,6 +285,7 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
                   <CategoryToolCard
                     key={tool.id}
                     tool={tool}
+                    description={cardDescription(tool)}
                     comingSoon={config.comingSoon}
                     favorite={favorites.includes(tool.id)}
                     onFavorite={() => toggleFavorite(tool.id)}
@@ -314,7 +317,7 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
           <div className="wrap">
             <div className="sh c">
               <h2>{config.featuresHeading}</h2>
-              <p>{config.featuresText}</p>
+              {config.featuresText && <p>{config.featuresText}</p>}
             </div>
             <div className="fcg">
               {config.features.map(([icon, title, text]) => (
@@ -355,18 +358,26 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
               {config.education.map(([heading, text, guide], index) => (
                 <div key={heading}>
                   <h3>{heading}</h3>
-                  <p>
-                    {text}
-                    {guide && (
-                      <>
-                        {" "}
-                        <Link className="category-guide" href={guide.href}>
-                          {guide.label}
-                        </Link>
-                        .
-                      </>
-                    )}
-                  </p>
+                  {(typeof text === "string"
+                    ? [guide ? [text, " ", guide, "."] : [text]]
+                    : text
+                  ).map((paragraph) => (
+                    <p key={paragraph[0].toString()}>
+                      {paragraph.map((part) =>
+                        typeof part === "string" ? (
+                          part
+                        ) : (
+                          <Link
+                            key={part.href}
+                            className="category-guide"
+                            href={part.href}
+                          >
+                            {part.label}
+                          </Link>
+                        ),
+                      )}
+                    </p>
+                  ))}
                   {index === 2 && config.callout && (
                     <div className="callout">
                       <Icon name="shieldCheck" size={20} />
@@ -473,11 +484,13 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
 
 function CategoryToolCard({
   tool,
+  description,
   comingSoon,
   favorite,
   onFavorite,
 }: {
   tool: CategoryTool;
+  description: string;
   comingSoon: boolean;
   favorite: boolean;
   onFavorite: () => void;
@@ -511,7 +524,7 @@ function CategoryToolCard({
           tool.name
         )}
       </h3>
-      <p>{tool.shortDescription}</p>
+      <p>{description}</p>
       <span className="cat">{tool.group}</span>
       {!comingSoon &&
         (available ? (

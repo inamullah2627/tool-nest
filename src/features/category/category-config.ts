@@ -1,25 +1,29 @@
 import type { IconName } from "@/components/design/icon";
 import type { CategoryId } from "@/types/tool";
 
+type EducationLink = { href: string; label: string };
+type EducationParagraph = Array<string | EducationLink>;
+
 export type CategoryConfig = {
   slug: CategoryId;
   label: string;
   heading: string;
   lead: string;
-  seo?: { title: string; description: string };
+  seo?: { title: string; description: string; socialTitle?: string };
   button: string;
   comingSoon: boolean;
   groups: string[];
   exploreHeading?: string;
   exploreText: string;
+  cardDescriptions?: Record<string, string>;
   preview: "code" | "text" | "seo" | "image" | "pdf" | "calculator";
   featuresHeading: string;
-  featuresText: string;
+  featuresText?: string;
   features: Array<[IconName, string, string]>;
   stepsHeading: string;
   steps: Array<[IconName, string, string]>;
   educationHeading: string;
-  education: Array<[string, string, { href: string; label: string }?]>;
+  education: Array<[string, string | EducationParagraph[], EducationLink?]>;
   callout?: string;
   faqHeading: string;
   faqs: Array<[string, string]>;
@@ -176,7 +180,13 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     slug: "text",
     label: "TEXT PRODUCTIVITY TOOLKIT",
     heading: "Free Online Text Tools",
-    lead: "Transform, clean, format and analyze your text with simple and powerful online utilities.",
+    lead: "Check your word count, fix capitalization, remove repeated lines or clean up copied text. Choose the right utility for your task and work directly in your browser.",
+    seo: {
+      title: "Free Online Text Tools – Count, Format & Clean — ToolNest",
+      socialTitle: "Free Online Text Tools – Count, Format & Clean",
+      description:
+        "Count words, convert letter case, remove duplicate lines and clean messy text with free online text tools. No downloads or signup required.",
+    },
     button: "Browse Text Tools",
     comingSoon: false,
     groups: [
@@ -186,76 +196,134 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       "Text Generators",
     ],
     exploreText:
-      "Find the right utility for writing, editing and cleaning text.",
+      "Find the right tool to count, format or clean your text. A placeholder text generator is coming soon.",
+    cardDescriptions: {
+      "word-counter":
+        "Count words, characters, sentences and paragraphs, and estimate reading time.",
+      "case-converter":
+        "Switch between uppercase, lowercase, title case and other letter case formats.",
+      "remove-duplicate-lines":
+        "Remove repeated lines from text with options for matching, sorting and output.",
+      "text-cleaner":
+        "Clean up unwanted spaces, line breaks, HTML tags and other text clutter.",
+      "lorem-ipsum-generator":
+        "Generate placeholder text for layouts and design projects.",
+    },
     preview: "text",
-    featuresHeading: "Built for Smoother Writing and Editing",
-    featuresText: "Spend less time fixing text and more time on your ideas.",
+    featuresHeading: "Make Everyday Text Tasks Simpler",
     features: [
       [
         "zap",
-        "Quick Text Edits",
-        "Clean up or reshape text in moments without opening a word processor.",
+        "Check Content Length",
+        "Measure your text before submitting an assignment, publishing an article or meeting a word limit.",
       ],
       [
         "edit",
-        "Made for Writers",
-        "Simple, distraction-free interfaces suited to drafting, editing and proofreading.",
+        "Keep Formatting Consistent",
+        "Correct inconsistent capitalization in headings, notes and lists without retyping everything.",
       ],
       [
         "check",
-        "Clear, Readable Results",
-        "Outputs are laid out so you can review and copy them easily.",
+        "Organize Text and Lists",
+        "Remove repeated entries or clean unwanted characters from copied content.",
       ],
       [
         "globe",
-        "Free and Accessible",
-        "Use everyday text utilities without subscriptions or mandatory accounts.",
+        "Work in Your Browser",
+        "Use the available text utilities without installing additional software.",
       ],
     ],
-    stepsHeading: "From Raw Text to Polished Result in Three Steps",
+    stepsHeading: "How to Use ToolNest Text Tools",
     steps: [
       [
         "cursor",
         "Choose a Tool",
-        "Pick the text utility that fits what you need to do.",
+        "Select a utility based on whether you need to measure, format or clean your text.",
       ],
       [
         "edit",
         "Add Your Text",
-        "Paste or type your content into the tool interface.",
+        "Paste or type your content and select the options you need.",
       ],
       [
         "check",
-        "Copy Your Result",
-        "Review the output and copy it where supported.",
+        "Review Your Result",
+        "Check the statistics or transformed text before using the result.",
       ],
     ],
-    educationHeading: "Essential Online Tools for Text Work",
+    educationHeading: "Choose the Right Text Tool for Your Task",
     education: [
       [
-        "What Are Online Text Tools?",
-        "Online text tools are small utilities that analyze, transform or clean text directly in your browser.",
+        "Check Text Length Before Publishing",
+        [
+          [
+            "Word limits are common in assignments, articles and online forms. Use the ",
+            { href: "/tools/word-counter", label: "Word Counter" },
+            " to check the length of your content, see character and sentence counts, or estimate how long it takes to read. These measurements can help you decide whether your text needs further editing.",
+          ],
+        ],
       ],
       [
-        "Why Are Text Analysis and Formatting Tools Useful?",
-        "Word counters help with limits, while case converters quickly fix inconsistent capitalization.",
+        "Fix Capitalization Without Retyping",
+        [
+          [
+            "Copied headings, product names and notes often contain inconsistent letter cases. The ",
+            { href: "/tools/case-converter", label: "Case Converter" },
+            " lets you change capitalization across an entire block of text. Choose uppercase, lowercase, title case or another available format to suit your task.",
+          ],
+        ],
       ],
       [
-        "Cleaning and Organizing Text",
-        "Cleaning tools remove extra spaces, stray line breaks or repeated lines so content is easier to work with.",
+        "Clean Messy Text or Remove Repeated Lines",
+        [
+          [
+            "Text copied from websites, documents and other sources can contain unwanted spaces, line breaks or HTML tags. Use ",
+            { href: "/tools/text-cleaner", label: "Text Cleaner" },
+            " when you need to address several cleanup problems together.",
+          ],
+          [
+            "If your main goal is to remove repeated entries from a list, choose ",
+            {
+              href: "/tools/remove-duplicate-lines",
+              label: "Remove Duplicate Lines",
+            },
+            " instead. It offers more control over how lines are matched, which occurrences are retained and how the results are organized.",
+          ],
+        ],
       ],
       [
-        "Placeholder Text and Everyday Writing Workflows",
-        "Placeholder text helps teams judge layout and typography before final copy is ready.",
+        "Prepare Placeholder Text for Design Projects",
+        "Placeholder text helps designers evaluate layouts before final content is ready. A Lorem Ipsum Generator is planned for ToolNest and will appear in this category when it becomes available.",
       ],
     ],
     callout:
-      "Review the output before you use it. Automated cleanup can remove characters or lines you meant to keep.",
+      "Review the output before using it, especially when your original formatting or line order matters.",
     faqHeading: "Text Tools FAQs",
-    faqs: activeFaq("text tools"),
-    ctaHeading: "Write Clearly. Edit Faster.",
+    faqs: [
+      [
+        "What are online text tools?",
+        "Online text tools are utilities for tasks such as counting words, changing capitalization, removing repeated lines and cleaning copied text. Each tool focuses on a specific task without requiring a full document editor.",
+      ],
+      [
+        "Are ToolNest text tools free to use?",
+        "Yes. The four currently available text tools are free to use and do not require an account.",
+      ],
+      [
+        "What is the difference between Text Cleaner and Remove Duplicate Lines?",
+        "Text Cleaner handles several cleanup tasks, including unwanted spaces and line breaks. Remove Duplicate Lines is designed specifically for repeated lines and provides additional matching, sorting and output options.",
+      ],
+      [
+        "Do ToolNest text tools process text in the browser?",
+        "Yes. The four available text utilities perform their text processing directly in your browser.",
+      ],
+      [
+        "Is the Lorem Ipsum Generator available?",
+        "Not yet. It is a planned addition to the Text Tools category and is currently marked as coming soon.",
+      ],
+    ],
+    ctaHeading: "Find More Tools for Your Next Task",
     ctaText:
-      "Explore more free online utilities for your writing and everyday digital tasks.",
+      "Explore ToolNest's other utilities for working with images, PDFs, code and everyday calculations. If a tool you need is missing, tell us what you would like to see.",
   },
   seo: {
     slug: "seo",

@@ -23,7 +23,7 @@ export async function generateMetadata({
   const comingSoon = !category.active;
   const title = `${category.name} — Free Online Utilities`;
   const config = categoryConfigs[slug as CategoryId];
-  const socialTitle = config.seo?.title ?? title;
+  const socialTitle = config.seo?.socialTitle ?? config.seo?.title ?? title;
   const description = config.seo?.description ?? config.lead;
   return {
     title: config.seo ? { absolute: config.seo.title } : title,
