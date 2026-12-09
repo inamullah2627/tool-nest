@@ -11,6 +11,8 @@ const availableArticles = articles.filter(
   (article) => article.status === "published" && article.content?.length,
 );
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return availableArticles.map((article) => ({ slug: article.slug }));
 }

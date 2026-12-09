@@ -1,4 +1,5 @@
 const localOrigin = "http://localhost:3000";
+const productionOrigin = "https://spiffytool.com";
 
 export function normalizeSiteOrigin(value: string | undefined) {
   const input = value?.trim();
@@ -16,7 +17,7 @@ export function normalizeSiteOrigin(value: string | undefined) {
 
 export function resolveSiteOrigin(mode = "local", value?: string) {
   const origin = normalizeSiteOrigin(value);
-  if (mode === "local" || mode === "preview") {
+  if (mode === "local") {
     if (value?.trim() && !origin) {
       throw new Error(
         "NEXT_PUBLIC_SITE_URL must be a valid HTTP or HTTPS origin.",
@@ -24,25 +25,13 @@ export function resolveSiteOrigin(mode = "local", value?: string) {
     }
     return { mode, origin: origin ?? localOrigin };
   }
-  if (mode !== "release") {
+  if (mode !== "release" && mode !== "preview") {
     throw new Error("TOOLNEST_ENV must be local, preview, or release.");
   }
-  if (origin) {
-    const { protocol, hostname } = new URL(origin);
-    const labels = hostname.split(".");
-    const isDomain =
-      labels.length > 1 &&
-      labels.every((label) =>
-        /^[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?$/i.test(label),
-      ) &&
-      /[a-z]/i.test(labels.at(-1)!) &&
-      !/\.(example|invalid|test|localhost|local|internal|lan|home|onion|arpa)$/i.test(
-        hostname,
-      ) &&
-      !/(^|\.)example\.(com|net|org)$/i.test(hostname);
-    if (protocol === "https:" && isDomain) return { mode, origin };
+  if (value !== productionOrigin) {
+    throw new Error(
+      "Preview and release builds require NEXT_PUBLIC_SITE_URL=https://spiffytool.com.",
+    );
   }
-  throw new Error(
-    "Release builds require NEXT_PUBLIC_SITE_URL to be an approved public HTTPS origin.",
-  );
+  return { mode, origin: productionOrigin };
 }

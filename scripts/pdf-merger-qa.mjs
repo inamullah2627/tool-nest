@@ -695,7 +695,9 @@ async function run() {
   assert(
     requests.every(
       ([method, url, data]) =>
-        method === "GET" && !data && url.startsWith(origin),
+        (method === "GET" || method === "HEAD") &&
+        !data &&
+        new URL(url).origin === origin,
     ),
   );
   assert.deepEqual(errors, []);

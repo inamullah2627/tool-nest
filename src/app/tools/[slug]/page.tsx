@@ -26,6 +26,8 @@ const implementedTools = tools.filter(
   (tool) => tool.implementationStatus === "operational",
 );
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return implementedTools.map((tool) => ({ slug: tool.slug }));
 }

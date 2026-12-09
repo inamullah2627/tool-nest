@@ -9,15 +9,6 @@ describe("site origin configuration", () => {
     });
   });
 
-  it("normalizes the configured preview origin", () => {
-    expect(
-      resolveSiteOrigin("preview", " https://TOOLNEST.test:443/ "),
-    ).toEqual({
-      mode: "preview",
-      origin: "https://toolnest.test",
-    });
-  });
-
   it.each([
     "not a URL",
     "https:///toolnest.test",
@@ -33,41 +24,33 @@ describe("site origin configuration", () => {
     expect(normalizeSiteOrigin(value)).toBeUndefined();
   });
 
-  it.each([
-    undefined,
-    "http://verified-domain.dev",
-    "https://localhost",
-    "https://127.0.0.1",
-    "https://[::1]",
-    "https://toolnest.example",
-    "https://toolnest-verification.test",
-    "https://sub.example.org.",
-    "https://example.com",
-    "https://example.net",
-    "https://toolnest.invalid",
-  ])("fails release validation for %s", (value) => {
-    expect(() => resolveSiteOrigin("release", value)).toThrow(
-      /approved public HTTPS origin/,
-    );
-  });
+  it.each(["preview", "release"])("requires the apex in %s mode", (mode) => {
+    for (const invalid of [
+      undefined,
+      "http://spiffytool.com",
+      "https://localhost",
+      "https://127.0.0.1",
+      "https://www.spiffytool.com",
+      "https://spiffytool.com/",
+      "https://example.pages.dev",
+      "https://another-domain.dev",
+    ]) {
+      expect(() => resolveSiteOrigin(mode, invalid)).toThrow(
+        /NEXT_PUBLIC_SITE_URL=https:\/\/spiffytool\.com/,
+      );
+    }
 
-  it("accepts public HTTPS origin syntax without making a network request", () => {
-    expect(
-      resolveSiteOrigin("release", "https://verified-domain.dev/"),
-    ).toEqual({
-      mode: "release",
-      origin: "https://verified-domain.dev",
+    expect(resolveSiteOrigin(mode, "https://spiffytool.com")).toEqual({
+      mode,
+      origin: "https://spiffytool.com",
     });
   });
 
-  it.each(["local", "preview"])(
-    "rejects a malformed configured %s origin",
-    (mode) => {
-      expect(() =>
-        resolveSiteOrigin(mode, "https://toolnest.test/path"),
-      ).toThrow(/valid HTTP or HTTPS origin/);
-    },
-  );
+  it("rejects a malformed configured local origin", () => {
+    expect(() =>
+      resolveSiteOrigin("local", "https://toolnest.test/path"),
+    ).toThrow(/valid HTTP or HTTPS origin/);
+  });
 
   it("rejects unknown deployment modes", () => {
     expect(() => resolveSiteOrigin("production")).toThrow(/TOOLNEST_ENV/);
