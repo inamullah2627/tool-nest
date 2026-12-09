@@ -75,15 +75,12 @@ export function LegalPageLayout({
   const navigate = (id: string) => {
     const target = document.getElementById(id);
     window.history.replaceState(null, "", `#${id}`);
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
-    window.setTimeout(
-      () =>
-        target
-          ?.querySelector<HTMLElement>("h2")
-          ?.focus({ preventScroll: true }),
-      400,
-    );
     setMobileOpen(false);
+    // Wait for the mobile list to collapse before measuring the destination.
+    window.requestAnimationFrame(() => {
+      target?.scrollIntoView({ block: "start" });
+      target?.querySelector("h2")?.focus({ preventScroll: true });
+    });
   };
 
   return (
@@ -140,6 +137,9 @@ export function LegalPageLayout({
                 className={`legal-toc ${mobileOpen ? "open" : ""}`}
                 aria-label="On this page"
               >
+                <p className="legal-toc-heading legal-toc-label">
+                  On This Page
+                </p>
                 <button
                   className="legal-toc-heading"
                   type="button"
@@ -234,9 +234,12 @@ export function LegalPageLayout({
                 <button
                   type="button"
                   className="btn legal-back-top"
-                  onClick={() =>
-                    window.scrollTo({ top: 0, behavior: "smooth" })
-                  }
+                  onClick={() => {
+                    window.scrollTo({ top: 0 });
+                    document
+                      .getElementById("main-content")
+                      ?.focus({ preventScroll: true });
+                  }}
                 >
                   <Icon name="arrow" size={16} />
                   Back to top

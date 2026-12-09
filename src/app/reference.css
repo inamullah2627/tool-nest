@@ -2958,8 +2958,10 @@ footer .tag {
   justify-content: space-between;
   padding: 0 12px 12px;
   color: var(--h);
-  pointer-events: none;
   font: 600 14px var(--hf);
+}
+.legal-page button.legal-toc-heading {
+  display: none;
 }
 .legal-page .legal-toc-heading svg {
   display: none;
@@ -2996,6 +2998,9 @@ footer .tag {
   color: var(--m);
   font: 500 12px var(--mf);
 }
+.legal-page .legal-toc li button.active span {
+  color: inherit;
+}
 .legal-page .legal-content {
   width: 100%;
   max-width: 760px;
@@ -3020,9 +3025,6 @@ footer .tag {
   margin: 0 0 16px;
   font-size: 28px;
   line-height: 1.25;
-}
-.legal-page .legal-section h2:focus {
-  outline: 0;
 }
 .legal-page .legal-section h2 > span {
   padding: 2px 9px;
@@ -3139,9 +3141,12 @@ footer .tag {
     border-radius: 12px;
     background: var(--card);
   }
-  .legal-page .legal-toc-heading {
+  .legal-page .legal-toc-label {
+    display: none;
+  }
+  .legal-page button.legal-toc-heading {
+    display: flex;
     padding: 14px 16px;
-    pointer-events: auto;
   }
   .legal-page .legal-toc-heading svg {
     display: block;
