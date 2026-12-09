@@ -1,7 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { DesignFooter, DesignHeader } from "@/components/design/site-shell";
 import { Icon } from "@/components/design/icon";
 import { usePreferences } from "@/components/providers/app-providers";
@@ -65,17 +74,25 @@ const faqs = [
   ],
 ] as const;
 
-export function ReactToolsPage({
-  initialFilters,
-}: {
-  initialFilters: DirectoryQuery;
-}) {
+function DirectoryUrlSync({ sync }: { sync: () => void }) {
+  const params = useSearchParams();
+
+  useLayoutEffect(() => {
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, [params, sync]);
+
+  return null;
+}
+
+export function ReactToolsPage() {
   const { favorites, recent } = usePreferences();
   const availableToolCount = operationalTools.length;
   const activeCategoryCount = new Set(
     operationalTools.map((tool) => tool.category),
   ).size;
-  const [directoryQuery, setDirectoryQuery] = useState(initialFilters);
+  const [directoryQuery, setDirectoryQuery] = useState(defaultDirectoryQuery);
   const { query, category, availability } = directoryQuery;
   const [quick, setQuick] = useState<QuickFilter>("all");
   const [sort, setSort] = useState("rec");
@@ -88,6 +105,18 @@ export function ReactToolsPage({
   const filterButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
+  const lastSyncedSearch = useRef("");
+
+  const syncFilters = useCallback(() => {
+    const search = window.location.search;
+    if (search === lastSyncedSearch.current) return;
+
+    lastSyncedSearch.current = search;
+    const params = new URLSearchParams(search);
+    const next = readDirectoryQuery((key) => params.get(key));
+    setDirectoryQuery(next);
+    if (next.availability === "soon") setQuick("all");
+  }, []);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -96,17 +125,9 @@ export function ReactToolsPage({
         if (!dialogRef.current?.open) searchRef.current?.focus();
       }
     }
-    function restoreFilters() {
-      const params = new URLSearchParams(window.location.search);
-      const next = readDirectoryQuery((key) => params.get(key));
-      setDirectoryQuery(next);
-      if (next.availability === "soon") setQuick("all");
-    }
     document.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("popstate", restoreFilters);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("popstate", restoreFilters);
     };
   }, []);
 
@@ -117,6 +138,7 @@ export function ReactToolsPage({
     const url = new URL(window.location.href);
     writeDirectoryQuery(url, next);
     if (url.href !== window.location.href) {
+      lastSyncedSearch.current = url.search;
       window.history.replaceState(null, "", url);
     }
   }
@@ -260,6 +282,9 @@ export function ReactToolsPage({
 
   return (
     <div className="page-tools">
+      <Suspense fallback={null}>
+        <DirectoryUrlSync sync={syncFilters} />
+      </Suspense>
       <DesignHeader />
       <main id="main-content" tabIndex={-1}>
         <section className="hero ph">

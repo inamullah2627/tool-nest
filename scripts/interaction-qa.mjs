@@ -13,7 +13,9 @@ const check = (name, passed) => {
 await page.goto(`${baseUrl}/`);
 check(
   "homepage heading",
-  await page.getByRole("heading", { name: /Every Tool You Need/ }).isVisible(),
+  await page
+    .getByRole("heading", { name: "Free Online Tools for Everyday Tasks" })
+    .isVisible(),
 );
 await page.getByRole("button", { name: /Categories/ }).click();
 const headerBox = await page.locator("header").boundingBox();
@@ -34,11 +36,13 @@ await page
   .first()
   .click();
 await page.waitForURL("**/tools");
-await page.getByRole("heading", { name: "Explore All Tools" }).waitFor();
+await page.getByRole("heading", { name: "Explore All Online Tools" }).waitFor();
 check("real /tools URL", new URL(page.url()).pathname === "/tools");
 check(
   "directory visible",
-  await page.getByRole("heading", { name: "Explore All Tools" }).isVisible(),
+  await page
+    .getByRole("heading", { name: "Explore All Online Tools" })
+    .isVisible(),
 );
 
 const search = page.getByRole("textbox", { name: "Search tools" });

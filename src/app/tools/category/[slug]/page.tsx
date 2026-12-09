@@ -8,6 +8,8 @@ import type { CategoryId } from "@/types/tool";
 import { JsonLd } from "@/components/seo/json-ld";
 import { absoluteUrl, buildBreadcrumbSchema } from "@/lib/seo/structured-data";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return categories.map(({ id }) => ({ slug: id }));
 }

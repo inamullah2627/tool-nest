@@ -3,6 +3,8 @@ import { siteConfig } from "@/config/site";
 import { articles } from "@/data/articles";
 import { categories, tools } from "@/data/tools";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.url;
   const publishedArticles = articles.filter(

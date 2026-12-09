@@ -10,13 +10,6 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-async function waitForCompression(page) {
-  await page.getByRole("button", { name: /Compressing/ }).waitFor();
-  await page
-    .getByRole("button", { name: /Compressing/ })
-    .waitFor({ state: "detached" });
-}
-
 async function assertAxe(page, state) {
   const result = await new AxeBuilder({ page }).analyze();
   const severe = result.violations.filter((item) =>
@@ -96,7 +89,6 @@ try {
   await page
     .getByRole("button", { name: "Compress Image", exact: true })
     .click();
-  await waitForCompression(page);
   await page.getByText("Actual result", { exact: true }).waitFor();
 
   const firstDownload = page.waitForEvent("download");
@@ -129,7 +121,10 @@ try {
   await page
     .getByRole("button", { name: "Compress Image", exact: true })
     .click();
-  await waitForCompression(page);
+  await page
+    .getByRole("button", { name: /Download Image/ })
+    .and(page.locator("button:enabled"))
+    .waitFor();
 
   await page.getByRole("button", { name: "Advanced Settings" }).click();
   await page.getByLabel("Resize images").check();
@@ -138,7 +133,6 @@ try {
   await page
     .getByRole("button", { name: "Compress Image", exact: true })
     .click();
-  await waitForCompression(page);
   await page.getByText("800×450", { exact: true }).waitFor();
 
   const more = Array.from({ length: 19 }, (_, index) => ({
@@ -149,7 +143,6 @@ try {
   await input.setInputFiles(more);
   await page.getByText("20 of 20", { exact: true }).waitFor();
   await page.getByRole("button", { name: /Compress 20 Images/ }).click();
-  await waitForCompression(page);
   await page.getByText(/All images are compressed/).waitFor();
 
   const zipDownload = page.waitForEvent("download");
