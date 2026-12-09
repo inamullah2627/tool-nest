@@ -1,10 +1,26 @@
-import { chromium } from "playwright";
+﻿import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdir } from "node:fs/promises";
 
 const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3100";
 await mkdir("qa/contact", { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  channel: process.env.QA_BROWSER_CHANNEL,
+});
+const endpoint =
+  process.env.NEXT_PUBLIC_CONTACT_API_URL ??
+  "https://contact.example.test/api/contact";
+const turnstileUrl =
+  "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+
+async function mockWidget(context) {
+  await context.route(turnstileUrl, (route) =>
+    route.fulfill({
+      contentType: "application/javascript",
+      body: "window.turnstile = {render(el, options) { el.dataset.action = options.action; options.callback('test-token'); return 'mock-widget'; }, reset() {}, remove() {} };",
+    }),
+  );
+}
 
 try {
   for (const [name, width, height] of [
@@ -13,8 +29,13 @@ try {
     ["mobile", 390, 844],
   ]) {
     const context = await browser.newContext({ viewport: { width, height } });
+    await mockWidget(context);
     const page = await context.newPage();
-    await page.goto(`${baseUrl}/contact`, { waitUntil: "networkidle" });
+    const response = await page.goto(`${baseUrl}/contact`, {
+      waitUntil: "networkidle",
+      timeout: 90_000,
+    });
+    if (!response?.ok()) throw new Error(`${name}: contact page did not load`);
     const overflow = await page.evaluate(
       () =>
         document.documentElement.scrollWidth -
@@ -29,6 +50,7 @@ try {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
   });
+  await mockWidget(context);
   const page = await context.newPage();
   await page.goto(`${baseUrl}/contact?inquiry=report-a-bug&tool=word-counter`, {
     waitUntil: "networkidle",
@@ -41,15 +63,70 @@ try {
   await page.locator("#contact-message").fill("A short test message.");
   if (!(await page.locator("#contact-count").textContent())?.startsWith("21 /"))
     throw new Error("Character count did not update");
-  await page.getByRole("button", { name: "Review Submission" }).click();
+  await page.getByRole("button", { name: "Send Message" }).click();
   if ((await page.locator("[aria-invalid=true]").count()) !== 3)
     throw new Error("Required validation errors were not exposed");
 
   await page.locator("#contact-name").fill("QA User");
   await page.locator("#contact-email").fill("qa@example.com");
   await page.locator("#contact-subject").fill("Bug report");
-  await page.getByRole("button", { name: "Review Submission" }).click();
-  await page.getByText("Message delivery is not configured yet.").waitFor();
+  await page.locator('[data-action="contact"]').waitFor({ state: "attached" });
+  let attempts = 0;
+  let release;
+  const firstResponse = new Promise((resolve) => {
+    release = resolve;
+  });
+  await context.route(endpoint, async (route) => {
+    const headers = {
+      "access-control-allow-origin": new URL(baseUrl).origin,
+      "access-control-allow-methods": "POST",
+      "access-control-allow-headers": "Content-Type",
+    };
+    if (route.request().method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers });
+      return;
+    }
+    attempts++;
+    const payload = route.request().postDataJSON();
+    if (payload.token !== "test-token" || payload.tool !== "word-counter")
+      throw new Error("Missing submission token or selected tool");
+    if (attempts === 1) await firstResponse;
+    await route.fulfill({
+      status: attempts === 1 ? 503 : 200,
+      headers,
+      json: { code: attempts === 1 ? "unavailable" : "accepted" },
+    });
+  });
+  await page.getByRole("button", { name: "Send Message" }).click();
+  try {
+    const sending = page.getByRole("button", { name: "Sending…" });
+    await sending.waitFor();
+    if (!(await sending.isDisabled()))
+      throw new Error("Pending submit was enabled");
+    await page.locator("form[aria-busy=true]").dispatchEvent("submit");
+  } finally {
+    release();
+  }
+  await page
+    .getByRole("alert")
+    .getByText("We could not confirm", { exact: false })
+    .waitFor();
+  if (
+    attempts !== 1 ||
+    (await page.locator("#contact-name").inputValue()) !== "QA User"
+  )
+    throw new Error("Duplicate request sent or fields cleared after failure");
+  await page.locator('[data-action="contact"]').waitFor({ state: "attached" });
+  await page.getByRole("button", { name: "Send Message" }).click();
+  await page
+    .getByRole("status")
+    .getByText("accepted for sending", { exact: false })
+    .waitFor();
+  if (
+    attempts !== 2 ||
+    (await page.locator("#contact-name").inputValue()) !== ""
+  )
+    throw new Error("Success did not clear form");
 
   await page.getByRole("button", { name: "Toggle dark mode" }).click();
   await page.waitForFunction(() =>
@@ -67,7 +144,7 @@ try {
       `Accessibility violations:\n${axe.violations.map((item) => `${item.id}: ${item.help}`).join("\n")}`,
     );
   console.log(
-    "Contact QA passed: responsive overflow, presets, conditional tools, validation, character count, unavailable delivery and axe audit.",
+    "Contact QA passed: responsive overflow, presets, conditional tools, validation, character count, simulated failure, duplicate prevention and simulated acceptance and axe audit.",
   );
   await context.close();
 } finally {

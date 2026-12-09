@@ -1,4 +1,4 @@
-export const inquiryTypes = [
+﻿export const inquiryTypes = [
   "general-inquiry",
   "suggest-a-tool",
   "report-a-bug",
@@ -33,7 +33,23 @@ export type ContactField = keyof Omit<ContactFields, "tool">;
 export type ContactErrors = Partial<Record<ContactField, string>>;
 
 export const MESSAGE_LIMIT = 2_000;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/u;
+export const CONTACT_ACTION = "contact";
+export const NAME_LIMIT = 100;
+export const SUBJECT_LIMIT = 150;
+export const EMAIL_LIMIT = 254;
+const EMAIL_PATTERN =
+  /^[a-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+const LINE_BREAK_OR_CONTROL = /[\p{Cc}\p{Zl}\p{Zp}]/u;
+const MESSAGE_CHARACTERS = /^(?:[^\p{Cc}]|[\r\n\t])+$/u;
+
+export function isContactEmail(value: string) {
+  return (
+    value.length <= EMAIL_LIMIT &&
+    !LINE_BREAK_OR_CONTROL.test(value) &&
+    value.indexOf("@") <= 64 &&
+    EMAIL_PATTERN.test(value)
+  );
+}
 
 export function isInquiryType(value: unknown): value is InquiryType {
   return (
@@ -44,14 +60,31 @@ export function isInquiryType(value: unknown): value is InquiryType {
 export function validateContactFields(fields: ContactFields): ContactErrors {
   const errors: ContactErrors = {};
   if (!fields.name.trim()) errors.name = "Please enter your name.";
+  else if (
+    fields.name.length > NAME_LIMIT ||
+    LINE_BREAK_OR_CONTROL.test(fields.name)
+  )
+    errors.name = "Enter a name of up to 100 characters on one line.";
   if (!fields.email.trim()) errors.email = "Please enter your email address.";
-  else if (!EMAIL_PATTERN.test(fields.email.trim()))
+  else if (
+    LINE_BREAK_OR_CONTROL.test(fields.email) ||
+    fields.email.length > EMAIL_LIMIT ||
+    !isContactEmail(fields.email.trim())
+  )
     errors.email = "Please enter a valid email address.";
-  if (!fields.inquiry) errors.inquiry = "Please select an inquiry type.";
+  if (!isInquiryType(fields.inquiry))
+    errors.inquiry = "Please select an inquiry type.";
   if (!fields.subject.trim()) errors.subject = "Please enter a subject.";
+  else if (
+    fields.subject.length > SUBJECT_LIMIT ||
+    LINE_BREAK_OR_CONTROL.test(fields.subject)
+  )
+    errors.subject = "Enter a subject of up to 150 characters on one line.";
   if (!fields.message.trim()) errors.message = "Please enter a message.";
   else if (fields.message.length > MESSAGE_LIMIT)
     errors.message = `Message must be ${MESSAGE_LIMIT.toLocaleString("en-US")} characters or fewer.`;
+  else if (!MESSAGE_CHARACTERS.test(fields.message))
+    errors.message = "Please remove unsupported characters from your message.";
   return errors;
 }
 
@@ -76,21 +109,4 @@ export function parseContactPreset(
         ? toolValue
         : "",
   } as const;
-}
-
-export type ContactSubmissionResult = {
-  status: "unavailable";
-  message: string;
-};
-
-/** Future delivery services can replace this adapter without coupling transport to the form UI. */
-export async function submitContactForm(
-  fields: Readonly<ContactFields>,
-): Promise<ContactSubmissionResult> {
-  void fields;
-  return {
-    status: "unavailable",
-    message:
-      "Message delivery is not configured yet. Your information was not sent or stored.",
-  };
 }

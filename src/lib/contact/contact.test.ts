@@ -1,8 +1,7 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import {
   parseContactPreset,
   showToolSelection,
-  submitContactForm,
   validateContactFields,
   type ContactFields,
 } from "./contact";
@@ -55,14 +54,6 @@ describe("contact form helpers", () => {
     expect(parseContactPreset("report-a-bug", "unknown", tools)).toEqual({
       inquiry: "report-a-bug",
       tool: "",
-    });
-  });
-
-  it("never claims delivery while no service is configured", async () => {
-    await expect(submitContactForm(valid)).resolves.toEqual({
-      status: "unavailable",
-      message:
-        "Message delivery is not configured yet. Your information was not sent or stored.",
     });
   });
 });

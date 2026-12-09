@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { ContactPage } from "@/features/contact/contact-page";
-import { tools } from "@/data/tools";
-import { parseContactPreset } from "@/lib/contact/contact";
 import { siteConfig } from "@/config/site";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildBreadcrumbSchema } from "@/lib/seo/structured-data";
@@ -28,17 +26,7 @@ export const metadata: Metadata = {
   },
 };
 
-type Props = {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
-
-export default async function Page({ searchParams }: Props) {
-  const params = await searchParams;
-  const preset = parseContactPreset(
-    params.inquiry,
-    params.tool,
-    new Set(tools.map((tool) => tool.slug)),
-  );
+export default function Page() {
   return (
     <>
       <JsonLd
@@ -47,7 +35,7 @@ export default async function Page({ searchParams }: Props) {
           { name: "Contact", path: "/contact" },
         ])}
       />
-      <ContactPage initialInquiry={preset.inquiry} initialTool={preset.tool} />
+      <ContactPage />
     </>
   );
 }

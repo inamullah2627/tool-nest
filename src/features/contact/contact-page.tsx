@@ -1,8 +1,11 @@
-"use client";
+﻿"use client";
 
-import type { CSSProperties, FormEvent } from "react";
-import { useRef, useState } from "react";
+import type { CSSProperties, Dispatch, FormEvent, SetStateAction } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { ContactVerification } from "./contact-verification";
+import { sendContact } from "@/lib/contact/send-contact";
 import { DesignFooter, DesignHeader } from "@/components/design/site-shell";
 import { Icon, type IconName } from "@/components/design/icon";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -13,7 +16,10 @@ import {
   inquiryTypes,
   MESSAGE_LIMIT,
   showToolSelection,
-  submitContactForm,
+  parseContactPreset,
+  NAME_LIMIT,
+  SUBJECT_LIMIT,
+  EMAIL_LIMIT,
   validateContactFields,
   type ContactErrors,
   type ContactFields,
@@ -85,7 +91,7 @@ const faqs = [
   ],
   [
     "Does ToolNest store contact information?",
-    "No. Message delivery is not configured, so this form currently sends and stores nothing.",
+    "When you send a message, ToolNest handles your contact details and message by email so we can review and respond to your inquiry.",
   ],
   [
     "Can I request a feature for an existing tool?",
@@ -110,25 +116,42 @@ function FieldError({ id, error }: { id: string; error?: string }) {
   );
 }
 
-export function ContactPage({
-  initialInquiry,
-  initialTool,
+const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+const contactUrl = process.env.NEXT_PUBLIC_CONTACT_API_URL;
+const toolSlugs = new Set(tools.map(({ slug }) => slug));
+
+function ContactPreset({
+  setFields,
 }: {
-  initialInquiry: InquiryType | "";
-  initialTool: string;
+  setFields: Dispatch<SetStateAction<ContactFields>>;
 }) {
-  const [fields, setFields] = useState<ContactFields>({
-    ...emptyFields,
-    inquiry: initialInquiry,
-    tool: initialTool,
-  });
+  const params = useSearchParams();
+  const inquiry = params.get("inquiry") ?? undefined;
+  const tool = params.get("tool") ?? undefined;
+  useEffect(() => {
+    setFields((fields) => ({
+      ...fields,
+      ...parseContactPreset(inquiry, tool, toolSlugs),
+    }));
+  }, [inquiry, tool, setFields]);
+  return null;
+}
+
+export function ContactPage() {
+  const [fields, setFields] = useState<ContactFields>(emptyFields);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState("");
+  const [sent, setSent] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [token, setToken] = useState("");
+  const [widgetVersion, setWidgetVersion] = useState(0);
+  const inFlight = useRef(false);
   const [openFaq, setOpenFaq] = useState(0);
   const formCard = useRef<HTMLDivElement>(null);
   const firstField = useRef<HTMLInputElement>(null);
 
   const update = (key: keyof ContactFields, value: string) => {
+    if (inFlight.current) return;
     setFields((current) => {
       const next = { ...current, [key]: value } as ContactFields;
       if (key === "inquiry" && !showToolSelection(value as InquiryType))
@@ -152,6 +175,8 @@ export function ContactPage({
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (inFlight.current) return;
+    setSent(false);
     const nextErrors = validateContactFields(fields);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) {
@@ -162,12 +187,45 @@ export function ContactPage({
       document.getElementById(`contact-${firstError}`)?.focus();
       return;
     }
-    const result = await submitContactForm(fields);
-    setStatus(result.message);
+    if (!contactUrl || !siteKey) {
+      setStatus("Message delivery is not configured yet.");
+      return;
+    }
+    if (!token) {
+      setStatus(
+        "Please complete the security check before sending your message.",
+      );
+      return;
+    }
+    inFlight.current = true;
+    setPending(true);
+    setStatus("");
+    try {
+      const error = await sendContact(contactUrl, fields, token);
+      if (error) {
+        setStatus(error);
+      } else {
+        setFields(emptyFields);
+        setSent(true);
+        setStatus("Thank you. Your message was accepted for sending.");
+      }
+    } catch {
+      setStatus(
+        "We could not confirm your submission. Please try again later.",
+      );
+    } finally {
+      setToken("");
+      setWidgetVersion((version) => version + 1);
+      inFlight.current = false;
+      setPending(false);
+    }
   };
 
   return (
     <div className="contact-page">
+      <Suspense fallback={null}>
+        <ContactPreset setFields={setFields} />
+      </Suspense>
       <DesignHeader />
       <main id="main-content" tabIndex={-1}>
         <section className="hero ph contact-hero">
@@ -201,16 +259,23 @@ export function ContactPage({
                   Fill out the form below to share your questions, suggestions
                   or feedback.
                 </p>
-                {status && (
-                  <div className="contact-status" role="alert">
-                    <Icon name="info" size={18} />
-                    <span>
-                      <b>Submission unavailable</b>
-                      {status}
-                    </span>
-                  </div>
-                )}
-                <form noValidate onSubmit={submit}>
+                <div role="status" aria-live="polite">
+                  {(pending || (sent && status)) && (
+                    <div className="contact-status">
+                      <Icon name="info" size={18} />
+                      <span>{pending ? "Sending your message…" : status}</span>
+                    </div>
+                  )}
+                </div>
+                <div role="alert">
+                  {status && !sent && (
+                    <div className="contact-status">
+                      <Icon name="info" size={18} />
+                      <span>{status}</span>
+                    </div>
+                  )}
+                </div>
+                <form noValidate onSubmit={submit} aria-busy={pending}>
                   <div className="contact-field-row">
                     <div className="contact-field">
                       <label htmlFor="contact-name">
@@ -220,6 +285,9 @@ export function ContactPage({
                         ref={firstField}
                         className="contact-input"
                         id="contact-name"
+                        disabled={pending}
+                        required
+                        maxLength={NAME_LIMIT}
                         value={fields.name}
                         onChange={(e) => update("name", e.target.value)}
                         autoComplete="name"
@@ -236,6 +304,9 @@ export function ContactPage({
                       <input
                         className="contact-input"
                         id="contact-email"
+                        disabled={pending}
+                        required
+                        maxLength={EMAIL_LIMIT}
                         type="email"
                         value={fields.email}
                         onChange={(e) => update("email", e.target.value)}
@@ -257,6 +328,8 @@ export function ContactPage({
                     <select
                       className="contact-input"
                       id="contact-inquiry"
+                      disabled={pending}
+                      required
                       value={fields.inquiry}
                       onChange={(e) => update("inquiry", e.target.value)}
                       aria-invalid={Boolean(errors.inquiry)}
@@ -283,6 +356,7 @@ export function ContactPage({
                       <select
                         className="contact-input"
                         id="contact-tool"
+                        disabled={pending}
                         value={fields.tool}
                         onChange={(e) => update("tool", e.target.value)}
                       >
@@ -302,6 +376,9 @@ export function ContactPage({
                     <input
                       className="contact-input"
                       id="contact-subject"
+                      disabled={pending}
+                      required
+                      maxLength={SUBJECT_LIMIT}
                       value={fields.subject}
                       onChange={(e) => update("subject", e.target.value)}
                       placeholder="What is your message about?"
@@ -320,6 +397,8 @@ export function ContactPage({
                     <textarea
                       className="contact-input"
                       id="contact-message"
+                      disabled={pending}
+                      required
                       rows={6}
                       maxLength={MESSAGE_LIMIT}
                       value={fields.message}
@@ -342,20 +421,30 @@ export function ContactPage({
                     />
                   </div>
                   <p className="contact-privacy">
-                    This form does not send or store your information while
-                    delivery is unconfigured. Please avoid passwords or
-                    sensitive details. Read our{" "}
-                    <Link href="/privacy-policy">Privacy Policy draft</Link>.
+                    Please avoid passwords or sensitive details. Read our{" "}
+                    <Link href="/privacy-policy">Privacy Policy</Link>.
                   </p>
-                  <button className="btn pr contact-submit" type="submit">
+                  {contactUrl && siteKey && (
+                    <ContactVerification
+                      key={widgetVersion}
+                      siteKey={siteKey}
+                      onToken={setToken}
+                    />
+                  )}
+                  <button
+                    className="btn pr contact-submit"
+                    type="submit"
+                    disabled={pending}
+                  >
                     <Icon name="send" size={16} />
-                    Review Submission
+                    {pending ? "Sending…" : "Send Message"}
                   </button>
-                  <p className="contact-notice">
-                    <Icon name="info" size={14} />
-                    Message delivery is not configured. Submitting performs
-                    validation only; nothing is transmitted or persisted.
-                  </p>
+                  {(!contactUrl || !siteKey) && (
+                    <p className="contact-notice">
+                      <Icon name="info" size={14} />
+                      Message delivery is unavailable on this site.
+                    </p>
+                  )}
                 </form>
               </div>
 

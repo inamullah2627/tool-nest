@@ -1,4 +1,4 @@
-import {
+﻿import {
   LegalPageLayout,
   type LegalSection,
 } from "@/components/legal/legal-page-layout";
@@ -154,15 +154,20 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          The Contact form asks for a name, email address, inquiry type,
-          subject, and message. An optional tool selection appears for bug
-          reports and feature requests. The form validates your entries locally.
-          Its submission adapter does not send messages or save the form
-          contents to a database or browser storage.
+          The contact form asks for your name, email address, inquiry type,
+          subject, and message. For a bug report or feature request, you can
+          also select a tool. We use these details to review feedback,
+          investigate issues, and respond to your inquiry.
         </p>
         <p>
-          A working privacy contact channel is pending. Please keep sensitive
-          details out of the form.
+          When contact delivery is enabled, Cloudflare Turnstile runs a security
+          check in your browser to help block automated submissions. Cloudflare
+          processes browser and connection information for this check. When you
+          submit, a Cloudflare Worker validates your form and verification
+          token, uses your IP address to limit repeated requests, and passes
+          accepted messages to Cloudflare Email Service for sending to our
+          inbox. We use your email address to reply. Please leave passwords and
+          other sensitive details out of your message.
         </p>
       </>
     ),
@@ -196,8 +201,8 @@ const sections: LegalSection[] = [
         </p>
         <p>
           When you follow a link to another website, that site handles your
-          visit under its own privacy practices. ToolNest has not selected a
-          production hosting provider or configured a contact delivery service.
+          visit under its own privacy practices. Cloudflare provides the contact
+          form services described above.
         </p>
       </>
     ),
@@ -216,8 +221,9 @@ const sections: LegalSection[] = [
           and operating system.
         </p>
         <p>
-          Production request retention still needs to be confirmed. The current
-          Contact form has no message delivery or retention system.
+          Production request retention still needs to be confirmed. The contact
+          form uses email for correspondence. Submitted messages and replies may
+          remain in the inbox.
         </p>
       </>
     ),
@@ -251,8 +257,8 @@ const sections: LegalSection[] = [
           search, or the Contact form.
         </p>
         <p>
-          Children’s privacy obligations and any future collection through the
-          Contact form require qualified legal review.
+          Children’s privacy obligations and collection through the Contact form
+          require qualified legal review.
         </p>
       </>
     ),
@@ -270,9 +276,9 @@ const sections: LegalSection[] = [
           circumstances.
         </p>
         <p>
-          ToolNest needs a monitored privacy contact and a process for handling
-          rights requests before launch. The current form cannot deliver those
-          requests.
+          You can choose Privacy Concern on the contact form once delivery is
+          enabled. The operator still needs to confirm how rights requests will
+          be handled.
         </p>
       </>
     ),
@@ -311,9 +317,8 @@ const sections: LegalSection[] = [
       <>
         <p>
           The <a href="/contact?inquiry=privacy-concern">Contact page</a> lets
-          you preview the form with Privacy Concern selected. Message delivery
-          is unavailable. A working, monitored privacy contact must be in place
-          before public launch.
+          you open the form with Privacy Concern selected. We will verify that
+          the inbox receives messages before relying on it for privacy requests.
         </p>
       </>
     ),
@@ -355,13 +360,14 @@ export function PrivacyPolicyPage() {
         },
         {
           icon: "shieldCheck",
-          title: "Contact Delivery Pending",
-          description: "The current Contact form validates entries locally.",
+          title: "Contact by Email",
+          description:
+            "Cloudflare helps verify and send contact submissions when delivery is enabled.",
         },
       ]}
       sections={sections}
       contactHeading="Privacy Contact"
-      contactText="You can view the form. It cannot deliver messages or privacy requests."
+      contactText="Choose Privacy Concern to ask how ToolNest handles your information."
       contactHref="/contact?inquiry=privacy-concern"
       contactIcon="shieldCheck"
       relatedDocuments={[
