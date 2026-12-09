@@ -23,7 +23,7 @@ check("route responds", response?.status() === 200);
 check(
   "meta title",
   (await page.title()) ===
-    "Free Online Word Counter – Count Words & Characters — ToolNest",
+    "Free Online Word Counter – Count Words & Characters — SpiffyTool",
 );
 check(
   "meta description",
@@ -181,7 +181,7 @@ await page.getByRole("button", { name: "Download Text", exact: true }).click();
 const download = await downloadPromise;
 check(
   "text download filename",
-  download.suggestedFilename() === "toolnest-text.txt",
+  download.suggestedFilename() === "spiffytool-text.txt",
 );
 
 await page.locator('input[type="file"]').setInputFiles({

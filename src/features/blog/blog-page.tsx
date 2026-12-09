@@ -74,12 +74,12 @@ export function BlogPage() {
             </nav>
             <span className="eyebrow">
               <Icon name="edit" size={14} />
-              THE TOOLNEST BLOG
+              THE SpiffyTool BLOG
             </span>
             <h1>Insights, Guides &amp; Tutorials</h1>
             <p className="lead">
               Practical guides, developer tips, SEO strategies and productivity
-              insights to help you get more done with ToolNest.
+              insights to help you get more done with SpiffyTool.
             </p>
             <div className="sw blog-search">
               <div className="sb">
@@ -124,7 +124,7 @@ export function BlogPage() {
           <div className="wrap">
             <div className="sh">
               <h2>Latest Articles</h2>
-              <p>Practical guides, tutorials, and tips from ToolNest.</p>
+              <p>Practical guides, tutorials, and tips from SpiffyTool.</p>
             </div>
             <div className="btabs">
               <div

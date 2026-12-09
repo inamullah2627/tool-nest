@@ -159,7 +159,7 @@ export function SearchPage() {
               <span>/</span>
               <span aria-current="page">Search Results</span>
             </nav>
-            <h1>Search ToolNest</h1>
+            <h1>Search SpiffyTool</h1>
             <p className="lead">
               Find the right tools, helpful guides and resources for your
               everyday tasks.
@@ -188,7 +188,7 @@ export function SearchPage() {
                       ? `search-suggestion-${activeSuggestion}`
                       : undefined
                   }
-                  aria-label="Search ToolNest"
+                  aria-label="Search SpiffyTool"
                 />
                 {input && (
                   <button

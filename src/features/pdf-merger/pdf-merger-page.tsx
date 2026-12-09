@@ -79,7 +79,7 @@ export const pdfMergerFaq = [
   ],
   [
     "Can I merge PDF files online for free without an account?",
-    "Yes. ToolNest’s PDF merger is free to use and requires no registration.",
+    "Yes. SpiffyTool’s PDF merger is free to use and requires no registration.",
   ],
   [
     "How many PDF files and pages can I merge at once?",
@@ -107,7 +107,7 @@ export const pdfMergerFaq = [
   ],
   [
     "Does merging PDFs reduce document quality?",
-    "ToolNest copies PDF pages without converting them to images. This keeps existing text and graphics as PDF content. Document-level features can change or be lost.",
+    "SpiffyTool copies PDF pages without converting them to images. This keeps existing text and graphics as PDF content. Document-level features can change or be lost.",
   ],
   [
     "Can I combine PDFs with different page sizes?",
@@ -141,7 +141,7 @@ export function PdfMergerPage() {
       tool={tool}
       icon="layers"
       heading="Free Online PDF Merger"
-      description="Use this free PDF merger to combine two or more documents in the order you choose. Keep entire files or pick the pages you need, then preview and download a single PDF. ToolNest reads and merges the files in your browser without uploading them to a processing server."
+      description="Use this free PDF merger to combine two or more documents in the order you choose. Keep entire files or pick the pages you need, then preview and download a single PDF. SpiffyTool reads and merges the files in your browser without uploading them to a processing server."
       trustItems={[
         "Free to Use",
         "No Registration Required",
@@ -256,7 +256,7 @@ export function PdfMergerPage() {
             </p>
             <h2>Merge PDF Files Without Uploading</h2>
             <p>
-              ToolNest reads, previews, and combines your documents in the
+              SpiffyTool reads, previews, and combines your documents in the
               active browser tab. The merger does not send PDF content to a
               processing service or save a document history. Keep your original
               files and download the result before closing the workspace.
@@ -373,7 +373,7 @@ export function PdfMergerPage() {
       <section className="tool-cta">
         <div className="wrap">
           <div className="cta">
-            <h2>Explore ToolNest</h2>
+            <h2>Explore SpiffyTool</h2>
             <p>Find the PDF Merger and see which PDF utilities are planned.</p>
             <Link className="btn w" href="/tools/category/pdf">
               Explore PDF Tools

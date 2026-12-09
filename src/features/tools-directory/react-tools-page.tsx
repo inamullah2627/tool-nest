@@ -49,7 +49,7 @@ const popularTools = popularToolIds.flatMap((id) =>
 );
 const faqs = [
   [
-    "How do I find the right tool on ToolNest?",
+    "How do I find the right tool on SpiffyTool?",
     "Search by tool name or enter a task or term, such as validate JSON. Narrow the results with filters or sort them by name.",
   ],
   [
@@ -337,7 +337,7 @@ export function ReactToolsPage() {
             </span>
             <h1>Explore All Online Tools</h1>
             <p className="lead">
-              Browse the ToolNest online tools directory to find the right tool
+              Browse the SpiffyTool online tools directory to find the right tool
               for your task. Search by name or keyword, explore six categories,
               and filter available tools to quickly find what you need.
             </p>

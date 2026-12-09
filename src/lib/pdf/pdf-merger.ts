@@ -187,7 +187,7 @@ export async function mergePdfDocuments(
         .map((item) => item.trim())
         .filter(Boolean),
     );
-  output.setProducer("ToolNest PDF Merger");
+  output.setProducer("SpiffyTool PDF Merger");
   signal?.throwIfAborted();
   const pageCount = output.getPageCount();
   if (!pageCount) throw new Error("The merge produced no pages.");

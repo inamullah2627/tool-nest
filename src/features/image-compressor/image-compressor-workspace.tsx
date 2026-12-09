@@ -452,7 +452,7 @@ export function ImageCompressorWorkspace() {
     downloadTimersRef.current.push(
       triggerDownload(
         await createImageZip(files),
-        "toolnest-compressed-images.zip",
+        "spiffytool-compressed-images.zip",
       ),
     );
   }
@@ -1400,7 +1400,7 @@ export function ImageCompressorWorkspace() {
             <b>Your images stay private</b>
             <span>
               Everything is processed locally in your browser. Files are never
-              uploaded or saved by ToolNest.
+              uploaded or saved by SpiffyTool.
             </span>
           </div>
         </div>

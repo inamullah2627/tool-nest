@@ -139,7 +139,7 @@ try {
 
   await page.getByRole("button", { name: "Load Sample" }).first().click();
   assert(
-    (await page.getByLabel("Page Title").inputValue()).includes("ToolNest"),
+    (await page.getByLabel("Page Title").inputValue()).includes("SpiffyTool"),
     "sample title missing",
   );
   assert(
@@ -244,7 +244,7 @@ try {
             ?.content,
         })),
       ),
-    "user input changed ToolNest document metadata",
+    "user input changed SpiffyTool document metadata",
   );
 
   await page.getByRole("button", { name: "Copy Code" }).click();

@@ -349,7 +349,7 @@ export function CaseConverterPage() {
             <p>
               Conversion, statistics, TXT reading and TXT downloading occur in
               the browser. The entered text and uploaded contents are not sent
-              to a ToolNest processing server or saved by this tool. Refreshing
+              to a SpiffyTool processing server or saved by this tool. Refreshing
               the page can lose the current work. Recent-tool IDs, favorites
               and theme preferences are separate browser preferences and may be
               stored locally.

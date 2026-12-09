@@ -15,7 +15,7 @@ import {
 } from "@/lib/json/processor";
 
 const SAMPLE_JSON =
-  '{"name":"ToolNest","category":"Developer Tools","free":true,"features":["Format","Validate","Minify"],"version":1}';
+  '{"name":"SpiffyTool","category":"Developer Tools","free":true,"features":["Format","Validate","Minify"],"version":1}';
 
 export function JsonWorkspace() {
   const { recordRecent } = usePreferences();

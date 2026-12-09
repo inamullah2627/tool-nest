@@ -9,7 +9,7 @@ export function DisclaimerPage() {
     <LegalPageLayout
       title="Disclaimer"
       label="LEGAL INFORMATION"
-      description="Important draft information about the use, accuracy and limitations of ToolNest and its online utilities."
+      description="Important draft information about the use, accuracy and limitations of SpiffyTool and its online utilities."
       icon="info"
       updated="Draft — not finalized"
       draftNotice={

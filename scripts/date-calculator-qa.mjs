@@ -51,7 +51,7 @@ try {
   });
 
   const expectedTitle =
-    "Date Difference Calculator – Days Between Dates — ToolNest";
+    "Date Difference Calculator – Days Between Dates — SpiffyTool";
   if ((await page.title()) !== expectedTitle)
     throw new Error(`Unexpected title: ${await page.title()}`);
   const description = await page

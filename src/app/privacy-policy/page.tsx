@@ -5,11 +5,11 @@ import { siteConfig } from "@/config/site";
 export const metadata: Metadata = {
   title: "Privacy Policy Draft",
   description:
-    "Draft ToolNest privacy disclosures on browser-based tool processing, local storage, site search, and contact availability.",
+    "Draft SpiffyTool privacy disclosures on browser-based tool processing, local storage, site search, and contact availability.",
   alternates: { canonical: "/privacy-policy" },
   robots: { index: false, follow: false },
   openGraph: {
-    title: "Privacy Policy Draft — ToolNest",
+    title: "Privacy Policy Draft — SpiffyTool",
     description:
       "Draft privacy disclosures pending legal and production-infrastructure review.",
     url: "/privacy-policy",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Privacy Policy Draft — ToolNest",
+    title: "Privacy Policy Draft — SpiffyTool",
     description:
       "Draft privacy disclosures pending legal and production-infrastructure review.",
     images: [siteConfig.socialImage],

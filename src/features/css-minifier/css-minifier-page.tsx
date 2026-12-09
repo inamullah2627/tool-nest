@@ -106,7 +106,7 @@ const faqs = [
   ],
   [
     "Is my CSS code uploaded or stored?",
-    "No. Entered CSS is processed locally in browser memory and is not uploaded or persisted by this tool. ToolNest may separately store favorite and recent tool IDs.",
+    "No. Entered CSS is processed locally in browser memory and is not uploaded or persisted by this tool. SpiffyTool may separately store favorite and recent tool IDs.",
   ],
   [
     "Can I upload and download CSS files?",
@@ -244,7 +244,7 @@ export function CssMinifierPage() {
             </p>
             <h3>CSS Compatibility and Processing Limitations</h3>
             <p>
-              ToolNest uses CSSO with structural optimization and forced
+              SpiffyTool uses CSSO with structural optimization and forced
               media-query merging disabled. This conservative configuration
               avoids aggressive selector merging and rule restructuring, but it
               does not guarantee identical rendering or lossless source text.

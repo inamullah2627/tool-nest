@@ -6,7 +6,7 @@ import { buildBreadcrumbSchema } from "@/lib/seo/structured-data";
 
 const title = `Online Tools Directory – Browse All Tools — ${siteConfig.name}`;
 const description =
-  "Browse the ToolNest online tools directory. Search and filter developer, text, SEO, image, PDF and calculator tools. Save favorites for quick access.";
+  "Browse the SpiffyTool online tools directory. Search and filter developer, text, SEO, image, PDF and calculator tools. Save favorites for quick access.";
 
 export const metadata: Metadata = {
   title: { absolute: title },

@@ -77,7 +77,7 @@ const faqs = [
   ],
   [
     "Is this meta tag generator free to use?",
-    "Yes. The ToolNest meta tag generator is free to use and does not require registration.",
+    "Yes. The SpiffyTool meta tag generator is free to use and does not require registration.",
   ],
   [
     "What is the difference between a title tag and a meta description?",
@@ -105,7 +105,7 @@ const faqs = [
   ],
   [
     "Can this tool generate Open Graph and Twitter card tags?",
-    "No. Social metadata and social previews are outside this tool. Use ToolNest’s separate Open Graph Generator for supported social sharing markup.",
+    "No. Social metadata and social previews are outside this tool. Use SpiffyTool’s separate Open Graph Generator for supported social sharing markup.",
   ],
   [
     "Does this tool automatically write SEO titles and descriptions?",
@@ -113,7 +113,7 @@ const faqs = [
   ],
   [
     "Is my metadata processed privately?",
-    "Entered metadata is processed in the browser and is not sent to a metadata API or saved as content. ToolNest separately stores application preferences such as theme, favorite tools and recent-tool IDs.",
+    "Entered metadata is processed in the browser and is not sent to a metadata API or saved as content. SpiffyTool separately stores application preferences such as theme, favorite tools and recent-tool IDs.",
   ],
 ] as const;
 
@@ -203,7 +203,7 @@ export function MetaTagGeneratorPage() {
             <p>
               The preview responds as you type, but the HTML output changes only
               when you select <strong>Generate Meta Tags</strong>. If you edit a
-              field afterward, ToolNest marks the previous output as stale and
+              field afterward, SpiffyTool marks the previous output as stale and
               disables copying and downloading until you generate again. Review
               the finished markup before placing it inside the document{" "}
               <code>&lt;head&gt;</code>. If a CMS or SEO plugin already manages
@@ -374,7 +374,7 @@ export function MetaTagGeneratorPage() {
             <p>
               Generation, validation and previewing use the values in the
               current browser session without uploading them to a metadata
-              service. User-entered metadata is not saved as content. ToolNest
+              service. User-entered metadata is not saved as content. SpiffyTool
               separately stores theme preferences, favorite tool IDs and
               recent-tool IDs. Local processing reduces unnecessary data
               transfer, but it is not a claim of guaranteed offline operation or

@@ -68,7 +68,7 @@ try {
     context.fillRect(0, 0, 1920, 1080);
     context.fillStyle = "white";
     context.font = "bold 110px sans-serif";
-    context.fillText("ToolNest QA", 160, 300);
+    context.fillText("SpiffyTool QA", 160, 300);
     for (let index = 0; index < 300; index += 1) {
       context.fillStyle = `hsla(${index},80%,60%,.35)`;
       context.fillRect((index * 83) % 1920, (index * 47) % 1080, 80, 50);
@@ -175,7 +175,7 @@ try {
   await assertAxe(page, "dark completed");
 
   const expectedTitle =
-    "Free Image Compressor – Compress JPG, PNG & WebP — ToolNest";
+    "Free Image Compressor – Compress JPG, PNG & WebP — SpiffyTool";
   assert(
     (await page.title()) === expectedTitle,
     `Unexpected title: ${await page.title()}`,

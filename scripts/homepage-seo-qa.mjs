@@ -191,7 +191,7 @@ try {
           0,
         ),
     };
-    assert.equal(home.title, title + " — ToolNest");
+    assert.equal(home.title, title + " — SpiffyTool");
     assert.equal(home.rawH1.replace(/\s+/g, " ").trim(), title);
     assert.equal(home.headings.filter(([tag]) => tag === "H1").length, 1);
     assert.deepEqual(
@@ -202,8 +202,8 @@ try {
         "Browse Tools by Category",
         "Popular Online Tools",
         "Explore Our Online Toolkit",
-        "Why Use ToolNest?",
-        "How to Use ToolNest",
+        "Why Use SpiffyTool?",
+        "How to Use SpiffyTool",
         "Helpful Guides and Tutorials",
         "Frequently Asked Questions",
         "Find the Right Tool for Your Next Task",
@@ -219,7 +219,7 @@ try {
       assert.equal(home.meta[prefix + ":description"], description);
       assert.equal(
         home.meta[prefix + ":image"],
-        new URL("/toolnest-social-preview.jpg", origin).href,
+        new URL("/spiffytool-social-preview.jpg", origin).href,
       );
     }
     if (preview) {

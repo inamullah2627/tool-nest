@@ -123,7 +123,7 @@ const faqs = [
   ],
   [
     "Can I upload and download text files?",
-    "Yes. You can open one .txt file and download the current original text as toolnest-text.txt. Typed, pasted, uploaded and decoded content is limited to 1 MiB (1,048,576 UTF-8 bytes).",
+    "Yes. You can open one .txt file and download the current original text as spiffytool-text.txt. Typed, pasted, uploaded and decoded content is limited to 1 MiB (1,048,576 UTF-8 bytes).",
   ],
   [
     "Is my text uploaded or stored?",
@@ -445,7 +445,7 @@ export function WordCounterPage() {
             <span className="mono-d category-mono-right">#</span>
             <h2>Discover More Text Tools</h2>
             <p>
-              Format, clean and transform text with ToolNest&apos;s free
+              Format, clean and transform text with SpiffyTool&apos;s free
               browser-based utilities.
             </p>
             <Link href="/tools/category/text" className="btn w">

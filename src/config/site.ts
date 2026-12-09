@@ -6,16 +6,16 @@ export const siteEnvironment = resolveSiteOrigin(
 );
 
 export const siteConfig = {
-  name: "ToolNest",
+  name: "SpiffyTool",
   tagline: "All your tools. One place.",
   description:
     "Free browser-based tools for developers, writers, SEO professionals, students and everyday digital tasks.",
   url: siteEnvironment.origin,
   socialImage: {
-    url: "/toolnest-social-preview.jpg",
+    url: "/spiffytool-social-preview.jpg",
     width: 1200,
     height: 630,
-    alt: "ToolNest — All your tools. One place.",
+    alt: "SpiffyTool — All your tools. One place.",
   },
   routes: {
     home: "/",

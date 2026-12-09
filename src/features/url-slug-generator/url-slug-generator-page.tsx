@@ -103,7 +103,7 @@ const faqs = [
   ],
   [
     "Is this slug generator free?",
-    "Yes. ToolNest provides this free online slug generator without requiring an account. Your entered text is processed in your browser.",
+    "Yes. SpiffyTool provides this free online slug generator without requiring an account. Your entered text is processed in your browser.",
   ],
   [
     "What makes a URL slug SEO-friendly?",
@@ -139,7 +139,7 @@ const faqs = [
   ],
   [
     "Is my text processed privately?",
-    "Slug generation and URL validation run locally in your browser. ToolNest does not upload or persist the entered text or visit the optional website URL, although the site still loads its normal application assets.",
+    "Slug generation and URL validation run locally in your browser. SpiffyTool does not upload or persist the entered text or visit the optional website URL, although the site still loads its normal application assets.",
   ],
 ] as const;
 
@@ -260,7 +260,7 @@ export function UrlSlugGeneratorPage() {
             retained and reported. For example, the two-line input “Hello World”
             and “hello world” produces two{" "}
             <code>{duplicateExample[0].slug}</code> entries, both marked as
-            duplicates. ToolNest does not remove them, add unique suffixes,
+            duplicates. SpiffyTool does not remove them, add unique suffixes,
             generate bulk full URLs, or compare results with live routes or a
             database. Review collisions before publishing.
           </p>
@@ -318,7 +318,7 @@ export function UrlSlugGeneratorPage() {
             a link leads and make routes easier for editors and developers to
             manage. A slug generator formats text. URL percent encoding is a
             separate operation that represents reserved or non-ASCII characters
-            safely inside an address. ToolNest performs that encoding only when
+            safely inside an address. SpiffyTool performs that encoding only when
             it constructs the optional full URL preview.
           </p>
           <p>
@@ -344,7 +344,7 @@ export function UrlSlugGeneratorPage() {
             canonical URL serves a different purpose: it tells search engines
             which URL is preferred among similar versions. Generating a slug
             neither creates a canonical tag nor resolves duplicate content. Use
-            ToolNest’s{" "}
+            SpiffyTool’s{" "}
             <Link href="/tools/meta-tag-generator">Meta Tag Generator</Link>{" "}
             when you need to draft canonical metadata.
           </p>

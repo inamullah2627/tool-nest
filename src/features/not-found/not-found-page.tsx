@@ -86,7 +86,7 @@ export function NotFoundPage() {
             <p className="lead">
               The page you’re looking for may have been moved, removed or never
               existed. Don’t worry — there’s still plenty to explore on
-              ToolNest.
+              SpiffyTool.
             </p>
             <div className="nfa">
               <Link href="/" className="btn pr">
@@ -255,7 +255,7 @@ export function NotFoundPage() {
                 <h3>Think Something Is Wrong?</h3>
                 <p>
                   If you followed a broken link or expected to find a page here,
-                  let us know so we can improve ToolNest.
+                  let us know so we can improve SpiffyTool.
                 </p>
               </div>
               <Link href="/contact?inquiry=report-a-bug" className="btn">

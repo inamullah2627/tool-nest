@@ -1,6 +1,6 @@
 # Project context
 
-ToolNest is a free, SEO-focused collection of browser-based utilities for developers, writers, SEO professionals, students, and general users. The business model anticipates organic traffic and optional advertising, without mandatory accounts or subscriptions.
+SpiffyTool is a free, SEO-focused collection of browser-based utilities for developers, writers, SEO professionals, students, and general users. The business model anticipates organic traffic and optional advertising, without mandatory accounts or subscriptions.
 
 The supplied interactive HTML artifacts establish the visual reference. Catalog visibility is separate from functional readiness; `src/data/tools.ts` is the current source of truth for operational and planned tools.
 

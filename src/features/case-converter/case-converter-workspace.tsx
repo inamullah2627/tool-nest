@@ -21,7 +21,7 @@ import type {
 } from "@/workers/case-converter.worker";
 
 const SAMPLE_TEXT =
-  "welcome to ToolNest! this is a free online case converter. easily transform your text into different letter cases for writing, coding and everyday tasks.";
+  "welcome to SpiffyTool! this is a free online case converter. easily transform your text into different letter cases for writing, coding and everyday tasks.";
 const EMPTY_COUNTS = { words: 0, characters: 0, lines: 0 };
 const WORKER_THRESHOLD_BYTES = 100_000;
 const MODE_NOTES: Partial<Record<CaseMode | "developer", string>> = {

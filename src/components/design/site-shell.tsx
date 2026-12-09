@@ -118,7 +118,7 @@ export function DesignHeader() {
           <div className="rt">
             <button
               className="ib"
-              aria-label="Search ToolNest"
+              aria-label="Search SpiffyTool"
               onClick={goSearch}
             >
               <Icon name="search" />
@@ -333,7 +333,7 @@ export function DesignFooter() {
           </div>
         </div>
         <div className="bb">
-          <span>© 2026 ToolNest. All rights reserved.</span>
+          <span>© 2026 SpiffyTool. All rights reserved.</span>
           <button
             className="btn tt"
             style={{ padding: "7px 12px" }}

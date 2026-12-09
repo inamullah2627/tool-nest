@@ -38,14 +38,14 @@ export const disclaimerSections: LegalSection[] = [
     content: (
       <>
         <p>
-          ToolNest provides free browser-based utilities, website information,
+          SpiffyTool provides free browser-based utilities, website information,
           and practical guides. You can use the current tools without
           registering. This draft explains what the tools and guides can help
           with and what to check before relying on them.
         </p>
         <p>
           The <a href="/privacy-policy">Privacy Policy draft</a> explains how
-          ToolNest handles information. The{" "}
+          SpiffyTool handles information. The{" "}
           <a href="/terms-and-conditions">Terms &amp; Conditions draft</a>{" "}
           covers access, acceptable use, and user responsibilities. This
           Disclaimer is pending legal review.
@@ -59,7 +59,7 @@ export const disclaimerSections: LegalSection[] = [
     content: (
       <>
         <p>
-          ToolNest’s utilities assist with everyday digital tasks. Outputs can
+          SpiffyTool’s utilities assist with everyday digital tasks. Outputs can
           vary with your inputs, settings, supported formats, browser
           capabilities, and the rules each tool uses. Check results that matter
           to your work before relying on them.
@@ -210,7 +210,7 @@ export const disclaimerSections: LegalSection[] = [
     content: (
       <>
         <p>
-          ToolNest publishes educational guides with practical instructions and
+          SpiffyTool publishes educational guides with practical instructions and
           examples. They provide general information and can become outdated as
           software, standards, and platforms change. Verify important details
           against current documentation or another authoritative source before
@@ -241,7 +241,7 @@ export const disclaimerSections: LegalSection[] = [
         <p>
           External websites control their own content, terms, and privacy
           practices. A link is provided as a reference and does not imply
-          endorsement. ToolNest also uses bundled libraries for local tool
+          endorsement. SpiffyTool also uses bundled libraries for local tool
           processing. Those libraries are separate from external services that
           receive information. See the{" "}
           <a href="/privacy-policy">Privacy Policy draft</a> for more about
@@ -258,7 +258,7 @@ export const disclaimerSections: LegalSection[] = [
         <p>
           The audited application has no active analytics or advertising
           integration. Google Analytics and Google AdSense are planned for after
-          deployment. Before activating either one, ToolNest needs to review its
+          deployment. Before activating either one, SpiffyTool needs to review its
           data handling, update relevant disclosures, and assess applicable
           controls.
         </p>
@@ -316,7 +316,7 @@ export const disclaimerSections: LegalSection[] = [
     content: (
       <>
         <p>
-          ToolNest may update this Disclaimer when tools or guides change, new
+          SpiffyTool may update this Disclaimer when tools or guides change, new
           tools or integrations become available, or relevant legal requirements
           change. The effective date and final publication remain pending.
         </p>

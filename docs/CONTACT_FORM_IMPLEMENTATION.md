@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-ToolNest's contact form now submits to a separate Cloudflare Worker after a Turnstile check. The Worker validates the submission, then uses Cloudflare Email Service to send it to the configured inbox. Production deployment and confirmed Gmail receipt are pending.
+SpiffyTool's contact form now submits to a separate Cloudflare Worker after a Turnstile check. The Worker validates the submission, then uses Cloudflare Email Service to send it to the configured inbox. Production deployment and confirmed Gmail receipt are pending.
 
 ## 2. Existing form audit
 

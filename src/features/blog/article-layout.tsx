@@ -199,7 +199,7 @@ export function ArticleLayout({ article }: { article: Article }) {
                   <div>
                     <b>{article.author}</b>
                     <p>
-                      The ToolNest Editorial Team prepares practical guides
+                      The SpiffyTool Editorial Team prepares practical guides
                       about browser-based tools, development workflows, and
                       everyday productivity.
                     </p>
@@ -255,7 +255,7 @@ export function ArticleLayout({ article }: { article: Article }) {
             <div className="cta">
               <span className="mono-d category-mono-left">{"{ }"}</span>
               <span className="mono-d category-mono-right">{"</>"}</span>
-              <h2>Make Development Easier with ToolNest</h2>
+              <h2>Make Development Easier with SpiffyTool</h2>
               <p>
                 Explore free tools designed to simplify everyday development
                 work.

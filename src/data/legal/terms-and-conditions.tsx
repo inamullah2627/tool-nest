@@ -14,7 +14,7 @@ export const termsHighlights: Array<{
   {
     icon: "shieldCheck",
     title: "Responsible Use",
-    description: "Use ToolNest lawfully and responsibly.",
+    description: "Use SpiffyTool lawfully and responsibly.",
   },
   {
     icon: "copyright",
@@ -35,7 +35,7 @@ export const termsSections: LegalSection[] = [
     content: (
       <>
         <p>
-          ToolNest provides browser-based utilities, public information pages,
+          SpiffyTool provides browser-based utilities, public information pages,
           and educational guides for an international audience. These draft
           Terms &amp; Conditions cover access to those pages and use of the
           tools. The individual operator identified for this draft is Inam
@@ -44,7 +44,7 @@ export const termsSections: LegalSection[] = [
         </p>
         <p>
           The <a href="/privacy-policy">Privacy Policy draft</a> explains how
-          ToolNest handles information. The{" "}
+          SpiffyTool handles information. The{" "}
           <a href="/disclaimer">Disclaimer draft</a> covers limitations of the
           tools and educational content. These terms are pending legal review
           and approval.
@@ -77,7 +77,7 @@ export const termsSections: LegalSection[] = [
     content: (
       <>
         <p>
-          ToolNest is designed to make its general-purpose tools available
+          SpiffyTool is designed to make its general-purpose tools available
           without a general age gate. Access to a tool is separate from legal
           capacity to enter an agreement and from the handling of children’s
           personal information. Any future contact or account features need
@@ -121,7 +121,7 @@ export const termsSections: LegalSection[] = [
     content: (
       <>
         <p>
-          Use ToolNest lawfully and respect the rights of others. You can use
+          Use SpiffyTool lawfully and respect the rights of others. You can use
           developer tools to format or validate source code and for ordinary
           development work.
         </p>
@@ -160,7 +160,7 @@ export const termsSections: LegalSection[] = [
       <>
         <p>
           The inspected tools process supported text, source code, metadata,
-          images, PDFs, and calculation inputs in your browser. ToolNest does
+          images, PDFs, and calculation inputs in your browser. SpiffyTool does
           not claim ownership of or seek a license to inputs you process locally
           under this draft. You remain responsible for the rights and
           permissions needed to use your inputs and any resulting output. See
@@ -176,7 +176,7 @@ export const termsSections: LegalSection[] = [
     content: (
       <>
         <p>
-          Rights in ToolNest’s original website content, branding, interface,
+          Rights in SpiffyTool’s original website content, branding, interface,
           and software belong to their respective owners. The operator still
           needs to confirm ownership and permissions for those materials.
           Third-party libraries and open-source components remain subject to
@@ -184,7 +184,7 @@ export const termsSections: LegalSection[] = [
         </p>
         <p>
           Rights in inputs and generated outputs depend on the underlying
-          material and applicable law. Processing content with a ToolNest
+          material and applicable law. Processing content with a SpiffyTool
           utility does not itself grant permission to reuse someone else’s
           material.
         </p>
@@ -197,7 +197,7 @@ export const termsSections: LegalSection[] = [
     content: (
       <>
         <p>
-          ToolNest uses Next.js to serve the site, PDF.js for previews, and
+          SpiffyTool uses Next.js to serve the site, PDF.js for previews, and
           pdf-lib for PDF merging. Other bundled components support formatting
           and compression. Their respective licenses may apply. These bundled
           tools run locally when processing supported inputs in the inspected
@@ -246,7 +246,7 @@ export const termsSections: LegalSection[] = [
     content: (
       <>
         <p>
-          ToolNest publishes educational guides and practical examples for
+          SpiffyTool publishes educational guides and practical examples for
           general information. Articles may become outdated and may not apply to
           your situation. Verify information before using it for important
           decisions, and seek qualified advice when your circumstances call for
@@ -277,7 +277,7 @@ export const termsSections: LegalSection[] = [
         <p>
           The audited application has no active advertising or analytics
           integration. Google Analytics and Google AdSense are planned for after
-          deployment. Before activation, ToolNest needs to review what each
+          deployment. Before activation, SpiffyTool needs to review what each
           integration would collect or share, update relevant disclosures, and
           assess applicable consent or other controls.
         </p>
@@ -305,7 +305,7 @@ export const termsSections: LegalSection[] = [
     content: (
       <>
         <p>
-          ToolNest provides general-purpose utilities. Results and file
+          SpiffyTool provides general-purpose utilities. Results and file
           compatibility depend on the tool, inputs, and browser. The draft gives
           no assurance of perfect accuracy, error-free or uninterrupted
           operation, absolute security, or suitability for a particular purpose.
@@ -338,7 +338,7 @@ export const termsSections: LegalSection[] = [
         <p>
           Reasonable measures may be used to protect the site against abuse,
           security threats, or disruption, subject to applicable legal
-          obligations. ToolNest currently provides tools without user accounts.
+          obligations. SpiffyTool currently provides tools without user accounts.
         </p>
       </>
     ),
@@ -364,7 +364,7 @@ export const termsSections: LegalSection[] = [
     content: (
       <>
         <p>
-          These terms may change when ToolNest updates its features or
+          These terms may change when SpiffyTool updates its features or
           infrastructure, or when relevant requirements change. The effective
           date, publication process, notice requirements, and any acceptance
           step are pending final review.

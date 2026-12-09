@@ -221,12 +221,12 @@ export function TextCleanerPage() {
             <CodeExample
               title="Before Cleaning"
               code={
-                "<p>  Welcome   to ToolNest!  </p>\n\nA clean   browser-based tool."
+                "<p>  Welcome   to SpiffyTool!  </p>\n\nA clean   browser-based tool."
               }
             />
             <CodeExample
               title="After Web Cleanup"
-              code={"Welcome to ToolNest!\nA clean browser-based tool."}
+              code={"Welcome to SpiffyTool!\nA clean browser-based tool."}
             />
           </div>
           <p className="example-note">

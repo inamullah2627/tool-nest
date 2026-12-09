@@ -1,8 +1,8 @@
-# ToolNest Cloudflare Pages static export
+# SpiffyTool Cloudflare Pages static export
 
 ## 1. Executive summary
 
-ToolNest exports its frontend to `out/` for Cloudflare Pages Free. The implementation is on the local branch `feat/cloudflare-static-export`. The canonical origin is `https://spiffytool.com`. Deployment and live contact verification remain manual acceptance steps.
+SpiffyTool exports its frontend to `out/` for Cloudflare Pages Free. The implementation is on the local branch `feat/cloudflare-static-export`. The canonical origin is `https://spiffytool.com`. Deployment and live contact verification remain manual acceptance steps.
 
 ## 2. Files created and modified
 

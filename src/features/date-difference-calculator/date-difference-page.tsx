@@ -179,7 +179,7 @@ const planned = [
 const faqs = [
   [
     "What is a date difference calculator?",
-    "It measures the calendar distance between two dates. ToolNest reports total days, complete weeks, calendar months and years, and a combined years-months-days duration.",
+    "It measures the calendar distance between two dates. SpiffyTool reports total days, complete weeks, calendar months and years, and a combined years-months-days duration.",
   ],
   [
     "How do I calculate the number of days between two dates?",
@@ -235,7 +235,7 @@ const faqs = [
   ],
   [
     "Is the date difference calculator free and private?",
-    "It is free and requires no registration. Calculations use browser memory without uploading or saving entered dates, although ToolNest may separately store shared theme, favorite and recent-tool preferences.",
+    "It is free and requires no registration. Calculations use browser memory without uploading or saving entered dates, although SpiffyTool may separately store shared theme, favorite and recent-tool preferences.",
   ],
 ] as const;
 
@@ -475,7 +475,7 @@ export function DateDifferenceCalculatorPage() {
             <h2>Understanding Calendar Date Calculations</h2>
             <h3>Calendar dates, not timestamps</h3>
             <p>
-              ToolNest assigns each valid date an integer day number. It does
+              SpiffyTool assigns each valid date an integer day number. It does
               not turn your input into a local midnight timestamp, so
               daylight-saving transitions cannot change a calendar-day result.
               Reversed dates return the same positive magnitude with direction

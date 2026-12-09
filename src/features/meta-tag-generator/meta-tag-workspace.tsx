@@ -24,7 +24,7 @@ const EMPTY_INPUT: MetaTagInput = {
 };
 const SAMPLE_INPUT: MetaTagInput = {
   ...EMPTY_INPUT,
-  title: "ToolNest - Free Online Tools",
+  title: "SpiffyTool - Free Online Tools",
   description:
     "Explore free online tools for developers, writers and SEO professionals.",
   websiteUrl: "https://example.com",

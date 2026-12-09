@@ -306,7 +306,7 @@ export function UrlSlugWorkspace() {
                       autoComplete="off"
                     />
                     <small id="website-url-help">
-                      Used only to preview the complete URL. ToolNest does not
+                      Used only to preview the complete URL. SpiffyTool does not
                       fetch or visit it.
                     </small>
                     {!urlValidation.valid && (

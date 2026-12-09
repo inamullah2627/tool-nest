@@ -64,7 +64,7 @@ const features: Array<[IconName, string, string]> = [
 const faqs = [
   [
     "What is a JSON formatter?",
-    "A JSON formatter parses JSON and serializes it with consistent indentation and line breaks. ToolNest can also normalize number or escape representations, and optional key sorting changes object property order.",
+    "A JSON formatter parses JSON and serializes it with consistent indentation and line breaks. SpiffyTool can also normalize number or escape representations, and optional key sorting changes object property order.",
   ],
   [
     "How do I format JSON online for free?",
@@ -84,7 +84,7 @@ const faqs = [
   ],
   [
     "Is my JSON data uploaded or stored?",
-    "The formatter processes entered JSON in a browser Web Worker. It does not send or persist that JSON; ToolNest may store recent-tool and favorite-tool IDs locally.",
+    "The formatter processes entered JSON in a browser Web Worker. It does not send or persist that JSON; SpiffyTool may store recent-tool and favorite-tool IDs locally.",
   ],
   [
     "What is the maximum JSON file size supported?",
@@ -206,7 +206,7 @@ export function JsonFormatterPage() {
             <p>
               Formatting adds whitespace for readability, minification removes
               it for compact delivery, and validation checks whether the text
-              follows JSON grammar. ToolNest validation is manual: choose
+              follows JSON grammar. SpiffyTool validation is manual: choose
               Validate JSON when you are ready to check the input. Formatting
               and minification also require valid syntax before output is
               produced. None of these actions performs JSON Schema validation or
@@ -234,7 +234,7 @@ export function JsonFormatterPage() {
               JavaScript numbers use IEEE-754 precision. This tool rejects
               integers outside the safe range, certain numbers with more than 15
               significant digits and duplicate object keys instead of silently
-              rounding or overwriting data. These are ToolNest data-safety
+              rounding or overwriting data. These are SpiffyTool data-safety
               restrictions, not additional rules in the JSON specification.
               Represent large identifiers or exact decimal text as quoted
               strings when every character must be retained.
@@ -244,7 +244,7 @@ export function JsonFormatterPage() {
               UTF-8 bytes, and nesting is limited to 256 levels. Processing runs
               in a dedicated browser Web Worker so a supported document does not
               need to be submitted to a server. The entered JSON is not
-              persisted by this formatter, although ToolNest can store
+              persisted by this formatter, although SpiffyTool can store
               recent-tool and favorite-tool identifiers locally.
             </p>
             <div className="callout">

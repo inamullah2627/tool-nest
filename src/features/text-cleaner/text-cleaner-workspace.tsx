@@ -18,7 +18,7 @@ import {
   validateTextInput,
 } from "@/lib/text/word-counter";
 
-const SAMPLE = `<h2>  Welcome   to   the ToolNest Blog!!  </h2>
+const SAMPLE = `<h2>  Welcome   to   the SpiffyTool Blog!!  </h2>
 <p>Our guides &amp; tutorials help you work faster — try them today 🚀</p>
 
    Visit https://example.com/tools for   more tips.

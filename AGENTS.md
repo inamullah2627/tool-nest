@@ -1,4 +1,4 @@
-# ToolNest contributor guide
+# SpiffyTool contributor guide
 
 - Keep route files lightweight and prefer Server Components unless interaction requires a Client Component.
 - Treat `src/data/tools.ts` as the catalog source of truth; do not duplicate tool metadata.

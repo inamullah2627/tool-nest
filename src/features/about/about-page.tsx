@@ -15,7 +15,7 @@ const categoryIcons: Record<CategoryId, IconName> = {
 };
 
 const sectionLinks = [
-  ["What ToolNest offers", "about-story"],
+  ["What SpiffyTool offers", "about-story"],
   ["Purpose", "about-mission"],
   ["Principles", "about-values"],
   ["Categories", "about-categories"],
@@ -193,9 +193,9 @@ export function AboutPage() {
             </nav>
             <div className="cg about-hero-grid">
               <div className="about-hero-copy">
-                <h1>About ToolNest</h1>
+                <h1>About SpiffyTool</h1>
                 <p className="lead">
-                  ToolNest brings practical browser-based tools together for
+                  SpiffyTool brings practical browser-based tools together for
                   everyday digital tasks. Open a utility and get to work without
                   installing software or creating an account.
                 </p>
@@ -211,7 +211,7 @@ export function AboutPage() {
               <div
                 className="about-visual-grid"
                 role="img"
-                aria-label="Sample tasks in the ToolNest toolkit"
+                aria-label="Sample tasks in the SpiffyTool toolkit"
               >
                 <HeroVisualCard category="developer" label="JSON Formatter">
                   <div className="about-code">
@@ -266,12 +266,12 @@ export function AboutPage() {
           <div className="wrap">
             <div className="ed about-story-grid">
               <div>
-                <span className="eyebrow">WHY TOOLNEST EXISTS</span>
-                <h2>What Is ToolNest?</h2>
+                <span className="eyebrow">WHY SpiffyTool EXISTS</span>
+                <h2>What Is SpiffyTool?</h2>
               </div>
               <div className="about-story-copy">
                 <p>
-                  ToolNest is an organized collection of online utilities for
+                  SpiffyTool is an organized collection of online utilities for
                   working with code, text, website metadata, images, PDFs, and
                   dates. It gives you one place to find a tool for a quick task.
                 </p>
@@ -305,7 +305,7 @@ export function AboutPage() {
                       <i />
                       <i />
                       <i />
-                      <span>ToolNest workspace</span>
+                      <span>SpiffyTool workspace</span>
                     </div>
                     <div className="about-workflow-tags">
                       {[
@@ -346,7 +346,7 @@ export function AboutPage() {
           <div className="wrap">
             <SectionHeading
               eyebrow="OUR PRINCIPLES"
-              title="Why Use ToolNest?"
+              title="Why Use SpiffyTool?"
             />
             <div className="fcg f3 about-values-grid">
               {values.map(([icon, title, description]) => (
@@ -406,7 +406,7 @@ export function AboutPage() {
           <div className="wrap">
             <SectionHeading
               eyebrow="EVERYDAY USE"
-              title="Who Can Use ToolNest?"
+              title="Who Can Use SpiffyTool?"
             />
             <div className="fcg about-audience-grid">
               {audiences.map(([color, icon, title, description]) => (
@@ -429,7 +429,7 @@ export function AboutPage() {
               <div className="ed about-privacy-grid">
                 <div>
                   <span className="eyebrow">PRIVACY BY DESIGN</span>
-                  <h2>How ToolNest Processes Your Input</h2>
+                  <h2>How SpiffyTool Processes Your Input</h2>
                   <p>
                     The current tools process supported inputs in your browser.
                     For example, Image Compressor and PDF Merger work with files
@@ -498,12 +498,12 @@ export function AboutPage() {
               <article className="tc">
                 <h3 className="about-status muted">Practical Guides</h3>
                 <p>
-                  ToolNest publishes step-by-step guides on topics such as
+                  SpiffyTool publishes step-by-step guides on topics such as
                   formatting JSON, reducing image size, and removing duplicate
                   lines.
                 </p>
                 <Link href="/blog" className="about-text-link">
-                  Browse the ToolNest guides <Icon name="arrow" size={16} />
+                  Browse the SpiffyTool guides <Icon name="arrow" size={16} />
                 </Link>
               </article>
             </div>

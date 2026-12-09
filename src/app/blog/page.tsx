@@ -12,21 +12,21 @@ const hasPublishedArticles = articles.some(
 export const metadata: Metadata = {
   title: "Blog",
   description:
-    "Read practical ToolNest guides about browser-based tools, writing, development, productivity, and SEO.",
+    "Read practical SpiffyTool guides about browser-based tools, writing, development, productivity, and SEO.",
   alternates: { canonical: "/blog" },
   openGraph: {
     type: "website",
-    title: "ToolNest Blog",
+    title: "SpiffyTool Blog",
     description:
-      "Read practical ToolNest guides about browser-based tools, writing, development, productivity, and SEO.",
+      "Read practical SpiffyTool guides about browser-based tools, writing, development, productivity, and SEO.",
     url: "/blog",
     images: [siteConfig.socialImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ToolNest Blog",
+    title: "SpiffyTool Blog",
     description:
-      "Read practical ToolNest guides about browser-based tools, writing, development, productivity, and SEO.",
+      "Read practical SpiffyTool guides about browser-based tools, writing, development, productivity, and SEO.",
     images: [siteConfig.socialImage],
   },
   robots: hasPublishedArticles

@@ -846,7 +846,7 @@ export function DateDifferenceWorkspace() {
                 rows={rows}
                 onCopy={() =>
                   copy(
-                    `${titles[1]} - ToolNest Date Difference Calculator\n${resultText}`,
+                    `${titles[1]} - SpiffyTool Date Difference Calculator\n${resultText}`,
                     "Summary copied.",
                   )
                 }

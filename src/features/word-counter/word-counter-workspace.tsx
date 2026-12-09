@@ -149,7 +149,7 @@ export function WordCounterWorkspace() {
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = "toolnest-text.txt";
+    link.download = "spiffytool-text.txt";
     link.click();
     URL.revokeObjectURL(url);
   };

@@ -6,7 +6,7 @@ export function BrandLogo({ onClick }: { onClick?: () => void }) {
       onClick={onClick}
       href="/"
       className="logo"
-      aria-label="ToolNest home"
+      aria-label="SpiffyTool home"
     >
       <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
         <defs>
@@ -34,7 +34,7 @@ export function BrandLogo({ onClick }: { onClick?: () => void }) {
           strokeLinecap="round"
         />
       </svg>
-      ToolNest
+      SpiffyTool
     </Link>
   );
 }

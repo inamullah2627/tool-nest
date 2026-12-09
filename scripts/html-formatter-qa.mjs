@@ -33,7 +33,7 @@ try {
   check(
     "SEO title",
     (await page.title()) ===
-      "HTML Formatter & Beautifier – Format HTML Online — ToolNest",
+      "HTML Formatter & Beautifier – Format HTML Online — SpiffyTool",
   );
   check(
     "meta description",

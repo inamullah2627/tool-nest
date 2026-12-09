@@ -8,7 +8,7 @@ const path = siteConfig.routes.about;
 const heading = `About ${siteConfig.name}`;
 const title = `${heading} – Our Mission & Online Tools`;
 const description =
-  "Learn about ToolNest, our mission to simplify everyday digital tasks, and our collection of free browser-based tools and practical guides.";
+  "Learn about SpiffyTool, our mission to simplify everyday digital tasks, and our collection of free browser-based tools and practical guides.";
 
 export const metadata: Metadata = {
   title: { absolute: title },

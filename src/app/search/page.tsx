@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { SearchPage } from "@/features/search/search-page";
 
 export const metadata: Metadata = {
-  title: "Search ToolNest",
-  description: "Search available ToolNest tools, categories and resources.",
+  title: "Search SpiffyTool",
+  description: "Search available SpiffyTool tools, categories and resources.",
   robots: { index: false, follow: true },
 };
 

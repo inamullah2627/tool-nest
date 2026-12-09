@@ -3,7 +3,7 @@ import { NotFoundPage } from "@/features/not-found/not-found-page";
 
 export const metadata: Metadata = {
   title: "Page Not Found",
-  description: "The requested ToolNest page could not be found.",
+  description: "The requested SpiffyTool page could not be found.",
   robots: { index: false, follow: false },
 };
 

@@ -33,8 +33,8 @@ try {
   });
   const page = await context.newPage();
   await page.goto(`${baseUrl}/search?q=json`, { waitUntil: "networkidle" });
-  await page.getByRole("combobox", { name: "Search ToolNest" }).fill("");
-  await page.getByRole("combobox", { name: "Search ToolNest" }).focus();
+  await page.getByRole("combobox", { name: "Search SpiffyTool" }).fill("");
+  await page.getByRole("combobox", { name: "Search SpiffyTool" }).focus();
   const suggestionBox = page.locator("#global-search-suggestions");
   await suggestionBox.waitFor({ state: "visible" });
   const suggestionGeometry = await page.evaluate(() => {
@@ -53,7 +53,7 @@ try {
     throw new Error("Suggestions are still clipped inside the search hero");
   if ((await suggestionBox.getByRole("button").count()) < 5)
     throw new Error("Popular search suggestions are incomplete");
-  await page.getByRole("combobox", { name: "Search ToolNest" }).fill("json");
+  await page.getByRole("combobox", { name: "Search SpiffyTool" }).fill("json");
   const robots = await page
     .locator('meta[name="robots"]')
     .evaluateAll((items) =>
@@ -70,17 +70,17 @@ try {
     (url) =>
       url.searchParams.get("type") === "tool" && !url.searchParams.has("sort"),
   );
-  await page.getByRole("combobox", { name: "Search ToolNest" }).fill("word");
+  await page.getByRole("combobox", { name: "Search SpiffyTool" }).fill("word");
   await page
-    .getByRole("combobox", { name: "Search ToolNest" })
+    .getByRole("combobox", { name: "Search SpiffyTool" })
     .press("ArrowDown");
-  await page.getByRole("combobox", { name: "Search ToolNest" }).press("Enter");
+  await page.getByRole("combobox", { name: "Search SpiffyTool" }).press("Enter");
   await page.waitForURL("**/tools/word-counter");
   await page.goto(`${baseUrl}/search`, { waitUntil: "networkidle" });
   if (!(await page.getByText("What Are You Looking For?").isVisible()))
     throw new Error("Empty query state missing");
   await page
-    .getByRole("combobox", { name: "Search ToolNest" })
+    .getByRole("combobox", { name: "Search SpiffyTool" })
     .fill("definitely-no-match");
   await page
     .getByRole("button", { name: /Search/ })

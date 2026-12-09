@@ -28,7 +28,7 @@ try {
     await page.getByRole("radio", { name: /Title Case/ }).click();
     if (
       !(await page.getByLabel("Converted text").inputValue()).includes(
-        "Welcome to Toolnest",
+        "Welcome to Spiffytool",
       )
     )
       throw new Error(`${name}: instant conversion failed`);
@@ -53,7 +53,7 @@ try {
     throw new Error("Case Converter H1 is incorrect");
   if (
     (await page.title()) !==
-    "Free Online Case Converter – Uppercase & Lowercase — ToolNest"
+    "Free Online Case Converter – Uppercase & Lowercase — SpiffyTool"
   )
     throw new Error("Case Converter metadata title is incorrect");
   if (
@@ -95,7 +95,7 @@ try {
     throw new Error("Fullscreen failed");
   await page.keyboard.press("Escape");
   await page.getByLabel("Load Sample").click();
-  if (!(await input.inputValue()).startsWith("welcome to ToolNest"))
+  if (!(await input.inputValue()).startsWith("welcome to SpiffyTool"))
     throw new Error("Load Sample failed");
   await page.getByRole("button", { name: "Reset" }).click();
   if ((await input.inputValue()) !== "")

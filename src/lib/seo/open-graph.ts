@@ -94,13 +94,13 @@ export const DEFAULT_OPEN_GRAPH_INPUT: OpenGraphInput = {
 
 export const SAMPLE_OPEN_GRAPH_INPUT: OpenGraphInput = {
   ...DEFAULT_OPEN_GRAPH_INPUT,
-  title: "ToolNest — Free Online Tools for Everyone",
+  title: "SpiffyTool — Free Online Tools for Everyone",
   description:
-    "Discover free online tools for developers, writers and SEO professionals. Simplify everyday digital tasks with ToolNest.",
+    "Discover free online tools for developers, writers and SEO professionals. Simplify everyday digital tasks with SpiffyTool.",
   url: "https://example.com/tools",
-  siteName: "ToolNest",
+  siteName: "SpiffyTool",
   imageUrl: "https://example.com/social-image.jpg",
-  imageAlt: "ToolNest online tools platform",
+  imageAlt: "SpiffyTool online tools platform",
   imageWidth: "1200",
   imageHeight: "630",
   imageType: "image/jpeg",

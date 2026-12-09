@@ -53,11 +53,11 @@ const faqs = [
   ],
   [
     "Which image formats can I compress?",
-    "ToolNest accepts static JPG, JPEG, PNG and WebP files when the browser can decode them. GIF, SVG, AVIF, HEIC, BMP and animated images are not supported by this compressor.",
+    "SpiffyTool accepts static JPG, JPEG, PNG and WebP files when the browser can decode them. GIF, SVG, AVIF, HEIC, BMP and animated images are not supported by this compressor.",
   ],
   [
     "How can I reduce image size in KB or MB?",
-    "Choose Target Size and enter a value in KB or MB. ToolNest uses 1 KB = 1,024 bytes and 1 MB = 1,048,576 bytes, then tests bounded JPG or WebP quality levels. The requested size is best effort, not guaranteed.",
+    "Choose Target Size and enter a value in KB or MB. SpiffyTool uses 1 KB = 1,024 bytes and 1 MB = 1,048,576 bytes, then tests bounded JPG or WebP quality levels. The requested size is best effort, not guaranteed.",
   ],
   [
     "Can I compress an image to 50KB?",
@@ -73,7 +73,7 @@ const faqs = [
   ],
   [
     "Why is my compressed PNG sometimes larger?",
-    "Canvas does not expose a PNG quality control or dedicated palette optimizer. A re-encoded PNG can therefore be larger than an already optimized original. With Prevent Larger Output enabled and unchanged dimensions, ToolNest retains the smaller original.",
+    "Canvas does not expose a PNG quality control or dedicated palette optimizer. A re-encoded PNG can therefore be larger than an already optimized original. With Prevent Larger Output enabled and unchanged dimensions, SpiffyTool retains the smaller original.",
   ],
   [
     "Can I compress multiple images at once?",
@@ -89,7 +89,7 @@ const faqs = [
   ],
   [
     "Does image compression remove EXIF and GPS metadata?",
-    "Browser re-encoding generally does not retain original EXIF, GPS or embedded color-profile metadata. If ToolNest retains an already optimized original unchanged, its original metadata may remain.",
+    "Browser re-encoding generally does not retain original EXIF, GPS or embedded color-profile metadata. If SpiffyTool retains an already optimized original unchanged, its original metadata may remain.",
   ],
   [
     "Does the compressor preserve transparent backgrounds?",
@@ -101,11 +101,11 @@ const faqs = [
   ],
   [
     "Are my images uploaded to a server?",
-    "No image-processing request is sent to a ToolNest server or external compression API. Files and generated previews remain in the current browser page, while shared preferences such as theme or recent-tool IDs may use local storage.",
+    "No image-processing request is sent to a SpiffyTool server or external compression API. Files and generated previews remain in the current browser page, while shared preferences such as theme or recent-tool IDs may use local storage.",
   ],
   [
     "How do I download compressed images as a ZIP file?",
-    "Compress at least two images, then select Download All as ZIP. ToolNest creates a local ZIP with collision-safe flat filenames; individual downloads remain available as well.",
+    "Compress at least two images, then select Download All as ZIP. SpiffyTool creates a local ZIP with collision-safe flat filenames; individual downloads remain available as well.",
   ],
 ] as const;
 
@@ -230,7 +230,7 @@ export function ImageCompressorPage() {
             <h2>Reduce Image Size in KB or MB</h2>
             <p>
               Target Size mode is useful when a form, email service or content
-              system has a file-size limit. ToolNest interprets one KB as 1,024
+              system has a file-size limit. SpiffyTool interprets one KB as 1,024
               bytes and one MB as 1,048,576 bytes. For JPG and WebP output, it
               measures a bounded set of browser-encoded candidates and returns
               the highest attempted quality that meets the target. If none fit,
@@ -242,7 +242,7 @@ export function ImageCompressorPage() {
               guarantee. Detailed photographs, text-heavy screenshots and large
               dimensions can remain above the limit even at 10% quality. Reduce
               the width and height deliberately when a smaller pixel count is
-              acceptable. ToolNest never changes dimensions automatically to
+              acceptable. SpiffyTool never changes dimensions automatically to
               force a target.
             </p>
             <p>
@@ -349,7 +349,7 @@ export function ImageCompressorPage() {
             <h3>PNG behavior</h3>
             <p>
               Canvas exposes no PNG quality control or palette optimizer.
-              ToolNest re-encodes decoded pixels and retains the original when a
+              SpiffyTool re-encodes decoded pixels and retains the original when a
               same-size PNG would become larger. Unchanged decoded pixels do not
               mean the original file structure, metadata or color profile is
               preserved; resizing also changes the pixels.
@@ -366,7 +366,7 @@ export function ImageCompressorPage() {
             <p>
               Files are processed sequentially with decoded dimension limits.
               Object URLs and decoded image resources are released when no
-              longer needed. ToolNest does not send, fetch or persist image
+              longer needed. SpiffyTool does not send, fetch or persist image
               data.
             </p>
             <div className="callout">

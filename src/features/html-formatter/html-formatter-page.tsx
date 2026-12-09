@@ -201,7 +201,7 @@ export function HtmlFormatterPage() {
             <p>
               Beautification and pretty printing add whitespace for people.
               Minification removes eligible whitespace to make delivery files
-              smaller. ToolNest uses conservative settings that retain comments,
+              smaller. SpiffyTool uses conservative settings that retain comments,
               attribute quotes, empty attributes, optional tags, attribute and
               class order, and encoded entities. These choices reduce risk but
               cannot guarantee identical behavior for every document.

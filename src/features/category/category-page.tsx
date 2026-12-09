@@ -569,7 +569,7 @@ function CategoryPreview({ kind }: { kind: CategoryConfigPreview }) {
         <div className={`category-preview preview-${kind}`}>
           {kind === "code" && (
             <pre>
-              <code>{`{\n  "name": "toolnest",\n  "tools": ["json", "html"],\n  "minify": true,\n  "indent": 2\n}`}</code>
+              <code>{`{\n  "name": "SpiffyTool",\n  "tools": ["json", "html"],\n  "minify": true,\n  "indent": 2\n}`}</code>
             </pre>
           )}
           {kind === "text" && (

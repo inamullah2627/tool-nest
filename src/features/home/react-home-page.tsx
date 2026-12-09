@@ -47,11 +47,11 @@ const homeCategoryDescriptions: Record<CategoryId, string> = {
 
 const faqs = [
   [
-    "What is ToolNest?",
-    "ToolNest is a collection of free browser-based online tools for code, text, SEO, images, PDFs, and date calculations.",
+    "What is SpiffyTool?",
+    "SpiffyTool is a collection of free browser-based online tools for code, text, SEO, images, PDFs, and date calculations.",
   ],
   [
-    "Are ToolNest tools free to use?",
+    "Are SpiffyTool tools free to use?",
     "Yes. You can use all currently available tools without paying for a subscription.",
   ],
   [
@@ -71,12 +71,12 @@ const faqs = [
     "Yes. Limits vary with the tool, input format, and browser resources. Open the tool you want to use for its supported formats, file sizes, and any batch limits.",
   ],
   [
-    "Can I use ToolNest on my phone?",
-    "Yes. ToolNest works in browsers on phones, tablets, and computers. Processing large files may depend on the memory available on your device and your browser's capabilities.",
+    "Can I use SpiffyTool on my phone?",
+    "Yes. SpiffyTool works in browsers on phones, tablets, and computers. Processing large files may depend on the memory available on your device and your browser's capabilities.",
   ],
   [
     "Do I need to install any software?",
-    "No. Open ToolNest in a supported browser to use the tools without installing a separate app or extension.",
+    "No. Open SpiffyTool in a supported browser to use the tools without installing a separate app or extension.",
   ],
 ] as const;
 
@@ -366,7 +366,7 @@ export function ReactHomePage({ guides }: { guides: ReactNode }) {
               <span className="gt">for Everyday Tasks</span>
             </h1>
             <p className="lead">
-              ToolNest brings free online tools together in one place. Format
+              SpiffyTool brings free online tools together in one place. Format
               code, clean up text, create SEO tags, compress images, merge PDF
               files, and calculate the time between dates directly in your
               browser.
@@ -519,7 +519,7 @@ export function ReactHomePage({ guides }: { guides: ReactNode }) {
         <section id="about">
           <div className="wrap">
             <div className="sh">
-              <h2>Why Use ToolNest?</h2>
+              <h2>Why Use SpiffyTool?</h2>
             </div>
             <div className="fx">
               {[
@@ -558,7 +558,7 @@ export function ReactHomePage({ guides }: { guides: ReactNode }) {
         <section id="how" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <div className="sh c">
-              <h2>How to Use ToolNest</h2>
+              <h2>How to Use SpiffyTool</h2>
             </div>
             <div className="steps">
               {[
@@ -624,7 +624,7 @@ export function ReactHomePage({ guides }: { guides: ReactNode }) {
             <div className="cta">
               <h2>Find the Right Tool for Your Next Task</h2>
               <p>
-                Explore ToolNest&apos;s collection of free online tools and
+                Explore SpiffyTool&apos;s collection of free online tools and
                 choose the utility that fits your task.
               </p>
               <Link href="/tools" className="btn w">

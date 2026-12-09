@@ -9,7 +9,7 @@ export function TermsAndConditionsPage() {
     <LegalPageLayout
       title="Terms & Conditions"
       label="LEGAL INFORMATION"
-      description="Please review these draft terms for the proposed rules, responsibilities and limitations associated with using ToolNest."
+      description="Please review these draft terms for the proposed rules, responsibilities and limitations associated with using SpiffyTool."
       icon="file"
       updated="Draft — not finalized"
       draftNotice={

@@ -5,23 +5,23 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { buildBreadcrumbSchema } from "@/lib/seo/structured-data";
 
 export const metadata: Metadata = {
-  title: "Contact ToolNest",
+  title: "Contact SpiffyTool",
   description:
-    "Contact ToolNest with a general question, tool suggestion, bug report, feature request or privacy concern.",
+    "Contact SpiffyTool with a general question, tool suggestion, bug report, feature request or privacy concern.",
   alternates: { canonical: "/contact" },
   openGraph: {
-    title: "Contact ToolNest",
+    title: "Contact SpiffyTool",
     description:
-      "Share questions, suggestions and product feedback with ToolNest.",
+      "Share questions, suggestions and product feedback with SpiffyTool.",
     url: "/contact",
     type: "website",
     images: [siteConfig.socialImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Contact ToolNest",
+    title: "Contact SpiffyTool",
     description:
-      "Share questions, suggestions and product feedback with ToolNest.",
+      "Share questions, suggestions and product feedback with SpiffyTool.",
     images: [siteConfig.socialImage],
   },
 };

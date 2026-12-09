@@ -76,7 +76,7 @@ const faqs = [
   ],
   [
     "Is this Open Graph generator free?",
-    "Yes. The ToolNest generator can be used without payment or an account.",
+    "Yes. The SpiffyTool generator can be used without payment or an account.",
   ],
   [
     "What are the essential Open Graph tags?",

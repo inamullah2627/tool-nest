@@ -30,7 +30,7 @@ check("one H1", (await page.locator("h1").count()) === 1);
 check(
   "SEO title",
   (await page.title()) ===
-    "JSON Formatter & Validator – Beautify JSON Online — ToolNest",
+    "JSON Formatter & Validator – Beautify JSON Online — SpiffyTool",
 );
 check(
   "meta description",

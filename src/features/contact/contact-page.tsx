@@ -41,7 +41,7 @@ const purposes: Array<[IconName, string, string, string, InquiryType, string]> =
     [
       "msg",
       "General Questions",
-      "Have questions about ToolNest or how our tools work?",
+      "Have questions about SpiffyTool or how our tools work?",
       "Ask a Question",
       "general-inquiry",
       "#4F46E5",
@@ -65,7 +65,7 @@ const purposes: Array<[IconName, string, string, string, InquiryType, string]> =
     [
       "shieldCheck",
       "Privacy Concerns",
-      "Have questions about how ToolNest handles your information?",
+      "Have questions about how SpiffyTool handles your information?",
       "Contact Us",
       "privacy-concern",
       "#059669",
@@ -74,11 +74,11 @@ const purposes: Array<[IconName, string, string, string, InquiryType, string]> =
 
 const faqs = [
   [
-    "Is ToolNest free to use?",
-    "Yes. ToolNest is free to use, and no subscription is required.",
+    "Is SpiffyTool free to use?",
+    "Yes. SpiffyTool is free to use, and no subscription is required.",
   ],
   [
-    "Do I need an account to use ToolNest?",
+    "Do I need an account to use SpiffyTool?",
     "No. You can use the tools without creating an account.",
   ],
   [
@@ -90,8 +90,8 @@ const faqs = [
     "Choose Report a Bug, select the relevant tool and describe what happened, what you expected and the browser or device you used.",
   ],
   [
-    "Does ToolNest store contact information?",
-    "When you send a message, ToolNest handles your contact details and message by email so we can review and respond to your inquiry.",
+    "Does SpiffyTool store contact information?",
+    "When you send a message, SpiffyTool handles your contact details and message by email so we can review and respond to your inquiry.",
   ],
   [
     "Can I request a feature for an existing tool?",
@@ -245,7 +245,7 @@ export function ContactPage() {
             <h1>We&apos;d Love to Hear From You</h1>
             <p className="lead">
               Have a question, found a bug or have an idea for a new tool? Share
-              your feedback and help us make ToolNest better.
+              your feedback and help us make SpiffyTool better.
             </p>
           </div>
         </section>
@@ -486,7 +486,7 @@ export function ContactPage() {
                     ["grid", "Explore All Tools", "/tools"],
                     ["layers", "Browse Tool Categories", "/#categories"],
                     ["file", "Read Our Blog", "/blog"],
-                    ["user", "Learn About ToolNest", "/about"],
+                    ["user", "Learn About SpiffyTool", "/about"],
                   ].map(([icon, label, href]) => (
                     <Link key={label} href={href} className="contact-resource">
                       <span>
@@ -541,10 +541,10 @@ export function ContactPage() {
                   <Icon name="heart" size={26} />
                 </span>
                 <div>
-                  <h2>Your Feedback Makes ToolNest Better</h2>
+                  <h2>Your Feedback Makes SpiffyTool Better</h2>
                   <p>
                     Every suggestion, bug report and piece of feedback helps us
-                    understand what users need and improve the ToolNest
+                    understand what users need and improve the SpiffyTool
                     experience.
                   </p>
                 </div>

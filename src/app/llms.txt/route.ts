@@ -21,7 +21,7 @@ export function GET() {
     "## Main pages",
     "",
     link("Tool catalog", siteConfig.routes.tools, "Browse tools by category."),
-    link("About ToolNest", siteConfig.routes.about),
+    link("About SpiffyTool", siteConfig.routes.about),
     "",
     "## Tool categories",
     "",

@@ -44,7 +44,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     heading: "Free Online Developer Tools",
     lead: "Format and validate JSON, beautify HTML, or minify CSS directly in your browser. These free developer tools work without an account, so you can open the utility you need and get back to your code.",
     seo: {
-      title: "Free Online Developer Tools – Code Utilities — ToolNest",
+      title: "Free Online Developer Tools – Code Utilities — SpiffyTool",
       description:
         "Use free online developer tools to format and validate JSON, beautify HTML and minify CSS. Browser-based code utilities with no signup required.",
     },
@@ -119,16 +119,16 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     faqHeading: "Developer Tools FAQs",
     faqs: [
       [
-        "What developer tools are available on ToolNest?",
+        "What developer tools are available on SpiffyTool?",
         "You can format and validate JSON, beautify HTML, and minify CSS. The directory marks planned utilities as Coming Soon.",
       ],
       [
-        "Are ToolNest developer tools free to use?",
+        "Are SpiffyTool developer tools free to use?",
         "Yes. You can use the available utilities for free without signing up.",
       ],
       [
         "Is my code processed in my browser?",
-        "Yes. JSON, HTML, and CSS inputs are processed in browser memory. ToolNest can separately save your favorite and recent tool IDs on your device.",
+        "Yes. JSON, HTML, and CSS inputs are processed in browser memory. SpiffyTool can separately save your favorite and recent tool IDs on your device.",
       ],
       [
         "What is the difference between code formatting and minification?",
@@ -141,7 +141,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     ],
     ctaHeading: "Explore More Free Online Tools",
     ctaText:
-      "Browse the full ToolNest directory for text, SEO, and other utilities, or suggest a tool for a task you handle often.",
+      "Browse the full SpiffyTool directory for text, SEO, and other utilities, or suggest a tool for a task you handle often.",
   },
   text: {
     slug: "text",
@@ -149,7 +149,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     heading: "Free Online Text Tools",
     lead: "Check your word count, fix capitalization, remove repeated lines or clean up copied text. Choose the right utility for your task and work directly in your browser.",
     seo: {
-      title: "Free Online Text Tools – Count, Format & Clean — ToolNest",
+      title: "Free Online Text Tools – Count, Format & Clean — SpiffyTool",
       socialTitle: "Free Online Text Tools – Count, Format & Clean",
       description:
         "Count words, convert letter case, remove duplicate lines and clean messy text with free online text tools. No downloads or signup required.",
@@ -200,7 +200,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Use the available text utilities without installing additional software.",
       ],
     ],
-    stepsHeading: "How to Use ToolNest Text Tools",
+    stepsHeading: "How to Use SpiffyTool Text Tools",
     steps: [
       [
         "cursor",
@@ -260,7 +260,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       ],
       [
         "Prepare Placeholder Text for Design Projects",
-        "Placeholder text helps designers evaluate layouts before final content is ready. A Lorem Ipsum Generator is planned for ToolNest and will appear in this category when it becomes available.",
+        "Placeholder text helps designers evaluate layouts before final content is ready. A Lorem Ipsum Generator is planned for SpiffyTool and will appear in this category when it becomes available.",
       ],
     ],
     callout:
@@ -272,7 +272,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Online text tools are utilities for tasks such as counting words, changing capitalization, removing repeated lines and cleaning copied text. Each tool focuses on a specific task without requiring a full document editor.",
       ],
       [
-        "Are ToolNest text tools free to use?",
+        "Are SpiffyTool text tools free to use?",
         "Yes. The four currently available text tools are free to use and do not require an account.",
       ],
       [
@@ -280,7 +280,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Text Cleaner handles several cleanup tasks, including unwanted spaces and line breaks. Remove Duplicate Lines is designed specifically for repeated lines and provides additional matching, sorting and output options.",
       ],
       [
-        "Do ToolNest text tools process text in the browser?",
+        "Do SpiffyTool text tools process text in the browser?",
         "Yes. The four available text utilities perform their text processing directly in your browser.",
       ],
       [
@@ -290,7 +290,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     ],
     ctaHeading: "Find More Tools for Your Next Task",
     ctaText:
-      "Explore ToolNest's other utilities for working with images, PDFs, code and everyday calculations. If a tool you need is missing, tell us what you would like to see.",
+      "Explore SpiffyTool's other utilities for working with images, PDFs, code and everyday calculations. If a tool you need is missing, tell us what you would like to see.",
   },
   seo: {
     slug: "seo",
@@ -298,7 +298,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     heading: "Free Online SEO Tools",
     lead: "Generate search metadata, prepare social sharing tags and create clean URL slugs for your website. Choose the right utility for your publishing task and work directly in your browser.",
     seo: {
-      title: "Free Online SEO Tools – Tags & URL Slugs — ToolNest",
+      title: "Free Online SEO Tools – Tags & URL Slugs — SpiffyTool",
       description:
         "Generate meta tags, Open Graph tags and clean URL slugs with free online SEO tools. Prepare website metadata without downloads or signup.",
       socialTitle: "Free Online SEO Tools – Tags & URL Slugs",
@@ -347,7 +347,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Use the available generators without installing software or creating an account.",
       ],
     ],
-    stepsHeading: "How to Use ToolNest SEO Tools",
+    stepsHeading: "How to Use SpiffyTool SEO Tools",
     steps: [
       [
         "cursor",
@@ -423,7 +423,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
             "Keyword frequency can help you identify repeated words in your content, but it does not determine content quality or guarantee higher rankings.",
           ],
           [
-            "The dedicated Keyword Density Checker is planned for ToolNest. In the meantime, the ",
+            "The dedicated Keyword Density Checker is planned for SpiffyTool. In the meantime, the ",
             { href: "/tools/word-counter", label: "Word Counter" },
             " provides basic single-word frequency statistics.",
           ],
@@ -447,10 +447,10 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     faqs: [
       [
         "What are free online SEO tools?",
-        "Free online SEO tools are utilities that help with specific search optimization and website publishing tasks. ToolNest currently offers tools for generating HTML metadata, social sharing tags and URL slugs.",
+        "Free online SEO tools are utilities that help with specific search optimization and website publishing tasks. SpiffyTool currently offers tools for generating HTML metadata, social sharing tags and URL slugs.",
       ],
       [
-        "Are ToolNest SEO tools free to use?",
+        "Are SpiffyTool SEO tools free to use?",
         "Yes. The currently available SEO tools are free to use and do not require an account or software installation.",
       ],
       [
@@ -472,7 +472,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     ],
     ctaHeading: "Find More Tools for Your Website",
     ctaText:
-      "Explore ToolNest's other free utilities for formatting code, editing text, preparing images and handling everyday digital tasks. If a tool you need is missing, tell us what you would like to see.",
+      "Explore SpiffyTool's other free utilities for formatting code, editing text, preparing images and handling everyday digital tasks. If a tool you need is missing, tell us what you would like to see.",
   },
   image: {
     slug: "image",
@@ -480,9 +480,9 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     heading: "Free Online Image Tools",
     lead: "Compress image files, adjust pixel dimensions and convert between JPG, PNG and WebP. Get started with Image Compressor, our browser-based tool for all three tasks.",
     seo: {
-      title: "Free Online Image Tools – Compress, Resize & Convert — ToolNest",
+      title: "Free Online Image Tools – Compress, Resize & Convert — SpiffyTool",
       description:
-        "Compress, resize and convert JPG, PNG and WebP images with ToolNest's free online image tools. Process files in your browser without registration.",
+        "Compress, resize and convert JPG, PNG and WebP images with SpiffyTool's free online image tools. Process files in your browser without registration.",
       socialTitle: "Free Online Image Tools – Compress, Resize & Convert",
     },
     button: "Browse Image Tools",
@@ -519,7 +519,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Process selected image files locally without sending them to a compression API or installing additional software.",
       ],
     ],
-    stepsHeading: "How to Use ToolNest Image Tools",
+    stepsHeading: "How to Use SpiffyTool Image Tools",
     steps: [
       [
         "upload",
@@ -609,10 +609,10 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     faqs: [
       [
         "What are free online image tools?",
-        "Free online image tools are browser-accessible utilities for tasks such as reducing file size, resizing images and converting image formats. ToolNest currently provides these three workflows through its Image Compressor.",
+        "Free online image tools are browser-accessible utilities for tasks such as reducing file size, resizing images and converting image formats. SpiffyTool currently provides these three workflows through its Image Compressor.",
       ],
       [
-        "Which image formats does ToolNest support?",
+        "Which image formats does SpiffyTool support?",
         "Image Compressor accepts static JPG, JPEG, PNG and WebP images and can export them as JPG, PNG or WebP. Available encoding options depend on browser support. GIF and animated image processing are not supported.",
       ],
       [
@@ -638,20 +638,20 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     ],
     ctaHeading: "Find More Free Online Tools",
     ctaText:
-      "Explore ToolNest's other utilities for working with text, code, PDFs and everyday calculations. If you need another image utility, tell us what you would like to see.",
+      "Explore SpiffyTool's other utilities for working with text, code, PDFs and everyday calculations. If you need another image utility, tell us what you would like to see.",
   },
   pdf: {
     slug: "pdf",
     label: "BROWSER-BASED PDF UTILITIES",
     heading: "Free Online PDF Tools",
-    lead: "Working with several PDF documents shouldn't require complicated software. ToolNest offers a free, browser-based PDF Merger that lets you combine files, choose the pages you need, and arrange documents before downloading a single PDF.",
+    lead: "Working with several PDF documents shouldn't require complicated software. SpiffyTool offers a free, browser-based PDF Merger that lets you combine files, choose the pages you need, and arrange documents before downloading a single PDF.",
     leadDetail:
       "PDF Merger is currently available, with more PDF utilities planned for future releases.",
     browserLabel: "Browser-Based Processing",
     seo: {
-      title: "Free Online PDF Tools – Merge PDFs | ToolNest",
+      title: "Free Online PDF Tools – Merge PDFs | SpiffyTool",
       description:
-        "Explore free online PDF tools at ToolNest. Merge PDF files, select page ranges, reorder documents, and download your combined PDF directly in your browser.",
+        "Explore free online PDF tools at SpiffyTool. Merge PDF files, select page ranges, reorder documents, and download your combined PDF directly in your browser.",
     },
     button: "Browse PDF Tools",
     comingSoon: false,
@@ -664,7 +664,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       "pdf-merger":
         "Join PDF files, reorder documents, select page ranges, and rotate selected pages from each source, then combine them in your browser.",
     },
-    featuresHeading: "Why Use ToolNest PDF Tools?",
+    featuresHeading: "Why Use SpiffyTool PDF Tools?",
     features: [
       [
         "file",
@@ -714,7 +714,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
             "Sometimes you need to combine several documents without including every page. For example, you might want to attach selected invoices to a report or bring together relevant pages from different study materials.",
           ],
           [
-            "ToolNest's ",
+            "SpiffyTool's ",
             { href: "/tools/pdf-merger", label: "PDF Merger" },
             " lets you include complete files, individual pages, odd or even pages, and custom page ranges. You can also change the order of your source documents before creating the final PDF.",
           ],
@@ -730,7 +730,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
             "A page organizer focuses on arranging pages within a document. PDF compression, on the other hand, aims to reduce file size. Choosing the right utility depends on what you want your final document to look like.",
           ],
           [
-            "PDF Merger is currently available on ToolNest. Dedicated splitting, compression, conversion, and page organization tools are planned.",
+            "PDF Merger is currently available on SpiffyTool. Dedicated splitting, compression, conversion, and page organization tools are planned.",
           ],
         ],
       ],
@@ -764,7 +764,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Online PDF tools help you perform document-related tasks through a web browser. Depending on the utility, these tasks may include merging, splitting, compressing, converting, or organizing PDF files.",
       ],
       [
-        "Are ToolNest PDF tools free to use?",
+        "Are SpiffyTool PDF tools free to use?",
         "The currently available PDF Merger is free to use. You do not need to create an account or install additional software to merge and download your documents.",
       ],
       [
@@ -794,17 +794,17 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     ],
     ctaHeading: "Make Everyday PDF Tasks Simpler",
     ctaText:
-      "Start with PDF Merger to bring your documents together, or explore other ToolNest utilities for your everyday work.",
+      "Start with PDF Merger to bring your documents together, or explore other SpiffyTool utilities for your everyday work.",
   },
   calculators: {
     slug: "calculators",
     label: "EVERYDAY CALCULATION TOOLKIT",
     heading: "Free Online Calculators",
-    lead: "Calculate the time between dates, find future or past dates, and count business days with ToolNest's browser-based Date Difference Calculator. More everyday calculators are planned.",
+    lead: "Calculate the time between dates, find future or past dates, and count business days with SpiffyTool's browser-based Date Difference Calculator. More everyday calculators are planned.",
     seo: {
-      title: "Free Online Calculators – Date & Business Days — ToolNest",
+      title: "Free Online Calculators – Date & Business Days — SpiffyTool",
       description:
-        "Explore free online calculators at ToolNest. Count days between dates, add or subtract calendar periods, and calculate business days in your browser.",
+        "Explore free online calculators at SpiffyTool. Count days between dates, add or subtract calendar periods, and calculate business days in your browser.",
       socialTitle: "Free Online Calculators – Date & Business Days",
     },
     button: "Browse Calculators",
@@ -847,7 +847,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Use the available calculator without installing additional software or creating an account.",
       ],
     ],
-    stepsHeading: "How to Use ToolNest Calculators",
+    stepsHeading: "How to Use SpiffyTool Calculators",
     steps: [
       [
         "cursor",
@@ -867,7 +867,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     ],
     educationHeading: "Choose the Right Calculator for Your Task",
     educationIntro:
-      "Online calculators can simplify everyday tasks that would otherwise require manual calculations. ToolNest currently focuses on calendar-based calculations through its Date Difference Calculator, with additional calculator tools planned for future releases.",
+      "Online calculators can simplify everyday tasks that would otherwise require manual calculations. SpiffyTool currently focuses on calendar-based calculations through its Date Difference Calculator, with additional calculator tools planned for future releases.",
     education: [
       [
         "Calculate the Number of Days Between Two Dates",
@@ -912,7 +912,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
             "A standard Monday-to-Friday schedule excludes weekends, but not every organization follows the same working week.",
           ],
           [
-            "ToolNest lets you select working weekdays and manually enter holidays to exclude from your calculation. National and regional holidays are not automatically loaded, so check that your holiday list is complete before relying on the result.",
+            "SpiffyTool lets you select working weekdays and manually enter holidays to exclude from your calculation. National and regional holidays are not automatically loaded, so check that your holiday list is complete before relying on the result.",
           ],
         ],
       ],
@@ -938,14 +938,14 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     faqs: [
       [
         "What are free online calculators?",
-        "Free online calculators are browser-accessible utilities that help you perform specific calculations without installing software. ToolNest currently offers date differences, date arithmetic and business-day calculations through its Date Difference Calculator.",
+        "Free online calculators are browser-accessible utilities that help you perform specific calculations without installing software. SpiffyTool currently offers date differences, date arithmetic and business-day calculations through its Date Difference Calculator.",
       ],
       [
-        "Are ToolNest calculators free to use?",
+        "Are SpiffyTool calculators free to use?",
         "Yes. The currently available calculator is free to use and does not require registration or a software download.",
       ],
       [
-        "Which calculators are currently available on ToolNest?",
+        "Which calculators are currently available on SpiffyTool?",
         "Date Difference Calculator is currently available. It includes three modes for measuring date differences, adding or subtracting calendar periods, and counting business days. Additional calculators are planned.",
       ],
       [
@@ -971,6 +971,6 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     ],
     ctaHeading: "Discover More Free Online Tools",
     ctaText:
-      "Explore ToolNest's utilities for working with text, code, images and PDF files. If there is another calculator you would find useful, tell us what you would like to see.",
+      "Explore SpiffyTool's utilities for working with text, code, images and PDF files. If there is another calculator you would find useful, tell us what you would like to see.",
   },
 };

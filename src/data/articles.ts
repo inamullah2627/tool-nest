@@ -60,9 +60,9 @@ export interface Article {
 }
 
 const compactJson =
-  '{"name":"ToolNest","type":"tools","free":true,"tags":["json","dev"],"links":{"home":"/","blog":"/blog"}}';
+  '{"name":"SpiffyTool","type":"tools","free":true,"tags":["json","dev"],"links":{"home":"/","blog":"/blog"}}';
 const formattedJson = `{
-  "name": "ToolNest",
+  "name": "SpiffyTool",
   "type": "tools",
   "free": true,
   "tags": [
@@ -167,9 +167,9 @@ const jsonArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "If VS Code is unavailable, or you want a quick formatting and validation check, the ToolNest ",
+      "If VS Code is unavailable, or you want a quick formatting and validation check, the SpiffyTool ",
       { type: "tool-link", text: "JSON Formatter", toolId: "json-formatter" },
-      " runs entirely in your browser. No JSON is uploaded to ToolNest.",
+      " runs entirely in your browser. No JSON is uploaded to SpiffyTool.",
     ],
   },
   {
@@ -238,7 +238,7 @@ const jsonArticleContent: ArticleBlock[] = [
     type: "code",
     language: "json",
     label: "JSON · invalid",
-    code: '{\n  "name": "ToolNest"\n  "free": true\n}',
+    code: '{\n  "name": "SpiffyTool"\n  "free": true\n}',
   },
   { type: "heading", level: 3, text: "Trailing commas" },
   {
@@ -264,7 +264,7 @@ const jsonArticleContent: ArticleBlock[] = [
     type: "code",
     language: "json",
     label: "JSON · invalid",
-    code: '{\n  name: "ToolNest"\n}',
+    code: '{\n  name: "SpiffyTool"\n}',
   },
   { type: "heading", level: 3, text: "Missing brackets" },
   {
@@ -290,7 +290,7 @@ const jsonArticleContent: ArticleBlock[] = [
     type: "code",
     language: "json",
     label: "JSON · invalid",
-    code: "{\n  'name': \"ToolNest\"\n}",
+    code: "{\n  'name': \"SpiffyTool\"\n}",
   },
   { type: "heading", level: 2, text: "JSON Formatting vs. Minification" },
   {
@@ -466,7 +466,7 @@ const wordsToPagesArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "Page count is useful for planning, but word count is the accurate measure when an assignment or client specifies a limit. The ToolNest ",
+      "Page count is useful for planning, but word count is the accurate measure when an assignment or client specifies a limit. The SpiffyTool ",
       { type: "tool-link", text: "Word Counter", toolId: "word-counter" },
       " counts words, characters, sentences, paragraphs, and estimated reading time directly in your browser.",
     ],
@@ -475,7 +475,7 @@ const wordsToPagesArticleContent: ArticleBlock[] = [
     type: "list",
     ordered: true,
     items: [
-      ["Open the ToolNest Word Counter."],
+      ["Open the SpiffyTool Word Counter."],
       ["Paste or type your draft into the text area."],
       ["Review the live word and character totals."],
       ["Edit the draft until it meets the required length."],
@@ -667,7 +667,7 @@ const robotsTxtArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "A generator can help assemble common directives and reduce typing mistakes. ToolNest lists a Robots.txt Generator in its SEO catalog, but its processing interface is still coming soon. Until it is operational, create and review the plain-text file manually using the examples above.",
+      "A generator can help assemble common directives and reduce typing mistakes. SpiffyTool lists a Robots.txt Generator in its SEO catalog, but its processing interface is still coming soon. Until it is operational, create and review the plain-text file manually using the examples above.",
     ],
   },
   { type: "tool-cta", toolId: "robots-txt-generator" },
@@ -810,7 +810,7 @@ const removeDuplicateLinesArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "An online cleaner is convenient for ordinary non-sensitive lists because it avoids formulas and scripts. ToolNest's Remove Duplicate Lines tool is operational and processes plain-text lists locally in your browser with controls for matching, occurrence retention, output modes, and sorting.",
+      "An online cleaner is convenient for ordinary non-sensitive lists because it avoids formulas and scripts. SpiffyTool's Remove Duplicate Lines tool is operational and processes plain-text lists locally in your browser with controls for matching, occurrence retention, output modes, and sorting.",
     ],
   },
   { type: "tool-cta", toolId: "remove-duplicate-lines" },
@@ -1076,7 +1076,7 @@ const reduceImageSizeArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "ToolNest's operational Image Compressor handles static JPG, PNG, and WebP files locally in your browser. You can adjust JPG or WebP quality, request a best-effort target size, resize images, process up to 20 files, and compare measured results before downloading. Browser re-encoding generally does not retain original EXIF or GPS metadata, while an unchanged original retained because it is smaller may keep that metadata.",
+      "SpiffyTool's operational Image Compressor handles static JPG, PNG, and WebP files locally in your browser. You can adjust JPG or WebP quality, request a best-effort target size, resize images, process up to 20 files, and compare measured results before downloading. Browser re-encoding generally does not retain original EXIF or GPS metadata, while an unchanged original retained because it is smaller may keep that metadata.",
     ],
   },
   { type: "tool-cta", toolId: "image-compressor" },
@@ -1146,7 +1146,7 @@ export const articles: Article[] = [
     featuredImage: "/blog/how-to-format-json-in-vscode.png",
     featuredImageAlt:
       "A code editor transforming compact JSON into clean, indented JSON",
-    author: "ToolNest Editorial",
+    author: "SpiffyTool Editorial",
     publishedAt: "2026-11-26",
     readingMinutes: 7,
     featured: true,
@@ -1175,7 +1175,7 @@ export const articles: Article[] = [
       "Both change only whitespace, but they serve different goals. See when readable JSON beats compact JSON, and the reverse.",
     category: "developer",
     cover: "minify",
-    author: "ToolNest Editorial",
+    author: "SpiffyTool Editorial",
     publishedAt: "2026-10-14",
     readingMinutes: 5,
     featured: false,
@@ -1190,7 +1190,7 @@ export const articles: Article[] = [
       "Trailing commas, single quotes and unquoted keys trip up almost everyone. Learn to spot each error and fix it quickly.",
     category: "tutorials",
     cover: "errors",
-    author: "ToolNest Editorial",
+    author: "SpiffyTool Editorial",
     publishedAt: "2026-10-07",
     readingMinutes: 6,
     featured: false,
@@ -1208,7 +1208,7 @@ export const articles: Article[] = [
     featuredImage: "/blog/how-many-pages-is-1000-words.png",
     featuredImageAlt:
       "A writing desk comparing 1,000 words as two single-spaced pages and four double-spaced pages",
-    author: "ToolNest Editorial",
+    author: "SpiffyTool Editorial",
     publishedAt: "2026-11-25",
     readingMinutes: 6,
     featured: false,
@@ -1236,7 +1236,7 @@ export const articles: Article[] = [
     featuredImage: "/blog/how-to-create-robots-txt-file.png",
     featuredImageAlt:
       "A robots.txt document directing a crawler toward allowed and blocked website sections",
-    author: "ToolNest Editorial",
+    author: "SpiffyTool Editorial",
     publishedAt: "2026-11-24",
     readingMinutes: 8,
     featured: false,
@@ -1261,7 +1261,7 @@ export const articles: Article[] = [
       "What a canonical URL is, when duplicate addresses cause trouble and how to point search engines to the right one.",
     category: "seo",
     cover: "canonical",
-    author: "ToolNest Editorial",
+    author: "SpiffyTool Editorial",
     publishedAt: "2026-09-15",
     readingMinutes: 5,
     featured: false,
@@ -1276,7 +1276,7 @@ export const articles: Article[] = [
       "A short, practical list of browser-based utilities for formatting, encoding and cleaning up code.",
     category: "developer",
     cover: "tools",
-    author: "ToolNest Editorial",
+    author: "SpiffyTool Editorial",
     publishedAt: "2026-09-08",
     readingMinutes: 6,
     featured: false,
@@ -1291,7 +1291,7 @@ export const articles: Article[] = [
       "Use word counts, reading time and keyword frequency to tighten drafts without losing your voice.",
     category: "writing",
     cover: "writing",
-    author: "ToolNest Editorial",
+    author: "SpiffyTool Editorial",
     publishedAt: "2026-09-01",
     readingMinutes: 5,
     featured: false,
@@ -1310,7 +1310,7 @@ export const articles: Article[] = [
     featuredImage: "/blog/how-to-reduce-image-size-in-kb.png",
     featuredImageAlt:
       "A large 2.4 MB landscape image compressed into a visually identical 200 KB image",
-    author: "ToolNest Editorial",
+    author: "SpiffyTool Editorial",
     publishedAt: "2026-11-22",
     readingMinutes: 8,
     featured: false,
@@ -1337,7 +1337,7 @@ export const articles: Article[] = [
     featuredImage: "/blog/how-to-remove-duplicate-lines.png",
     featuredImageAlt:
       "A before-and-after text list with repeated lines removed into a clean unique list",
-    author: "ToolNest Editorial",
+    author: "SpiffyTool Editorial",
     publishedAt: "2026-11-23",
     readingMinutes: 7,
     featured: false,

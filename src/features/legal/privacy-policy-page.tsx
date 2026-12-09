@@ -10,13 +10,13 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          ToolNest provides browser-based tools for code, text, metadata,
+          SpiffyTool provides browser-based tools for code, text, metadata,
           images, PDFs, and date calculations. The individual operator
           identified for this draft is Inam Ullah, based in Pakistan. The
           operator’s legal identity is pending final confirmation.
         </p>
         <p>
-          This notice covers the ToolNest website and its operational tools. It
+          This notice covers the SpiffyTool website and its operational tools. It
           explains what happens to the inputs you give a tool, what your browser
           remembers, and what information can accompany a website request.
         </p>
@@ -57,7 +57,7 @@ const sections: LegalSection[] = [
         </p>
         <p>
           The inspected processing paths handle tool inputs without sending them
-          to a ToolNest server or an external processing API. Your browser still
+          to a SpiffyTool server or an external processing API. Your browser still
           makes ordinary requests for pages, assets, and some worker code.
           Source review covered all 13 tools. Local browser network spot checks
           covered Word Counter, Image Compressor, and PDF Merger.
@@ -94,7 +94,7 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          Opening or navigating ToolNest makes ordinary requests for pages and
+          Opening or navigating SpiffyTool makes ordinary requests for pages and
           assets. Search terms and filters can appear in URL query parameters
           and may be sent with site requests. Contact links may include an
           inquiry type or a tool selection in the URL. Those URLs may appear in
@@ -138,7 +138,7 @@ const sections: LegalSection[] = [
           </li>
         </ul>
         <p>
-          You can clear all three entries by clearing ToolNest’s site data in
+          You can clear all three entries by clearing SpiffyTool’s site data in
           your browser. These preferences are separate from tool processing.
           Tool inputs, selected files, and generated results are not
           intentionally written to these keys. Whether automatic recent-tool
@@ -180,7 +180,7 @@ const sections: LegalSection[] = [
         <p>
           The audited application has no active analytics or advertising
           integration. Google Analytics and Google AdSense are planned for after
-          deployment. Before either is activated, ToolNest needs to review the
+          deployment. Before either is activated, SpiffyTool needs to review the
           data it would collect or share, update its disclosures, and assess the
           consent or other controls required.
         </p>
@@ -196,7 +196,7 @@ const sections: LegalSection[] = [
           Next.js serves the website, and Google Fonts are bundled during the
           build. PDF.js and pdf-lib support local PDF preview and merging. Other
           bundled libraries help with formatting, compression, and conversion.
-          In the inspected paths, these libraries run as part of ToolNest
+          In the inspected paths, these libraries run as part of SpiffyTool
           without sending tool inputs to an external processing service.
         </p>
         <p>
@@ -250,7 +250,7 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          ToolNest offers general-purpose utilities intended to remain
+          SpiffyTool offers general-purpose utilities intended to remain
           accessible without a general age gate. Access to the tools is separate
           from the collection of children’s personal information. Children
           should avoid entering unnecessary personal details in tools, site
@@ -269,7 +269,7 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          You can clear ToolNest site data, remove favorites, manage downloaded
+          You can clear SpiffyTool site data, remove favorites, manage downloaded
           files and clipboard contents, and keep sensitive information out of
           search queries. These are controls you can use on your device. Any
           statutory privacy rights depend on the applicable law and your
@@ -289,7 +289,7 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          ToolNest is intended for an international audience. The operator’s
+          SpiffyTool is intended for an international audience. The operator’s
           supplied country is Pakistan. Hosting and infrastructure providers,
           processing locations, and any applicable international transfer
           arrangements are pending confirmation.
@@ -303,7 +303,7 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          ToolNest may update this notice as its features, infrastructure, or
+          SpiffyTool may update this notice as its features, infrastructure, or
           data practices change. The effective date is pending final launch
           approval and legal review.
         </p>
@@ -330,7 +330,7 @@ export function PrivacyPolicyPage() {
     <LegalPageLayout
       title="Privacy Policy"
       label="LEGAL & PRIVACY"
-      description="How ToolNest handles tool inputs, browser preferences, and website requests."
+      description="How SpiffyTool handles tool inputs, browser preferences, and website requests."
       icon="shieldCheck"
       updated="Draft — effective date pending"
       draftNotice={
@@ -367,7 +367,7 @@ export function PrivacyPolicyPage() {
       ]}
       sections={sections}
       contactHeading="Privacy Contact"
-      contactText="Choose Privacy Concern to ask how ToolNest handles your information."
+      contactText="Choose Privacy Concern to ask how SpiffyTool handles your information."
       contactHref="/contact?inquiry=privacy-concern"
       contactIcon="shieldCheck"
       relatedDocuments={[

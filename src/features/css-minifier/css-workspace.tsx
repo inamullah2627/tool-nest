@@ -415,7 +415,7 @@ export function CssWorkspace() {
           <Icon name="shieldCheck" size={20} />
           <span>
             CSS is processed locally and displayed only as text. It is never
-            uploaded, persisted, applied to ToolNest or used to fetch referenced
+            uploaded, persisted, applied to SpiffyTool or used to fetch referenced
             URLs. Files are limited to 2 MB.
           </span>
         </div>
