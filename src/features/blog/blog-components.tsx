@@ -194,12 +194,14 @@ export function ArticleCoverArt({
   label,
   imageSrc,
   imageAlt,
+  sizes = "(max-width: 760px) 100vw, 50vw",
 }: {
   cover: ArticleCover;
   color: string;
   label: string;
   imageSrc?: string;
   imageAlt?: string;
+  sizes?: string;
 }) {
   if (imageSrc) {
     return (
@@ -209,7 +211,7 @@ export function ArticleCoverArt({
         alt={imageAlt ?? `${label} article illustration`}
         width={1600}
         height={900}
-        sizes="(max-width: 760px) 100vw, 50vw"
+        sizes={sizes}
         priority
       />
     );
