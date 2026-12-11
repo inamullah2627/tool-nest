@@ -1,30 +1,17 @@
 import { LegalPageLayout } from "@/components/legal/legal-page-layout";
-import {
-  termsHighlights,
-  termsSections,
-} from "@/data/legal/terms-and-conditions";
-
+import { sections } from "@/data/legal/terms-and-conditions";
 export function TermsAndConditionsPage() {
   return (
     <LegalPageLayout
-      title="Terms & Conditions"
+      document="/terms-and-conditions"
+      title="Terms &amp; Conditions"
       label="LEGAL INFORMATION"
-      description="Please review these draft terms for the proposed rules, responsibilities and limitations associated with using SpiffyTool."
+      description="Rules and responsibilities for using SpiffyTool."
       icon="file"
-      updated="Draft — not finalized"
-      draftNotice={
-        <>
-          <strong>Draft content.</strong> These terms have not received legal
-          review, are excluded from indexing and must not be treated as a final
-          agreement.
-        </>
-      }
-      highlights={termsHighlights}
-      sections={termsSections}
-      contactHeading="Have Questions About Our Terms?"
-      contactText="You can view the Contact form. It validates entries locally and cannot deliver messages."
+      sections={sections}
+      contactHeading="Questions?"
+      contactText="Use the contact form when message delivery is available."
       contactHref="/contact"
-      contactIcon="msg"
       relatedDocuments={[
         { title: "Privacy Policy", href: "/privacy-policy" },
         { title: "Disclaimer", href: "/disclaimer" },

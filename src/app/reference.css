@@ -8859,3 +8859,27 @@ kbd,
 html:has(:is(.mobile-navigation, .tool-filter-dialog)[open]) {
   overflow: hidden;
 }
+
+.recent-tool-history {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin-bottom: 16px;
+  color: var(--text);
+  scroll-margin-top: 100px;
+}
+.recent-tool-history label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  font-weight: 600;
+}
+.recent-tool-history input {
+  appearance: auto;
+  accent-color: var(--primary);
+}
+.recent-tool-history p {
+  color: var(--muted);
+  font-size: 0.875rem;
+}

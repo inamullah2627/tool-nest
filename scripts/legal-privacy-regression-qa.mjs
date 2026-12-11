@@ -1,0 +1,186 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
+
+const base = process.env.QA_BASE_URL ?? "http://127.0.0.1:3100";
+const key = "spiffytool:recent-tools";
+const legacy = "toolnest:recent";
+const browser = await chromium.launch();
+
+try {
+  const context = await browser.newContext({ colorScheme: "light" });
+  const page = await context.newPage();
+  const visit = (path) => page.goto(base + path, { waitUntil: "networkidle" });
+  const saved = (storageKey = key) =>
+    page.evaluate((id) => localStorage.getItem(id), storageKey);
+  const history = page.getByRole("checkbox", {
+    name: "Save recently used tools",
+  });
+  const formatJson = async () => {
+    await visit("/tools/json-formatter");
+    await page.getByLabel("JSON input").fill('{"private":"sample"}');
+    await page
+      .getByRole("button", { name: "Format JSON", exact: true })
+      .click();
+    await page.getByText("JSON formatted.").waitFor();
+  };
+
+  await visit("/tools");
+  assert.equal(await history.isChecked(), false);
+  await page.evaluate(
+    (id) => localStorage.setItem(id, '["json-formatter"]'),
+    legacy,
+  );
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(await history.isChecked(), false);
+  assert.equal(await saved(legacy), null);
+  await formatJson();
+  assert.equal(await saved(), null);
+
+  await visit("/tools");
+  await history.check();
+  assert.equal(await saved(), "[]");
+  await formatJson();
+  assert.deepEqual(JSON.parse(await saved()), ["json-formatter"]);
+  await visit("/tools");
+  assert.equal(await history.isChecked(), true);
+  await page
+    .getByRole("button", { name: "Recently Used", exact: true })
+    .click();
+  assert.equal(
+    await page
+      .getByRole("link", { name: /JSON Formatter/ })
+      .first()
+      .isVisible(),
+    true,
+  );
+  await page.getByRole("button", { name: "Clear history" }).click();
+  assert.equal(await saved(), "[]");
+
+  await formatJson();
+  await visit("/tools");
+  await history.uncheck();
+  assert.equal(await saved(), null);
+  await formatJson();
+  assert.equal(await saved(), null);
+  const favorite = page.getByRole("button", {
+    name: /^Add(?:ed)? to Favorites$/,
+  });
+  await favorite.click();
+  await page.getByRole("button", { name: "Toggle dark mode" }).click();
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(await favorite.getAttribute("aria-pressed"), "true");
+  assert.equal(
+    await page
+      .locator("html")
+      .evaluate((root) => root.classList.contains("dark")),
+    true,
+  );
+
+  await page.evaluate((id) => localStorage.setItem(id, "{}"), key);
+  await visit("/tools");
+  assert.equal(await history.isChecked(), false);
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await history.isVisible(), true);
+  assert.equal(
+    await page
+      .locator("#recent-tool-history")
+      .evaluate((element) => element.scrollWidth <= element.clientWidth + 1),
+    true,
+  );
+  const historyAxe = await new AxeBuilder({ page })
+    .include("#recent-tool-history")
+    .analyze();
+  assert.deepEqual(
+    historyAxe.violations.map(({ id }) => id),
+    [],
+  );
+
+  await visit("/contact?inquiry=privacy-concern");
+  const notice = page.locator(".contact-privacy");
+  assert.match(
+    await notice.innerText(),
+    /handle your inquiry.*passwords.*payment details.*medical information/s,
+  );
+  assert.equal(
+    await notice
+      .getByRole("link", { name: "Privacy Policy" })
+      .getAttribute("href"),
+    "/privacy-policy",
+  );
+  assert.match(await page.locator("form").innerText(), /Privacy Concern/i);
+  assert.equal(
+    await page
+      .locator('form input[type="checkbox"], a[href^="mailto:"]')
+      .count(),
+    0,
+  );
+
+  for (const [path, title] of [
+    ["/privacy-policy", "Privacy Policy"],
+    ["/terms-and-conditions", "Terms & Conditions"],
+    ["/disclaimer", "Disclaimer"],
+  ]) {
+    assert.equal((await visit(path)).ok(), true);
+    assert.equal(await page.title(), title + " — SpiffyTool");
+    assert.match(
+      await page.locator('meta[name="description"]').getAttribute("content"),
+      /SpiffyTool/,
+    );
+    assert.equal(
+      await page.locator('meta[name="robots"]').getAttribute("content"),
+      "noindex, nofollow",
+    );
+    const canonical = new URL(
+      await page.locator('link[rel="canonical"]').getAttribute("href"),
+    );
+    assert.equal(canonical.pathname, path);
+    if (process.env.QA_EXPECT_CANONICAL_ORIGIN)
+      assert.equal(canonical.origin, process.env.QA_EXPECT_CANONICAL_ORIGIN);
+    assert.match(
+      await page.locator(".legal-draft-notice").innerText(),
+      /Publication is pending/,
+    );
+  }
+  const sitemap = await (
+    await context.request.get(base + "/sitemap.xml")
+  ).text();
+  const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+    (match) => new URL(match[1]).pathname,
+  );
+  assert.equal(new Set(paths).size, 29);
+  assert.equal(paths.length, 29);
+  assert.equal(
+    paths.filter((path) => /^\/tools\/(?!category\/)/.test(path)).length,
+    13,
+  );
+  assert.equal(paths.filter((path) => path.startsWith("/blog/")).length, 5);
+  assert.equal(
+    paths.some((path) =>
+      /privacy-policy|terms-and-conditions|disclaimer/.test(path),
+    ),
+    false,
+  );
+
+  const blocked = await browser.newContext();
+  await blocked.addInitScript(() => {
+    for (const method of ["getItem", "setItem", "removeItem"]) {
+      Storage.prototype[method] = () => {
+        throw new DOMException("Storage unavailable", "SecurityError");
+      };
+    }
+  });
+  const blockedPage = await blocked.newPage();
+  await blockedPage.goto(base + "/tools", { waitUntil: "networkidle" });
+  const blockedHistory = blockedPage.getByRole("checkbox", {
+    name: "Save recently used tools",
+  });
+  await blockedHistory.click();
+  assert.equal(await blockedHistory.isChecked(), false);
+  await blockedPage
+    .getByText("Browser storage could not be updated.", { exact: false })
+    .waitFor();
+  console.log("Legal and privacy regression QA passed.");
+} finally {
+  await browser.close();
+}

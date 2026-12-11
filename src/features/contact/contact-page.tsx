@@ -421,7 +421,10 @@ export function ContactPage() {
                     />
                   </div>
                   <p className="contact-privacy">
-                    Please avoid passwords or sensitive details. Read our{" "}
+                    We use the information you submit to handle your inquiry.
+                    Please leave out passwords, payment details, medical
+                    information, and other sensitive personal information we do
+                    not need. Read our{" "}
                     <Link href="/privacy-policy">Privacy Policy</Link>.
                   </p>
                   {contactUrl && siteKey && (

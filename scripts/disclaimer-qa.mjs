@@ -22,7 +22,7 @@ try {
     );
     if (overflow > 1)
       throw new Error(`${name}: ${overflow}px horizontal overflow`);
-    if ((await page.locator(".legal-section").count()) !== 16)
+    if ((await page.locator(".legal-section").count()) !== 10)
       throw new Error(`${name}: disclaimer section count mismatch`);
     await page.screenshot({
       path: `qa/disclaimer/${name}.png`,
@@ -41,12 +41,12 @@ try {
     .getAttribute("content");
   if (!robots?.includes("noindex") || !robots.includes("nofollow"))
     throw new Error(`Unexpected robots metadata: ${robots}`);
-  await page.getByRole("button", { name: "SEO Tools Disclaimer" }).click();
+  await page.getByRole("button", { name: "SEO Tools" }).click();
   await page.waitForFunction(() => location.hash === "#disclaimer-seo-tools");
   await page.waitForFunction(() =>
     document
       .querySelector('[aria-current="true"]')
-      ?.textContent?.includes("SEO Tools Disclaimer"),
+      ?.textContent?.includes("SEO Tools"),
   );
 
   const relatedHrefs = await page
@@ -64,12 +64,12 @@ try {
 
   const body = await page.locator("body").innerText();
   for (const disclosure of [
-    "200 words per minute",
-    "130 words per minute",
-    "JSON Formatter",
-    "Meta Tag Generator",
-    "Not currently available",
-    "No advertising service is active",
+    "best-effort",
+    "24 hours per day",
+    "JSON, HTML, and CSS",
+    "Open Graph",
+    "official deadlines",
+    "Verify any advanced document features",
   ]) {
     if (!body.includes(disclosure))
       throw new Error(`Missing verified disclosure: ${disclosure}`);
