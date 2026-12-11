@@ -3,6 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/design/icon";
 import { usePreferences } from "@/components/providers/app-providers";
+import {
+  PlainCodeOutput,
+  shouldHighlightCode,
+} from "@/components/tools/plain-code-output";
 import { highlightJsonLine } from "@/lib/json/highlight";
 import {
   getTextMetrics,
@@ -393,8 +397,14 @@ export function JsonWorkspace() {
                       />
                     </div>
                   </div>
-                ) : (
+                ) : shouldHighlightCode(outputMetrics) ? (
                   <HighlightedCode code={output} wrap={wordWrap} />
+                ) : (
+                  <PlainCodeOutput
+                    code={output}
+                    label="Read-only JSON output"
+                    wrap={wordWrap}
+                  />
                 )}
               </div>
               <StatusBar

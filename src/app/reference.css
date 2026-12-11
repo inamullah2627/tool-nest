@@ -5227,6 +5227,9 @@ footer .tag {
   white-space: pre-wrap;
   word-break: break-word;
 }
+.plain-code-output {
+  padding-inline-start: 16px;
+}
 .code-line {
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr);

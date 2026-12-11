@@ -23,7 +23,6 @@ import {
   type CompressionSettings,
   type ImageFormat,
 } from "@/lib/image/image-compressor";
-import { createImageZip } from "@/lib/image/image-zip";
 
 type Status = "ready" | "processing" | "done" | "error";
 interface ImageItem {
@@ -465,7 +464,7 @@ export function ImageCompressorWorkspace() {
     if (!files.length) return;
     downloadTimersRef.current.push(
       triggerDownload(
-        await createImageZip(files),
+        await (await import("@/lib/image/image-zip")).createImageZip(files),
         "spiffytool-compressed-images.zip",
       ),
     );
