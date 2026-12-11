@@ -7,6 +7,33 @@ await mkdir("qa/search", { recursive: true });
 const browser = await chromium.launch();
 
 try {
+  const staticContext = await browser.newContext({ javaScriptEnabled: false });
+  const staticPage = await staticContext.newPage();
+  await staticPage.goto(`${baseUrl}/search?q=json`);
+  const heading = staticPage.getByRole("heading", { level: 1 });
+  if (
+    (await heading.count()) !== 1 ||
+    (await heading.textContent()) !== "Search SpiffyTool"
+  )
+    throw new Error("Search must have exactly one static H1");
+  await staticPage.keyboard.press("Tab");
+  if (
+    !(await staticPage
+      .getByRole("link", { name: "Skip to main content" })
+      .evaluate((link) => link === document.activeElement))
+  )
+    throw new Error("The skip link must be the first tab stop");
+  await staticPage.keyboard.press("Enter");
+  if (
+    !(await staticPage
+      .getByRole("main")
+      .evaluate(
+        (main) => main.id === "main-content" && main === document.activeElement,
+      ))
+  )
+    throw new Error("The skip link did not focus the static main landmark");
+  await staticContext.close();
+
   for (const [name, width, height] of [
     ["desktop", 1440, 1000],
     ["tablet", 768, 1024],
@@ -74,7 +101,9 @@ try {
   await page
     .getByRole("combobox", { name: "Search SpiffyTool" })
     .press("ArrowDown");
-  await page.getByRole("combobox", { name: "Search SpiffyTool" }).press("Enter");
+  await page
+    .getByRole("combobox", { name: "Search SpiffyTool" })
+    .press("Enter");
   await page.waitForURL("**/tools/word-counter");
   await page.goto(`${baseUrl}/search`, { waitUntil: "networkidle" });
   if (!(await page.getByText("What Are You Looking For?").isVisible()))

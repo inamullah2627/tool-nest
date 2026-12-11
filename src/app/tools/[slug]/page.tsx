@@ -48,6 +48,7 @@ export async function generateMetadata({
     description: tool.seo.description,
     alternates: { canonical: `/tools/${tool.slug}` },
     openGraph: {
+      siteName: siteConfig.name,
       type: "website",
       title: tool.seo.title,
       description: tool.seo.description,

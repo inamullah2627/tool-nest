@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/terms-and-conditions" },
   robots: { index: false, follow: false },
   openGraph: {
+    siteName: siteConfig.name,
     title: "Terms & Conditions Draft — SpiffyTool",
     description:
       "Draft terms for SpiffyTool pending legal and operational confirmation.",

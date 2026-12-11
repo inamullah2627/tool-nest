@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/disclaimer" },
   robots: { index: false, follow: false },
   openGraph: {
+    siteName: siteConfig.name,
     title: "Disclaimer Draft — SpiffyTool",
     description:
       "Draft limitations and disclosures for SpiffyTool tools and content.",

@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: path },
   openGraph: {
+    siteName: siteConfig.name,
     title,
     description,
     url: path,

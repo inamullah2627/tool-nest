@@ -137,9 +137,8 @@ try {
   )
     throw new Error("SEO H1 mismatch");
   if (
-    !(await reliabilityPage.title()).startsWith(
-      "Remove Duplicate Lines Online – Free Duplicate Line Remover",
-    )
+    (await reliabilityPage.title()) !==
+    "Remove Duplicate Lines Online \u2014 SpiffyTool"
   )
     throw new Error("SEO title mismatch");
   if (

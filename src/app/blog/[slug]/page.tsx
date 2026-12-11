@@ -31,6 +31,7 @@ export async function generateMetadata({
     alternates: { canonical: `/blog/${article.slug}` },
     robots: { index: siteEnvironment.mode !== "preview", follow: true },
     openGraph: {
+      siteName: siteConfig.name,
       type: "article",
       title: article.title,
       description: article.excerpt,

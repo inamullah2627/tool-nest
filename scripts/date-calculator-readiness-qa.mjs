@@ -49,7 +49,9 @@ async function inputState(page) {
     disabled: [...element.querySelectorAll("input, button, select")].every(
       (control) => control.matches(":disabled"),
     ),
-    preparing: element.querySelector('[role="status"] h3')?.textContent,
+    preparing: element.querySelector(
+      '[role="status"] .calculator-loading-title',
+    )?.textContent,
     result: element.querySelector(".calculator-primary > b")?.textContent,
   }));
 }

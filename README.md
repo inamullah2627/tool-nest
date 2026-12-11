@@ -11,11 +11,14 @@ npm run dev
 
 Open `http://localhost:3000`. Validate with `npm run lint`, `npm run typecheck`, and `npm run build`.
 
-Implemented routes include the homepage, all-tools directory, and six reusable category pages under `/tools/category/[slug]`. Developer, Text and SEO are active; Image, PDF and Calculators are clearly marked Coming Soon.
+The tools directory lists 13 operational browser-based tools across six active
+categories under `/tools/category/[slug]`: Developer, Text, SEO, Image, PDF and
+Calculators. Planned tools have no individual public pages.
 
-JSON Formatter, Word Counter and Meta Tag Generator are operational browser-side utilities. Meta Tag Generator safely escapes generated HTML, validates HTTP(S) URLs locally and provides illustrative search previews without fetching external sites. Run `npm test` for focused processor tests and `npm run qa:json` against a production server for JSON interaction checks.
-
-The `/blog` route provides a responsive, filterable preview listing backed by typed local article data. A structured demonstration article is available at `/blog/how-to-format-and-validate-json`. All current content is unpublished and remains `noindex, nofollow` and outside the sitemap until editorial review.
+The filterable `/blog` listing links to five published articles. The production
+sitemap includes the homepage, About, Contact, Tools and Blog listings, all six
+active categories, all 13 operational tools and all five published articles.
+Search, legal drafts, error pages and planned or unpublished content are excluded.
 
 The `/about` route presents SpiffyTool's story, purpose, principles, registry-backed category availability and privacy approach. The `/contact` route provides validated inquiry, suggestion and bug-report forms with registry-backed tool selection. Message delivery is intentionally unavailable until a real service is configured; form data is neither transmitted nor persisted.
 
@@ -32,10 +35,13 @@ require `NEXT_PUBLIC_SITE_URL=https://spiffytool.com`, the assigned bare Pages
 project hostname in `TOOLNEST_PAGES_HOSTNAME`, and the public contact endpoint
 and Turnstile site key. Set `TOOLNEST_ENV` explicitly in each Pages environment.
 
-Preview HTML carries noindex and its robots.txt allows crawling without
-advertising a sitemap. The generated Pages rules apply noindex to the project
-root and its preview hostnames in both build modes. Release HTML keeps the
-existing route-level indexing directives and advertises the apex sitemap.
+Set `TOOLNEST_ENV=preview` for previews and `TOOLNEST_ENV=release` for the
+production build. Both emit apex canonicals for eligible pages. Preview HTML
+carries noindex and robots.txt allows crawling without advertising a sitemap.
+Both modes emit host-specific noindex headers for the Pages project root and
+deployment aliases. Release HTML is indexable on the apex for the 29 eligible
+pages, and release robots.txt advertises the apex sitemap. Search, legal drafts
+and error documents keep their route-specific noindex directives.
 
 Run the Phase 3 route and accessibility matrix with
 node scripts/phase3-qa.mjs against a running build. The script uses Node's

@@ -831,7 +831,9 @@ export function DateDifferenceWorkspace() {
             {!ready ? (
               <div className="calculator-placeholder" role="status">
                 <Icon name="info" size={28} />
-                <h3>Preparing calculator...</h3>
+                <strong className="calculator-loading-title">
+                  Preparing calculator...
+                </strong>
                 <p>Date controls will be available shortly.</p>
               </div>
             ) : !result || resultMode !== mode ? (

@@ -92,4 +92,7 @@ for (const file of globSync([
 ])) {
   unlinkSync(file);
 }
+// Pages treats exported HTML files as public routes. Keep the root fallback
+// and the Next.js navigation payloads while dropping the redundant document.
+unlinkSync("out/_not-found.html");
 writeFileSync("out/_headers", headers.join("\n"));

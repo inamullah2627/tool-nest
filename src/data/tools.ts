@@ -288,7 +288,7 @@ export const tools: Tool[] = [
                   : slug === "remove-duplicate-lines"
                     ? {
                         title:
-                          "Remove Duplicate Lines Online – Free Duplicate Line Remover",
+                          "Remove Duplicate Lines Online",
                         description:
                           "Remove duplicate lines from text online for free. Keep first or last occurrences, ignore case, sort lines and extract unique or repeated entries privately.",
                       }

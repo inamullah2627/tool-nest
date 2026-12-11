@@ -35,7 +35,7 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       title: socialTitle,
-      ...(config.seo && { siteName: siteConfig.name }),
+      siteName: siteConfig.name,
       description,
       url: `/tools/category/${slug}`,
       images: [siteConfig.socialImage],

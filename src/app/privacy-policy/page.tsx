@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy-policy" },
   robots: { index: false, follow: false },
   openGraph: {
+    siteName: siteConfig.name,
     title: "Privacy Policy Draft — SpiffyTool",
     description:
       "Draft privacy disclosures pending legal and production-infrastructure review.",
