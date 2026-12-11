@@ -44,6 +44,7 @@ function PreferencesProvider({ children }: { children: React.ReactNode }) {
   const [history, setHistory] = useState<string[] | null>(null);
   const [historyReady, setHistoryReady] = useState(false);
   const [historyStorageError, setHistoryStorageError] = useState(false);
+  const historyDisabledLocally = useRef(false);
   const historyRef = useRef<string[] | null>(null);
   const updateHistory = useCallback((value: string[] | null) => {
     historyRef.current = value;
@@ -51,10 +52,12 @@ function PreferencesProvider({ children }: { children: React.ReactNode }) {
   }, []);
   useEffect(() => {
     function syncHistory() {
+      if (historyDisabledLocally.current) return;
       try {
         updateHistory(parseRecentTools(localStorage.getItem(recentToolsKey)));
       } catch {
         updateHistory(null);
+        setHistoryStorageError(true);
       }
     }
     const restorePreferences = window.setTimeout(() => {
@@ -92,10 +95,9 @@ function PreferencesProvider({ children }: { children: React.ReactNode }) {
     [persist],
   );
   const saveHistory = useCallback(
-    (value: string[] | null) => {
+    (value: string[]) => {
       try {
-        if (value === null) localStorage.removeItem(recentToolsKey);
-        else localStorage.setItem(recentToolsKey, JSON.stringify(value));
+        localStorage.setItem(recentToolsKey, JSON.stringify(value));
         updateHistory(value);
         setHistoryStorageError(false);
       } catch {
@@ -106,8 +108,27 @@ function PreferencesProvider({ children }: { children: React.ReactNode }) {
     [updateHistory],
   );
   const setHistoryEnabled = useCallback(
-    (enabled: boolean) => saveHistory(enabled ? [] : null),
-    [saveHistory],
+    (enabled: boolean) => {
+      historyDisabledLocally.current = !enabled;
+      if (enabled) {
+        saveHistory([]);
+        return;
+      }
+      updateHistory(null);
+      try {
+        localStorage.removeItem(recentToolsKey);
+        setHistoryStorageError(false);
+      } catch {
+        // If only removal is blocked, overwrite the history with an off value.
+        try {
+          localStorage.setItem(recentToolsKey, "null");
+          setHistoryStorageError(false);
+        } catch {
+          setHistoryStorageError(true);
+        }
+      }
+    },
+    [saveHistory, updateHistory],
   );
   const clearHistory = useCallback(() => {
     if (historyRef.current !== null) saveHistory([]);

@@ -1,3 +1,4 @@
+import { inspectImageDimensions, inspectImageHeader } from "../image/image-compressor";
 import { escapeHtmlAttribute, parseHttpUrl } from "./meta-tags";
 
 export type OpenGraphType =
@@ -258,12 +259,26 @@ export function generateOpenGraphMetadata(
   return { openGraph, twitter, all: [...openGraph, ...twitter] };
 }
 
-export function validateLocalSocialImage(
-  file: Pick<File, "name" | "size" | "type">,
-) {
-  if (!/^image\/(?:jpeg|png|webp)$/u.test(file.type))
-    return "Choose a JPG, PNG or WebP image.";
+export const MAX_SOCIAL_IMAGE_SIDE = 8192;
+export const MAX_SOCIAL_IMAGE_PIXELS = 24_000_000;
+export const socialImageSizeError = "Choose an image no larger than 8,192 px per side and 24 megapixels.";
+
+export function isSocialImageSizeAllowed(width: number, height: number) {
+  return width > 0 && height > 0 &&
+    Math.max(width, height) <= MAX_SOCIAL_IMAGE_SIDE &&
+    width * height <= MAX_SOCIAL_IMAGE_PIXELS;
+}
+
+export async function validateLocalSocialImage(file: Blob) {
   if (file.size > 10 * 1024 * 1024)
-    return "Choose an image no larger than 10 MB.";
+    return "Choose an image no larger than 10 MiB.";
+  const signature = inspectImageHeader(new Uint8Array(await file.slice(0, 16).arrayBuffer()));
+  if (!signature.format)
+    return "Choose a valid JPG, PNG or WebP image.";
+  const dimensions = await inspectImageDimensions(file, signature.format);
+  if (!dimensions || !dimensions.width || !dimensions.height)
+    return "The selected image has an invalid or unsupported header.";
+  if (!isSocialImageSizeAllowed(dimensions.width, dimensions.height))
+    return socialImageSizeError;
   return null;
 }

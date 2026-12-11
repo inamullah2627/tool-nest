@@ -1,5 +1,6 @@
 "use client";
 
+import { metadataLimitError } from "@/lib/seo/input-limits";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/design/icon";
 import { usePreferences } from "@/components/providers/app-providers";
@@ -81,6 +82,11 @@ export function MetaTagWorkspace() {
     key: K,
     value: MetaTagInput[K],
   ) => {
+    const limitError = metadataLimitError(input, key, value);
+    if (limitError) {
+      setAlert(limitError);
+      return;
+    }
     setInput((current) => ({ ...current, [key]: value }));
     setAlert("");
     setMessage("");

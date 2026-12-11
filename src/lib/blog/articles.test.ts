@@ -1,8 +1,20 @@
 import { describe, expect, it } from "vitest";
+import { articleDrafts } from "../../data/article-drafts";
 import { articles } from "../../data/articles";
 import { filterAndSortArticles, paginateArticles } from "./articles";
 
 describe("blog article listing", () => {
+  it("keeps draft records and their IDs out of the published catalog", () => {
+    expect(articles).toHaveLength(5);
+    const published = JSON.stringify(articles);
+    for (const draft of articleDrafts) {
+      for (const value of [draft.id, draft.slug, draft.title, draft.excerpt]) {
+        expect(published).not.toContain(JSON.stringify(value));
+      }
+      expect(articles.flatMap((article) => article.relatedArticleIds ?? [])).not.toContain(draft.id);
+    }
+  });
+
   it("filters by category and every search word", () => {
     const result = filterAndSortArticles(articles, {
       search: "robots website",
@@ -20,21 +32,21 @@ describe("blog article listing", () => {
       category: "all",
       sort: "oldest",
     });
-    expect(oldest[0].publishedAt).toBe("2026-09-01");
+    expect(oldest[0].publishedAt).toBe("2026-11-22");
     const alphabetical = filterAndSortArticles(articles, {
       search: "",
       category: "all",
       sort: "title",
     });
     expect(alphabetical[0].title).toBe(
-      "10 Common JSON Syntax Errors and How to Fix Them",
+      "How Many Pages Is 1000 Words? A Complete Guide",
     );
   });
 
   it("paginates and clamps out-of-range pages", () => {
-    expect(paginateArticles(articles, 1, 6).items).toHaveLength(6);
-    const last = paginateArticles(articles, 99, 6);
+    expect(paginateArticles(articles, 1, 3).items).toHaveLength(3);
+    const last = paginateArticles(articles, 99, 3);
     expect(last.currentPage).toBe(2);
-    expect(last.items).toHaveLength(4);
+    expect(last.items).toHaveLength(2);
   });
 });

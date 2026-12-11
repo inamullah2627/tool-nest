@@ -185,9 +185,11 @@ try {
   await raceInput.setInputFiles(
     resolve("public/blog/how-to-format-json-in-vscode.png"),
   );
+  await page.waitForFunction(() => window.__ogDecodes.length === 1);
   await raceInput.setInputFiles(
     resolve("public/blog/how-many-pages-is-1000-words.png"),
   );
+  await page.waitForFunction(() => window.__ogDecodes.length === 2);
   await page.evaluate(() => {
     const second = window.__ogDecodes[1];
     second.naturalWidth = 1200;
@@ -204,6 +206,7 @@ try {
   await raceInput.setInputFiles(
     resolve("public/blog/how-to-remove-duplicate-lines.png"),
   );
+  await page.waitForFunction(() => window.__ogDecodes.length === 3);
   await page.getByRole("button", { name: "Reset" }).click();
   await page.evaluate(() => {
     const pending = window.__ogDecodes[2];

@@ -1,6 +1,7 @@
 "use client";
 
 import NextImage from "next/image";
+import { metadataLimitError } from "@/lib/seo/input-limits";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/design/icon";
 import { usePreferences } from "@/components/providers/app-providers";
@@ -10,6 +11,8 @@ import {
   generateOpenGraphMetadata,
   parseSocialHttpUrl,
   validateLocalSocialImage,
+  isSocialImageSizeAllowed,
+  socialImageSizeError,
   validateOpenGraphInput,
   type OpenGraphField,
   type OpenGraphInput,
@@ -130,7 +133,13 @@ export function OpenGraphWorkspace() {
     key: K,
     value: OpenGraphInput[K],
   ) => {
-    setInput((current) => ({ ...current, [key]: value }));
+    const limitError = metadataLimitError(input, key, value);
+    if (limitError) {
+      setNotice(limitError);
+      return;
+    }
+    setInput((current) => ({ ...current, [key]: value }));    setNotice("");
+
     if (generated) {
       setGenerated(null);
       setNotice("Generated output cleared because the metadata changed.");
@@ -232,12 +241,14 @@ export function OpenGraphWorkspace() {
     activeImageUrl.current = null;
     setLocalImage(null);
   };
-  const loadLocalImage = (file?: File) => {
+  const loadLocalImage = async (file?: File) => {
     if (!file) return;
     invalidatePendingImage();
-    const error = validateLocalSocialImage(file);
+    const requestId = imageRequestId.current;
+    setLocalError("");
+    const error = await validateLocalSocialImage(file).catch(() => "The selected image could not be read.");
+    if (!mounted.current || imageRequestId.current !== requestId) return;
     if (error) return setLocalError(error);
-    const requestId = ++imageRequestId.current;
     const url = URL.createObjectURL(file);
     imageRequest.current = { id: requestId, url };
     const image = new window.Image();
@@ -249,6 +260,11 @@ export function OpenGraphWorkspace() {
       )
         return;
       imageRequest.current = null;
+      if (!isSocialImageSizeAllowed(image.naturalWidth, image.naturalHeight)) {
+        URL.revokeObjectURL(url);
+        setLocalError(socialImageSizeError);
+        return;
+      }
       if (activeImageUrl.current) URL.revokeObjectURL(activeImageUrl.current);
       activeImageUrl.current = url;
       setLocalImage({

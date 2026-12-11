@@ -15,6 +15,7 @@ import {
   batchReduction,
   compressDecodedImage,
   inspectImageFileHeader,
+  inspectImageDimensions,
   outputFilename,
   reductionPercent,
   validateImageFile,
@@ -245,8 +246,10 @@ export function ImageCompressorWorkspace() {
   async function addFiles(files: File[]) {
     const operation = ++operationRef.current;
     setNotice("");
-    const appendNotice = (message: string) =>
-      setNotice((current) => (current ? `${current}\n${message}` : message));
+    const appendNotice = (message: string) => {
+      if (operation === operationRef.current)
+        setNotice((current) => (current ? `${current}\n${message}` : message));
+    };
     const remaining = MAX_IMAGE_FILES - items.length;
     if (remaining <= 0)
       return appendNotice("A batch can contain up to 20 images.");
@@ -256,6 +259,7 @@ export function ImageCompressorWorkspace() {
       );
     const additions: ImageItem[] = [];
     for (const file of files.slice(0, remaining)) {
+      if (operation !== operationRef.current) break;
       const fileError = validateImageFile(file);
       if (fileError) {
         appendNotice(`${file.name}: ${fileError}`);
@@ -267,12 +271,18 @@ export function ImageCompressorWorkspace() {
           throw new Error(
             header.error ?? "Animated PNG and WebP images are not supported.",
           );
+        const dimensions = await inspectImageDimensions(file, header.format);
+        if (dimensions && (dimensions.width * dimensions.height > MAX_IMAGE_PIXELS ||
+          Math.max(dimensions.width, dimensions.height) > MAX_IMAGE_SIDE))
+          throw new Error("Image exceeds the 50 megapixel or 16,384 px safety limit.");
+        if (operation !== operationRef.current) break;
         const decoded = await decode(file);
         const unsafe =
           decoded.width * decoded.height > MAX_IMAGE_PIXELS ||
           decoded.width > MAX_IMAGE_SIDE ||
           decoded.height > MAX_IMAGE_SIDE;
         decoded.close();
+        if (operation !== operationRef.current) break;
         if (unsafe)
           throw new Error(
             "Image exceeds the 50 megapixel or 16,384 px decoded safety limit.",
@@ -293,7 +303,11 @@ export function ImageCompressorWorkspace() {
         );
       }
     }
-    if (additions.length && operation === operationRef.current) {
+    if (operation !== operationRef.current) {
+      for (const item of additions) URL.revokeObjectURL(item.url);
+      return;
+    }
+    if (additions.length) {
       setItems((current) => [...current, ...additions]);
       setSelectedId((current) => current || additions[0].id);
       setStale(false);

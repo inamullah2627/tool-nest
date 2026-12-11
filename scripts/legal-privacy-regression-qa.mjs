@@ -180,6 +180,30 @@ try {
   await blockedPage
     .getByText("Browser storage could not be updated.", { exact: false })
     .waitFor();
+  const failedRemoval = await browser.newContext();
+  await failedRemoval.addInitScript(() => {
+    const set = Storage.prototype.setItem;
+    const remove = Storage.prototype.removeItem;
+    set.call(localStorage, "spiffytool:recent-tools", '["json-formatter"]');
+    Storage.prototype.removeItem = function (key) {
+      if (key === "spiffytool:recent-tools") throw new DOMException("Removal blocked", "SecurityError");
+      return remove.call(this, key);
+    };
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "spiffytool:recent-tools") throw new DOMException("Write blocked", "SecurityError");
+      set.call(this, key, value);
+    };
+  });
+  const removalPage = await failedRemoval.newPage();
+  await removalPage.goto(base + "/tools", { waitUntil: "networkidle" });
+  const removalToggle = removalPage.getByRole("checkbox", { name: "Save recently used tools" });
+  assert.equal(await removalToggle.isChecked(), true);
+  await removalToggle.uncheck();
+  assert.equal(await removalToggle.isChecked(), false);
+  await removalPage.getByText("Previously saved history may remain.", { exact: false }).waitFor();
+  assert.equal(await removalPage.evaluate((key) => localStorage.getItem(key), key), '["json-formatter"]');
+  await removalPage.evaluate((key) => window.dispatchEvent(new StorageEvent("storage", { key })), key);
+  assert.equal(await removalToggle.isChecked(), false);
   console.log("Legal and privacy regression QA passed.");
 } finally {
   await browser.close();

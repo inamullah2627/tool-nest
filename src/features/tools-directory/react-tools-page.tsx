@@ -398,8 +398,7 @@ export function ReactToolsPage() {
               )}
               {historyStorageError && (
                 <p role="status">
-                  Browser storage could not be updated. You can clear stored
-                  history in your browser’s site settings.
+                  Browser storage could not be updated. Previously saved history may remain. Clear this site’s data in your browser settings to remove it.
                 </p>
               )}
             </div>
