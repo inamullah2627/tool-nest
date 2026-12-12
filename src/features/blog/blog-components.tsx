@@ -68,6 +68,7 @@ export function FeaturedArticle({ article }: { article: Article }) {
           label={category.name}
           imageSrc={article.featuredImage}
           imageAlt={article.featuredImageAlt}
+          preload
         />
       </div>
       <div className="bd">
@@ -195,6 +196,7 @@ export function ArticleCoverArt({
   imageSrc,
   imageAlt,
   sizes = "(max-width: 760px) 100vw, 50vw",
+  preload = false,
 }: {
   cover: ArticleCover;
   color: string;
@@ -202,6 +204,7 @@ export function ArticleCoverArt({
   imageSrc?: string;
   imageAlt?: string;
   sizes?: string;
+  preload?: boolean;
 }) {
   if (imageSrc) {
     return (
@@ -212,7 +215,7 @@ export function ArticleCoverArt({
         width={1600}
         height={900}
         sizes={sizes}
-        priority
+        preload={preload}
       />
     );
   }

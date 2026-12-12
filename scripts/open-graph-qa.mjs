@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import assert from "node:assert/strict";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -9,16 +10,36 @@ await mkdir("qa/open-graph-generator", { recursive: true });
 const browser = await chromium.launch();
 
 try {
-  for (const [name, width, height] of [
-    ["desktop", 1440, 1000],
-    ["tablet", 768, 1024],
-    ["mobile", 390, 844],
+  for (const [name, width, height, timezoneId] of [
+    ["desktop", 1440, 1000, "UTC"],
+    ["tablet", 768, 1024, "America/Los_Angeles"],
+    ["mobile", 390, 844, "Asia/Karachi"],
   ]) {
-    const context = await browser.newContext({ viewport: { width, height } });
+    const context = await browser.newContext({
+      viewport: { width, height },
+      timezoneId,
+    });
     const page = await context.newPage();
-    await page.goto(`${baseUrl}/tools/open-graph-generator`, {
+    const pageErrors = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    const response = await page.goto(`${baseUrl}/tools/open-graph-generator`, {
       waitUntil: "networkidle",
     });
+    const publishedTime = "2026-12-01T10:00:00.000Z";
+    assert.match(
+      await response.text(),
+      /article:published_time&quot; content=&quot;2026-12-01T10:00:00\.000Z/,
+      `${name}: static article metadata timestamp`,
+    );
+    const articleExample = page
+      .locator("pre code")
+      .filter({ hasText: 'property="article:published_time"' });
+    assert.ok(
+      (await articleExample.textContent()).includes(
+        `property="article:published_time" content="${publishedTime}"`,
+      ),
+      `${name}: article example changed in ${timezoneId}`,
+    );
     await page.getByRole("button", { name: "Generate Meta Tags" }).click();
     if (await page.getByLabel("Generated metadata code").inputValue())
       throw new Error(`${name}: invalid required fields generated output`);
@@ -44,6 +65,7 @@ try {
       !code.includes('name="twitter:card"')
     )
       throw new Error(`${name}: generated output missing required groups`);
+    assert.deepEqual(pageErrors, [], `${name}: unexpected browser page error`);
     await page.screenshot({
       path: `qa/open-graph-generator/${name}.png`,
       fullPage: true,
