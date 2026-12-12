@@ -158,7 +158,9 @@ function ResultPlaceholder({
   return (
     <div className="calculator-placeholder">
       <Icon name="info" size={28} />
-      <h3>{stale ? "Inputs changed" : "Ready to calculate"}</h3>
+      <strong className="calculator-placeholder-title">
+        {stale ? "Inputs changed" : "Ready to calculate"}
+      </strong>
       <p>
         {stale
           ? `The previous result is hidden. Select ${action} to update it.`

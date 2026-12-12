@@ -445,6 +445,11 @@
   font-size: 18px;
   font-weight: inherit;
 }
+.calculator-placeholder .calculator-placeholder-title {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+}
 .calculator-placeholder p {
   max-width: 360px;
   margin: 0;
@@ -711,6 +716,7 @@ h2,
 h3,
 h4,
 .preview-seo .preview-title,
+.calculator-placeholder .calculator-placeholder-title,
 .calculator-placeholder .calculator-loading-title {
   font-family: var(--hf);
   color: var(--h);
