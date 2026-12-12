@@ -169,6 +169,7 @@ export function ArticleLayout({ article }: { article: Article }) {
                   imageSrc={article.featuredImage}
                   imageAlt={article.featuredImageAlt}
                   sizes="(max-width: 560px) calc(100vw - 34px), (max-width: 760px) 100vw, 50vw"
+                  preload
                 />
               </div>
               <div className="mtoc">

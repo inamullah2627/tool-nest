@@ -148,7 +148,7 @@ const examples = [
       url: "https://example.com/guides/social-metadata",
       type: "article",
       articleAuthor: "https://example.com/authors/maya",
-      articlePublishedTime: "2026-12-01T10:00",
+      articlePublishedTime: "2026-12-01T10:00:00Z",
       articleSection: "Web Publishing",
       articleTags: "Open Graph, Social Media",
     }),
