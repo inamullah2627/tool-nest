@@ -118,14 +118,12 @@ const sections: LegalSection[] = [
     title: "Cloudflare Performance Monitoring",
     content: (
       <p>
-        The live homepage can load a Cloudflare Real User Monitoring beacon.
-        It collects browser performance measurements, such as page load
-        timings, and sends them to Cloudflare for processing. Availability may
-        vary by visit. See{" "}
-        <a href="https://developers.cloudflare.com/web-analytics/get-started/rum-beacon/">
-          Cloudflare&rsquo;s description of the performance beacon
-        </a>{" "}
-        for the types of information it can collect.
+        Cloudflare Web Analytics performance monitoring is configured to be
+        disabled on spiffytool.com. Before it was disabled, the performance
+        beacon collected browser measurements such as page-load timings.
+        Historical measurements may remain subject to Cloudflare&rsquo;s
+        retention practices. We have not verified the exact retention period
+        for those measurements.
       </p>
     ),
   },
@@ -155,7 +153,8 @@ const sections: LegalSection[] = [
         history can persist separately. We keep contact records only as long as
         reasonably necessary to handle inquiries, follow up, and meet applicable
         obligations. Infrastructure and email providers retain records according
-        to the service, settings, and applicable obligations. Email Preview is
+        to the service, settings, and applicable obligations. Exact retention
+        periods for some diagnostic records remain unverified. Email Preview is
         currently disabled.
       </p>
     ),
