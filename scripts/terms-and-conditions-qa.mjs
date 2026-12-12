@@ -24,7 +24,7 @@ try {
     );
     if (overflow > 1)
       throw new Error(`${name}: ${overflow}px horizontal overflow`);
-    if ((await page.locator(".legal-section").count()) !== 11)
+    if ((await page.locator(".legal-section").count()) !== 13)
       throw new Error(`${name}: terms section count mismatch`);
     await page.screenshot({
       path: `qa/terms-and-conditions/${name}.png`,
@@ -65,7 +65,8 @@ try {
   const body = await page.locator("body").innerText();
   if (
     !body.includes("Mandatory consumer rights") ||
-    !body.includes("Cloudflare Email Service")
+    !body.includes("Cloudflare Email Routing") ||
+    !body.includes("The laws of Pakistan")
   )
     throw new Error("Required terms disclosures are missing");
 

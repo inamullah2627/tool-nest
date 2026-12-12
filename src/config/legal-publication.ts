@@ -28,6 +28,7 @@ function publicationStatus(): Publication {
 }
 
 const publication = publicationStatus();
+export const legalLastUpdatedDate = "2026-12-12";
 export const indexLegalDocuments =
   publication.status === "approved" && siteEnvironment.mode === "release";
 

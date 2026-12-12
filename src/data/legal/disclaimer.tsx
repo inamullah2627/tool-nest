@@ -18,11 +18,12 @@ export const sections: LegalSection[] = [
     title: "Developer and Text Tools",
     content: (
       <p>
-        JSON, HTML, and CSS tools rely on supported syntax and parser behavior.
-        Formatting or validation does not establish that code is secure,
-        accessible, or suitable for production. Text counts, reading estimates,
-        case conversion, cleanup, and duplicate detection depend on each tool’s
-        rules and your settings.
+        JSON Formatter, HTML Formatter, and CSS Minifier rely on supported
+        syntax and parser behavior. Formatting or validation alone cannot
+        establish that code is secure, accessible, or production-ready. Word
+        Counter totals and reading estimates depend on its counting rules.
+        Check results from Case Converter, Text Cleaner, and Remove Duplicate
+        Lines against your original text and settings.
       </p>
     ),
   },
@@ -31,8 +32,8 @@ export const sections: LegalSection[] = [
     title: "SEO Tools",
     content: (
       <p>
-        The metadata, Open Graph, and slug tools generate suggestions or
-        previews. Search engines and social platforms may rewrite or ignore
+        Meta Tag Generator, Open Graph Generator, and URL Slug Generator
+        produce draft metadata, previews, or suggested slugs. Search engines and social platforms may rewrite or ignore
         metadata. Using these tools cannot guarantee ranking, indexing, or a
         particular display.
       </p>
@@ -43,7 +44,7 @@ export const sections: LegalSection[] = [
     title: "Image Compression",
     content: (
       <p>
-        Target file sizes are best-effort results. Compression may change image
+        Image Compressor attempts to reach your target file size. Compression may change image
         quality, dimensions, or format depending on your settings. If the tool
         keeps the original file, embedded metadata may remain. Keep the original
         and inspect the download where quality or privacy matters.
@@ -55,10 +56,13 @@ export const sections: LegalSection[] = [
     title: "PDF Merging",
     content: (
       <p>
-        PDF support varies with the file and its features. Keep the originals
+        PDF Merger support varies with the file and its features. Keep the originals
         and check that the merged PDF opens in your viewer and has the expected
-        page count, order, and content. Verify any advanced document features
-        you need before relying on the merged copy.
+        page count, order, and content. Existing links and other page content
+        can carry through to the merged PDF. Verify links and advanced document
+        features before relying on the merged copy. Use a dedicated review
+        process for malware screening, redaction, or sanitization before
+        sharing a sensitive document.
       </p>
     ),
   },
@@ -67,9 +71,9 @@ export const sections: LegalSection[] = [
     title: "Date Difference Calculator",
     content: (
       <p>
-        The calculator uses calendar dates and your selected counting
-        convention. Business-day results use the working days and holidays you
-        enter. Hours, minutes, and seconds are conversions based on 24 hours per
+        The Date Difference Calculator uses calendar dates and your selected
+        counting convention. Working-day results use your selected weekdays
+        and any holidays you enter manually. Hours, minutes, and seconds are conversions based on 24 hours per
         day. Clock changes and time zones can affect actual elapsed time.
         Independently verify important dates and official deadlines with the
         relevant authority.
@@ -115,8 +119,10 @@ export const sections: LegalSection[] = [
     title: "Contact",
     content: (
       <p>
-        For questions about the tools or guides, use the{" "}
-        <Link href="/contact">Contact form</Link> when delivery is available.
+        Inam ullah operates SpiffyTool (https://spiffytool.com) as an
+        individual based in Pakistan. For questions about the tools or
+        guides, use the <Link href="/contact">Contact form</Link> or email{" "}
+        <a href="mailto:contact@spiffytool.com">contact@spiffytool.com</a>.
       </p>
     ),
   },

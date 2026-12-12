@@ -9,6 +9,10 @@ const browser = await chromium.launch();
 
 try {
   const context = await browser.newContext({ colorScheme: "light" });
+  // This suite checks contact navigation and copy without using live verification.
+  await context.route("https://challenges.cloudflare.com/**", (route) =>
+    route.abort(),
+  );
   const page = await context.newPage();
   const visit = (path) => page.goto(base + path, { waitUntil: "networkidle" });
   const saved = (storageKey = key) =>

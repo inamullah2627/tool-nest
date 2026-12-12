@@ -3091,7 +3091,7 @@ footer .tag {
   flex: 1;
   min-width: 220px;
 }
-.legal-page .legal-contact-card h3 {
+.legal-page .legal-contact-card h2 {
   margin: 0 0 4px;
   font-size: 20px;
 }
@@ -3101,7 +3101,7 @@ footer .tag {
 .legal-page .legal-related {
   margin-top: 40px;
 }
-.legal-page .legal-related > h3 {
+.legal-page .legal-related > h2 {
   margin-bottom: 12px;
   font-size: 18px;
 }
