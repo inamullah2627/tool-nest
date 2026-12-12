@@ -21,21 +21,32 @@ export const legalDocuments = {
 export type LegalPath = keyof typeof legalDocuments;
 type Publication =
   | { status: "pending" }
-  | { status: "approved"; effectiveDates: Record<LegalPath, string> };
+  | { status: "approved"; effectiveDates: Record<LegalPath, string | null> };
 
 function publicationStatus(): Publication {
-  return { status: "pending" };
+  return {
+    status: "approved",
+    effectiveDates: {
+      "/privacy-policy": "2026-12-12",
+      "/terms-and-conditions": "2026-12-12",
+      "/disclaimer": "2026-12-12",
+    },
+  };
 }
 
 const publication = publicationStatus();
+const effectiveDates =
+  publication.status === "approved" &&
+  Object.values(publication.effectiveDates).every(Boolean)
+    ? publication.effectiveDates
+    : undefined;
+
 export const legalLastUpdatedDate = "2026-12-12";
 export const indexLegalDocuments =
-  publication.status === "approved" && siteEnvironment.mode === "release";
+  effectiveDates !== undefined && siteEnvironment.mode === "release";
 
 export function legalEffectiveDate(path: LegalPath) {
-  return publication.status === "approved"
-    ? publication.effectiveDates[path]
-    : undefined;
+  return effectiveDates?.[path] ?? undefined;
 }
 
 export function legalMetadata(path: LegalPath): Metadata {
