@@ -2,6 +2,10 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { articles } from "@/data/articles";
 import { categories, tools } from "@/data/tools";
+import {
+  indexLegalDocuments,
+  legalDocuments,
+} from "@/config/legal-publication";
 
 export const dynamic = "force-static";
 
@@ -26,6 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       .filter((tool) => tool.implementationStatus === "operational")
       .map((tool) => `/tools/${tool.slug}`),
     ...(publishedArticles.length ? ["/blog"] : []),
+    ...(indexLegalDocuments ? Object.keys(legalDocuments) : []),
   ];
   return [
     ...paths.map((path) => ({

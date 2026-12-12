@@ -870,6 +870,9 @@ export function PdfMergerWorkspace() {
                 </div>
               </div>
               <div className="pdf-result-actions">
+                <p className="muted">
+                  Merged PDFs can retain links and other document content. Review the file in a trusted PDF viewer before following links or sharing it.
+                </p>
                 <button className="btn primary" onClick={download}>
                   <Icon name="download" size={16} />
                   Download Merged PDF

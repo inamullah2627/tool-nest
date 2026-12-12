@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, KeyboardEvent, useEffect, useMemo, useState } from "react";
-import { DesignFooter, DesignHeader } from "@/components/design/site-shell";
 import { Icon } from "@/components/design/icon";
 import { usePreferences } from "@/components/providers/app-providers";
 import { categories, tools } from "@/data/tools";
@@ -42,11 +41,10 @@ function validSort(value: string | null): SearchSort {
   return value === "az" || value === "za" ? value : "relevance";
 }
 
-export function SearchPage() {
+function useSearchQuery() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const { favorites, recent } = usePreferences();
   const query = params.get("q")?.trim() ?? "";
   const type = validType(params.get("type"));
   const sort = validSort(params.get("sort"));
@@ -54,30 +52,6 @@ export function SearchPage() {
     1,
     Number.parseInt(params.get("page") ?? "1", 10) || 1,
   );
-  const [input, setInput] = useState(query);
-  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
-  const [activeSuggestion, setActiveSuggestion] = useState(-1);
-  useEffect(() => {
-    const syncInput = window.setTimeout(() => setInput(query), 0);
-    return () => window.clearTimeout(syncInput);
-  }, [query]);
-
-  const allResults = useMemo(() => searchGlobalContent(query), [query]);
-  const filtered = useMemo(
-    () => searchGlobalContent(query, type, sort),
-    [query, type, sort],
-  );
-  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const currentPage = Math.min(requestedPage, pages);
-  const visible = filtered.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize,
-  );
-  const suggestions = useMemo(
-    () => searchGlobalContent(input).slice(0, 7),
-    [input],
-  );
-
   const navigate = (next: {
     q?: string;
     type?: "all" | SearchResultType;
@@ -99,6 +73,25 @@ export function SearchPage() {
     else search.delete("page");
     router.push(`${pathname}${search.size ? `?${search}` : ""}`);
   };
+  return { query, type, sort, requestedPage, navigate };
+}
+
+export function SearchForm() {
+  const router = useRouter();
+  const { query, navigate } = useSearchQuery();
+  const [input, setInput] = useState(query);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
+  useEffect(() => {
+    const syncInput = window.setTimeout(() => setInput(query), 0);
+    return () => window.clearTimeout(syncInput);
+  }, [query]);
+
+  const suggestions = useMemo(
+    () => searchGlobalContent(input).slice(0, 7),
+    [input],
+  );
+
   const submit = (event?: FormEvent) => {
     event?.preventDefault();
     setSuggestionsOpen(false);
@@ -129,6 +122,115 @@ export function SearchPage() {
       selectSuggestion(suggestions[activeSuggestion]);
     }
   };
+  return (
+    <form className="sw search-global-box" onSubmit={submit}>
+      <div className="sb">
+        <span className="search-input-icon">
+          <Icon name="search" size={22} />
+        </span>
+        <input
+          value={input}
+          onChange={(event) => {
+            setInput(event.target.value);
+            setSuggestionsOpen(true);
+            setActiveSuggestion(-1);
+          }}
+          onFocus={() => setSuggestionsOpen(true)}
+          onKeyDown={onSearchKeyDown}
+          placeholder="Search tools, articles and more..."
+          autoComplete="off"
+          role="combobox"
+          aria-expanded={suggestionsOpen}
+          aria-controls="global-search-suggestions"
+          aria-activedescendant={
+            activeSuggestion >= 0
+              ? `search-suggestion-${activeSuggestion}`
+              : undefined
+          }
+          aria-label="Search SpiffyTool"
+        />
+        {input && (
+          <button
+            className="ib"
+            type="button"
+            aria-label="Clear search"
+            onClick={() => {
+              setInput("");
+              navigate({ q: "" });
+            }}
+          >
+            <Icon name="x" size={18} />
+          </button>
+        )}
+        <button className="btn pr" type="submit">
+          Search <Icon name="arrow" size={16} />
+        </button>
+      </div>
+      {suggestionsOpen && (
+        <div className="sg open" id="global-search-suggestions" role="listbox">
+          <div className="h">
+            {input.trim() ? "Suggestions" : "Popular searches"}
+          </div>
+          {input.trim()
+            ? suggestions.map((item, index) => (
+                <button
+                  key={item.id}
+                  id={`search-suggestion-${index}`}
+                  role="option"
+                  aria-selected={index === activeSuggestion}
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => selectSuggestion(item)}
+                >
+                  <span
+                    className="cico"
+                    style={{ "--c": item.color } as React.CSSProperties}
+                  >
+                    <Icon name={item.icon} size={16} />
+                  </span>
+                  {item.title}
+                  <small>{item.label}</small>
+                </button>
+              ))
+            : popular.map((term) => (
+                <button
+                  key={term}
+                  type="button"
+                  onClick={() => {
+                    setInput(term);
+                    navigate({ q: term });
+                  }}
+                >
+                  <Icon name="search" size={16} />
+                  {term}
+                </button>
+              ))}
+          {input.trim() && !suggestions.length && (
+            <p className="search-suggestion-empty">No matching suggestions</p>
+          )}
+          <button className="va" type="submit">
+            View all results <Icon name="arrow" size={16} />
+          </button>
+        </div>
+      )}
+    </form>
+  );
+}
+
+export function SearchResults() {
+  const { query, type, sort, requestedPage, navigate } = useSearchQuery();
+  const { favorites, recent } = usePreferences();
+  const allResults = useMemo(() => searchGlobalContent(query), [query]);
+  const filtered = useMemo(
+    () => searchGlobalContent(query, type, sort),
+    [query, type, sort],
+  );
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(requestedPage, pages);
+  const visible = filtered.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
   const count = (key: "all" | SearchResultType) =>
     key === "all"
       ? allResults.length
@@ -146,327 +248,175 @@ export function SearchPage() {
   });
 
   return (
-    <div className="search-page">
-      <DesignHeader />
-      <main id="main-content" tabIndex={-1}>
-        <section className="hero ph search-hero">
-          <div className="wrap">
-            <nav className="bcr" aria-label="Breadcrumb">
-              <Link href="/">
-                <Icon name="home" size={14} />
-                Home
-              </Link>
-              <span>/</span>
-              <span aria-current="page">Search Results</span>
-            </nav>
-            <h1>Search SpiffyTool</h1>
-            <p className="lead">
-              Find the right tools, helpful guides and resources for your
-              everyday tasks.
-            </p>
-            <form className="sw search-global-box" onSubmit={submit}>
-              <div className="sb">
-                <span className="search-input-icon">
-                  <Icon name="search" size={22} />
-                </span>
-                <input
-                  value={input}
-                  onChange={(event) => {
-                    setInput(event.target.value);
-                    setSuggestionsOpen(true);
-                    setActiveSuggestion(-1);
-                  }}
-                  onFocus={() => setSuggestionsOpen(true)}
-                  onKeyDown={onSearchKeyDown}
-                  placeholder="Search tools, articles and more..."
-                  autoComplete="off"
-                  role="combobox"
-                  aria-expanded={suggestionsOpen}
-                  aria-controls="global-search-suggestions"
-                  aria-activedescendant={
-                    activeSuggestion >= 0
-                      ? `search-suggestion-${activeSuggestion}`
-                      : undefined
-                  }
-                  aria-label="Search SpiffyTool"
-                />
-                {input && (
-                  <button
-                    className="ib"
-                    type="button"
-                    aria-label="Clear search"
-                    onClick={() => {
-                      setInput("");
-                      navigate({ q: "" });
-                    }}
-                  >
-                    <Icon name="x" size={18} />
-                  </button>
-                )}
-                <button className="btn pr" type="submit">
-                  Search <Icon name="arrow" size={16} />
-                </button>
-              </div>
-              {suggestionsOpen && (
-                <div
-                  className="sg open"
-                  id="global-search-suggestions"
-                  role="listbox"
-                >
-                  <div className="h">
-                    {input.trim() ? "Suggestions" : "Popular searches"}
-                  </div>
-                  {input.trim()
-                    ? suggestions.map((item, index) => (
-                        <button
-                          key={item.id}
-                          id={`search-suggestion-${index}`}
-                          role="option"
-                          aria-selected={index === activeSuggestion}
-                          type="button"
-                          onMouseDown={(event) => event.preventDefault()}
-                          onClick={() => selectSuggestion(item)}
-                        >
-                          <span
-                            className="cico"
-                            style={{ "--c": item.color } as React.CSSProperties}
-                          >
-                            <Icon name={item.icon} size={16} />
-                          </span>
-                          {item.title}
-                          <small>{item.label}</small>
-                        </button>
-                      ))
-                    : popular.map((term) => (
-                        <button
-                          key={term}
-                          type="button"
-                          onClick={() => {
-                            setInput(term);
-                            navigate({ q: term });
-                          }}
-                        >
-                          <Icon name="search" size={16} />
-                          {term}
-                        </button>
-                      ))}
-                  {input.trim() && !suggestions.length && (
-                    <p className="search-suggestion-empty">
-                      No matching suggestions
-                    </p>
-                  )}
-                  <button className="va" type="submit">
-                    View all results <Icon name="arrow" size={16} />
-                  </button>
-                </div>
-              )}
-            </form>
-          </div>
-        </section>
-        <section className="search-results-section">
-          <div className="wrap">
-            <div className="search-summary">
-              {query && (
-                <div>
-                  <h2>Search results for “{query}”</h2>
-                  <p>
-                    {allResults.length}{" "}
-                    {allResults.length === 1 ? "result" : "results"} found
-                  </p>
-                </div>
-              )}
-              {(type !== "all" || sort !== "relevance") && (
-                <button
-                  className="btn search-clear-filters"
-                  onClick={() => navigate({ type: "all", sort: "relevance" })}
-                >
-                  Clear Filters
-                </button>
-              )}
+    <section className="search-results-section">
+      <div className="wrap">
+        <div className="search-summary">
+          {query && (
+            <div>
+              <h2>Search results for “{query}”</h2>
+              <p>
+                {allResults.length}{" "}
+                {allResults.length === 1 ? "result" : "results"} found
+              </p>
             </div>
-            {query && (
-              <div className="search-controls">
-                <div
-                  className="tabs search-tabs"
-                  role="tablist"
-                  aria-label="Result types"
+          )}
+          {(type !== "all" || sort !== "relevance") && (
+            <button
+              className="btn search-clear-filters"
+              onClick={() => navigate({ type: "all", sort: "relevance" })}
+            >
+              Clear Filters
+            </button>
+          )}
+        </div>
+        {query && (
+          <div className="search-controls">
+            <div
+              className="tabs search-tabs"
+              role="tablist"
+              aria-label="Result types"
+            >
+              {(
+                Object.keys(filterLabels) as Array<"all" | SearchResultType>
+              ).map((key) => (
+                <button
+                  key={key}
+                  role="tab"
+                  aria-selected={type === key}
+                  onClick={() => navigate({ type: key, page: 1 })}
                 >
-                  {(
-                    Object.keys(filterLabels) as Array<"all" | SearchResultType>
-                  ).map((key) => (
+                  {filterLabels[key]} <span className="tcn">{count(key)}</span>
+                </button>
+              ))}
+            </div>
+            <select
+              className="sel"
+              value={sort}
+              onChange={(event) =>
+                navigate({
+                  sort: event.target.value as SearchSort,
+                  page: 1,
+                })
+              }
+              aria-label="Sort results"
+            >
+              <option value="relevance">Most Relevant</option>
+              <option value="az">Title A–Z</option>
+              <option value="za">Title Z–A</option>
+            </select>
+          </div>
+        )}
+        <div className="search-layout">
+          <div className="search-result-list">
+            {!query ? (
+              <EmptyQuery onSearch={(term) => navigate({ q: term })} />
+            ) : !allResults.length ? (
+              <NoResults onClear={() => navigate({ q: "" })} />
+            ) : !filtered.length ? (
+              <FilteredEmpty
+                onReset={() => navigate({ type: "all", sort: "relevance" })}
+              />
+            ) : (
+              <>
+                {visible.map((item) => (
+                  <ResultRow key={item.id} item={item} query={query} />
+                ))}
+                {pages > 1 && (
+                  <nav className="pgn" aria-label="Pagination">
                     <button
-                      key={key}
-                      role="tab"
-                      aria-selected={type === key}
-                      onClick={() => navigate({ type: key, page: 1 })}
+                      disabled={currentPage === 1}
+                      onClick={() => navigate({ page: currentPage - 1 })}
                     >
-                      {filterLabels[key]}{" "}
-                      <span className="tcn">{count(key)}</span>
+                      Previous
                     </button>
-                  ))}
-                </div>
-                <select
-                  className="sel"
-                  value={sort}
-                  onChange={(event) =>
-                    navigate({
-                      sort: event.target.value as SearchSort,
-                      page: 1,
-                    })
-                  }
-                  aria-label="Sort results"
-                >
-                  <option value="relevance">Most Relevant</option>
-                  <option value="az">Title A–Z</option>
-                  <option value="za">Title Z–A</option>
-                </select>
-              </div>
-            )}
-            <div className="search-layout">
-              <div className="search-result-list">
-                {!query ? (
-                  <EmptyQuery
-                    onSearch={(term) => {
-                      setInput(term);
-                      navigate({ q: term });
-                    }}
-                  />
-                ) : !allResults.length ? (
-                  <NoResults
-                    onClear={() => {
-                      setInput("");
-                      navigate({ q: "" });
-                    }}
-                  />
-                ) : !filtered.length ? (
-                  <FilteredEmpty
-                    onReset={() => navigate({ type: "all", sort: "relevance" })}
-                  />
-                ) : (
-                  <>
-                    {visible.map((item) => (
-                      <ResultRow key={item.id} item={item} query={query} />
-                    ))}
-                    {pages > 1 && (
-                      <nav className="pgn" aria-label="Pagination">
+                    {Array.from({ length: pages }, (_, index) => index + 1).map(
+                      (page) => (
                         <button
-                          disabled={currentPage === 1}
-                          onClick={() => navigate({ page: currentPage - 1 })}
+                          key={page}
+                          aria-current={
+                            page === currentPage ? "page" : undefined
+                          }
+                          aria-label={`Page ${page}`}
+                          onClick={() => navigate({ page })}
                         >
-                          Previous
+                          {page}
                         </button>
-                        {Array.from(
-                          { length: pages },
-                          (_, index) => index + 1,
-                        ).map((page) => (
-                          <button
-                            key={page}
-                            aria-current={
-                              page === currentPage ? "page" : undefined
-                            }
-                            aria-label={`Page ${page}`}
-                            onClick={() => navigate({ page })}
-                          >
-                            {page}
-                          </button>
-                        ))}
-                        <button
-                          disabled={currentPage === pages}
-                          onClick={() => navigate({ page: currentPage + 1 })}
-                        >
-                          Next
-                        </button>
-                      </nav>
+                      ),
                     )}
-                  </>
-                )}
-              </div>
-              <aside className="search-sidebar">
-                <SidebarGroup title="Popular Searches">
-                  {popular.map((term) => (
                     <button
-                      className="chip"
-                      key={term}
-                      onClick={() => {
-                        setInput(term);
-                        navigate({ q: term });
-                      }}
+                      disabled={currentPage === pages}
+                      onClick={() => navigate({ page: currentPage + 1 })}
                     >
-                      {term}
+                      Next
                     </button>
-                  ))}
-                </SidebarGroup>
-                <SidebarGroup title="Browse Categories">
-                  {categories
-                    .filter((item) => item.active)
-                    .map((category) => (
-                      <Link
-                        className="rl"
-                        href={`/tools/category/${category.id}`}
-                        key={category.id}
-                      >
-                        {category.name}
-                        <Icon name="arrow" size={15} />
-                      </Link>
-                    ))}
-                </SidebarGroup>
-                {favoriteTools.length > 0 && (
-                  <SidebarGroup title="Favorites">
-                    {favoriteTools.map((tool) => (
-                      <Link
-                        className="chip"
-                        href={`/tools/${tool.slug}`}
-                        key={tool.id}
-                      >
-                        {tool.name}
-                      </Link>
-                    ))}
-                  </SidebarGroup>
+                  </nav>
                 )}
-                {recentTools.length > 0 && (
-                  <SidebarGroup title="Recently Used">
-                    {recentTools.map((tool) => (
-                      <Link
-                        className="chip"
-                        href={`/tools/${tool.slug}`}
-                        key={tool.id}
-                      >
-                        {tool.name}
-                      </Link>
-                    ))}
-                  </SidebarGroup>
-                )}
-                <SidebarGroup title="Quick Access">
-                  <Link className="rl" href="/tools">
-                    <Icon name="grid" size={18} />
-                    All Tools
+              </>
+            )}
+          </div>
+          <aside className="search-sidebar">
+            <SidebarGroup title="Popular Searches">
+              {popular.map((term) => (
+                <button
+                  className="chip"
+                  key={term}
+                  onClick={() => navigate({ q: term })}
+                >
+                  {term}
+                </button>
+              ))}
+            </SidebarGroup>
+            <SidebarGroup title="Browse Categories">
+              {categories
+                .filter((item) => item.active)
+                .map((category) => (
+                  <Link
+                    className="rl"
+                    href={`/tools/category/${category.id}`}
+                    key={category.id}
+                  >
+                    {category.name}
                     <Icon name="arrow" size={15} />
                   </Link>
-                </SidebarGroup>
-              </aside>
-            </div>
-          </div>
-        </section>
-        <section className="search-cta">
-          <div className="wrap">
-            <div className="cta">
-              <h2>Still Looking for the Right Tool?</h2>
-              <p>
-                Explore our growing collection of free online utilities or
-                suggest a tool you would like to see.
-              </p>
-              <Link href="/tools" className="btn w">
-                Explore All Tools
+                ))}
+            </SidebarGroup>
+            {favoriteTools.length > 0 && (
+              <SidebarGroup title="Favorites">
+                {favoriteTools.map((tool) => (
+                  <Link
+                    className="chip"
+                    href={`/tools/${tool.slug}`}
+                    key={tool.id}
+                  >
+                    {tool.name}
+                  </Link>
+                ))}
+              </SidebarGroup>
+            )}
+            {recentTools.length > 0 && (
+              <SidebarGroup title="Recently Used">
+                {recentTools.map((tool) => (
+                  <Link
+                    className="chip"
+                    href={`/tools/${tool.slug}`}
+                    key={tool.id}
+                  >
+                    {tool.name}
+                  </Link>
+                ))}
+              </SidebarGroup>
+            )}
+            <SidebarGroup title="Quick Access">
+              <Link className="rl" href="/tools">
+                <Icon name="grid" size={18} />
+                All Tools
+                <Icon name="arrow" size={15} />
               </Link>
-              <Link href="/contact?inquiry=feature-request" className="sl">
-                Suggest a Tool
-              </Link>
-            </div>
-          </div>
-        </section>
-      </main>
-      <DesignFooter />
-    </div>
+            </SidebarGroup>
+          </aside>
+        </div>
+      </div>
+    </section>
   );
 }
 

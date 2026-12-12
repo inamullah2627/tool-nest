@@ -62,11 +62,9 @@ check(
   ),
 );
 check(
-  "recent recorded",
-  await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("toolnest:recent") ?? "[]").includes(
-      "json-formatter",
-    ),
+  "history disabled by default",
+  await page.evaluate(
+    () => localStorage.getItem("spiffytool:recent-tools") === null,
   ),
 );
 
@@ -144,7 +142,7 @@ check("clear input and output", (await input.inputValue()) === "");
 
 await page.getByRole("button", { name: "Load Sample" }).first().click();
 await page.getByRole("button", { name: "Format JSON", exact: true }).click();
-await page.getByText("JSON formatted.").waitFor();
+await page.getByLabel("Read-only JSON output").waitFor();
 await page.getByRole("button", { name: "Tree view", exact: true }).click();
 check("tree view", await page.locator(".tree").isVisible());
 await page.getByRole("button", { name: "Collapse All" }).click();

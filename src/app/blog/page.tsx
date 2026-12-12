@@ -15,6 +15,7 @@ export const metadata: Metadata = {
     "Read practical SpiffyTool guides about browser-based tools, writing, development, productivity, and SEO.",
   alternates: { canonical: "/blog" },
   openGraph: {
+    siteName: siteConfig.name,
     type: "website",
     title: "SpiffyTool Blog",
     description:

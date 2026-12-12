@@ -98,6 +98,10 @@ The existing frontend calls `https://spiffytool-contact.inamassar26.workers.dev/
 
 ## 15. Recommended Cloudflare Pages settings
 
+See the [README](../README.md#static-build-and-deployment-origin) for the
+current project hostname and indexing cutover settings. The verification
+results in this report describe the original static export work.
+
 | Setting | Value |
 | --- | --- |
 | Framework preset | Next.js (Static HTML Export) |

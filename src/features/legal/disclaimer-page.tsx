@@ -1,30 +1,17 @@
 import { LegalPageLayout } from "@/components/legal/legal-page-layout";
-import {
-  disclaimerHighlights,
-  disclaimerSections,
-} from "@/data/legal/disclaimer";
-
+import { sections } from "@/data/legal/disclaimer";
 export function DisclaimerPage() {
   return (
     <LegalPageLayout
+      document="/disclaimer"
       title="Disclaimer"
       label="LEGAL INFORMATION"
-      description="Important draft information about the use, accuracy and limitations of SpiffyTool and its online utilities."
+      description="How to verify results and understand the limits of SpiffyTool’s utilities and guides."
       icon="info"
-      updated="Draft — not finalized"
-      draftNotice={
-        <>
-          <strong>Draft content.</strong> This disclaimer reflects audited
-          product behavior but has not received legal review and remains
-          excluded from production indexing.
-        </>
-      }
-      highlights={disclaimerHighlights}
-      sections={disclaimerSections}
-      contactHeading="Have Questions About This Disclaimer?"
-      contactText="You can view the Contact form. It validates entries locally and cannot deliver messages."
+      sections={sections}
+      contactHeading="Questions?"
+      contactText="Use the contact form when message delivery is available."
       contactHref="/contact"
-      contactIcon="msg"
       relatedDocuments={[
         { title: "Privacy Policy", href: "/privacy-policy" },
         { title: "Terms & Conditions", href: "/terms-and-conditions" },

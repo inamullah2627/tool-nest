@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon, type IconName } from "@/components/design/icon";
 import { JsonLd } from "@/components/seo/json-ld";
+import { ScrollableTable } from "@/components/tools/scrollable-table";
 import { ToolPageLayout } from "@/components/tools/tool-page-layout";
 import { tools } from "@/data/tools";
 import { ExactToolCard } from "@/features/home/react-home-page";
@@ -299,7 +300,9 @@ export function WordCounterPage() {
               logical line.
             </p>
 
-            <h3>How Are Reading and Speaking Times Calculated?</h3>
+            <h3 id="reading-and-speaking-times">
+              How Are Reading and Speaking Times Calculated?
+            </h3>
             <p>
               Reading time uses 200 words per minute and speaking time uses 130.
               Each estimate divides the word count by its fixed speed,
@@ -308,7 +311,10 @@ export function WordCounterPage() {
               pauses, delivery style and reader familiarity all change the real
               time.
             </p>
-            <div className="table-scroll">
+            <ScrollableTable
+              className="table-scroll"
+              labelledBy="reading-and-speaking-times"
+            >
               <table className="word-time-table">
                 <thead>
                   <tr>
@@ -341,7 +347,7 @@ export function WordCounterPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ScrollableTable>
 
             <h3>Understanding Keyword Frequency and Density</h3>
             <p>

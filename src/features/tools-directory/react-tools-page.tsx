@@ -87,7 +87,15 @@ function DirectoryUrlSync({ sync }: { sync: () => void }) {
 }
 
 export function ReactToolsPage() {
-  const { favorites, recent } = usePreferences();
+  const {
+    favorites,
+    recent,
+    historyEnabled,
+    historyReady,
+    historyStorageError,
+    setHistoryEnabled,
+    clearHistory,
+  } = usePreferences();
   const availableToolCount = operationalTools.length;
   const activeCategoryCount = new Set(
     operationalTools.map((tool) => tool.category),
@@ -337,9 +345,10 @@ export function ReactToolsPage() {
             </span>
             <h1>Explore All Online Tools</h1>
             <p className="lead">
-              Browse the SpiffyTool online tools directory to find the right tool
-              for your task. Search by name or keyword, explore six categories,
-              and filter available tools to quickly find what you need.
+              Browse the SpiffyTool online tools directory to find the right
+              tool for your task. Search by name or keyword, explore six
+              categories, and filter available tools to quickly find what you
+              need.
             </p>
             <div
               className="trust"
@@ -362,6 +371,37 @@ export function ReactToolsPage() {
         </section>
         <section style={{ padding: "32px 0 0" }}>
           <div className="wrap">
+            <div id="recent-tool-history" className="recent-tool-history">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={historyEnabled}
+                  disabled={!historyReady}
+                  aria-describedby="recent-tool-history-description"
+                  onChange={(event) => setHistoryEnabled(event.target.checked)}
+                />
+                Save recently used tools
+              </label>
+              <p id="recent-tool-history-description">
+                Off by default. Turn it on to remember up to eight tools in this
+                browser. Turning it off clears the list.
+              </p>
+              {historyEnabled && (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={clearHistory}
+                  disabled={!recent.length}
+                >
+                  Clear history
+                </button>
+              )}
+              {historyStorageError && (
+                <p role="status">
+                  Browser storage could not be updated. Previously saved history may remain. Clear this site’s data in your browser settings to remove it.
+                </p>
+              )}
+            </div>
             <div className="sw" style={{ maxWidth: "none" }}>
               <div className="sb">
                 <span style={{ color: "var(--m)", display: "flex" }}>
@@ -795,7 +835,7 @@ function EmptyState({
         {quick === "favorites"
           ? "Tap the heart on any tool to save it here for quick access."
           : quick === "recent"
-            ? "Use a tool to format, calculate, or process something. Tools you use will appear here."
+            ? "Turn on recently used tools above to save tools you use in this browser."
             : "Try a different keyword or adjust your filters."}
       </p>
       <button className="btn pr" onClick={reset}>

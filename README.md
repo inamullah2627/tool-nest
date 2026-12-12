@@ -1,23 +1,32 @@
 # SpiffyTool
 
-Production-oriented Next.js foundation for a growing collection of free browser-based utilities.
+SpiffyTool is a collection of free browser-based utilities built with Next.js.
 
 ## Local development
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. Validate with `npm run lint`, `npm run typecheck`, and `npm run build`.
+Use Node.js 26.14.0, as pinned in `.node-version`, and open
+`http://localhost:3000`. Run `npm run lint` and `npm run typecheck`, then run
+`npm test` with `TOOLNEST_ENV=local` and
+`NEXT_PUBLIC_SITE_URL=http://localhost:3000`.
 
-Implemented routes include the homepage, all-tools directory, and six reusable category pages under `/tools/category/[slug]`. Developer, Text and SEO are active; Image, PDF and Calculators are clearly marked Coming Soon.
+The tools directory lists 13 operational browser-based tools across six active
+categories under `/tools/category/[slug]`: Developer, Text, SEO, Image, PDF and
+Calculators. Planned tools have no individual public pages.
 
-JSON Formatter, Word Counter and Meta Tag Generator are operational browser-side utilities. Meta Tag Generator safely escapes generated HTML, validates HTTP(S) URLs locally and provides illustrative search previews without fetching external sites. Run `npm test` for focused processor tests and `npm run qa:json` against a production server for JSON interaction checks.
+The filterable `/blog` listing links to five published articles. The production
+sitemap contains 29 URLs covering the homepage, About, Contact, Tools and Blog listings, all six
+active categories, all 13 operational tools and all five published articles.
+Search, legal drafts, error pages and planned or unpublished content are excluded.
 
-The `/blog` route provides a responsive, filterable preview listing backed by typed local article data. A structured demonstration article is available at `/blog/how-to-format-and-validate-json`. All current content is unpublished and remains `noindex, nofollow` and outside the sitemap until editorial review.
-
-The `/about` route presents SpiffyTool's story, purpose, principles, registry-backed category availability and privacy approach. The `/contact` route provides validated inquiry, suggestion and bug-report forms with registry-backed tool selection. Message delivery is intentionally unavailable until a real service is configured; form data is neither transmitted nor persisted.
+The `/about` route describes SpiffyTool and its registry-backed category
+availability. When configured, the contact form uses Turnstile and submits
+through a separate Cloudflare Worker for email delivery. Favorites are stored
+in the browser. Recent-tool history is optional and off by default.
 
 The reusable legal layout powers the draft `/privacy-policy`, `/terms-and-conditions` and `/disclaimer` routes, including generated contents navigation and active-section tracking. All three remain `noindex, nofollow` and outside the sitemap until legal, operator and production-infrastructure review is complete.
 
@@ -25,21 +34,29 @@ The reusable legal layout powers the draft `/privacy-policy`, `/terms-and-condit
 
 Run `npm run build` to export the site into `out/`. Run `npm start` to serve
 that directory on loopback with the custom 404 page. Set `PORT` for a different
-local port. Cloudflare Pages applies the generated `_headers` file during deployment.
+local port. On Cloudflare Pages, use `npm run build`, publish `out`, and set
+`NODE_VERSION=26.14.0`. Pages applies the generated `_headers` file, including
+the baseline CSP for frame ancestors, objects, and base URLs.
 
 Local mode defaults to `http://localhost:3000`. Preview and release builds
-require `NEXT_PUBLIC_SITE_URL=https://spiffytool.com`, the assigned bare Pages
-project hostname in `TOOLNEST_PAGES_HOSTNAME`, and the public contact endpoint
-and Turnstile site key. Set `TOOLNEST_ENV` explicitly in each Pages environment.
+require `NEXT_PUBLIC_SITE_URL=https://spiffytool.com`,
+`TOOLNEST_PAGES_HOSTNAME=spiffytool.pages.dev`,
+`NEXT_PUBLIC_CONTACT_API_URL=https://spiffytool-contact.inamassar26.workers.dev/api/contact`,
+and the configured public `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+Keep Worker secrets in Cloudflare. See the [contact setup](docs/CONTACT_FORM_IMPLEMENTATION.md#6-environment-variables)
+and [security header documentation](docs/SECURITY_HEADER_COMPATIBILITY.md).
 
-Preview HTML carries noindex and its robots.txt allows crawling without
-advertising a sitemap. The generated Pages rules apply noindex to the project
-root and its preview hostnames in both build modes. Release HTML keeps the
-existing route-level indexing directives and advertises the apex sitemap.
+Set `TOOLNEST_ENV=preview` during controlled deployment verification and
+switch to `TOOLNEST_ENV=release` at the approved indexing cutover.
+Both emit apex canonicals for eligible pages. Preview HTML
+carries noindex and robots.txt allows crawling without advertising a sitemap.
+Both modes emit host-specific noindex headers for the Pages project root and
+deployment aliases. Release HTML is indexable on the apex for the 29 eligible
+pages, and release robots.txt advertises the apex sitemap. Search, legal drafts
+and error documents keep their route-specific noindex directives.
 
 Run the Phase 3 route and accessibility matrix with
-node scripts/phase3-qa.mjs against a running build. The script uses Node's
-TypeScript stripping to read the catalog, so use Node 22.18 or newer.
+`node scripts/phase3-qa.mjs` against a running build using the pinned Node version.
 BASE_URL selects the server and QA_SITE_ORIGIN selects the expected canonical
 origin. Use QA_PREVIEW=1 against Pages to check preview response headers.
 Set QA_BROWSER_CHANNEL=chrome to use an installed Chrome browser.

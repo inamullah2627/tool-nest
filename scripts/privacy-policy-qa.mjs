@@ -22,7 +22,7 @@ try {
     );
     if (overflow > 1)
       throw new Error(`${name}: ${overflow}px horizontal overflow`);
-    if ((await page.locator(".legal-section").count()) !== 14)
+    if ((await page.locator(".legal-section").count()) !== 15)
       throw new Error(`${name}: legal section count mismatch`);
     await page.screenshot({
       path: `qa/privacy-policy/${name}.png`,

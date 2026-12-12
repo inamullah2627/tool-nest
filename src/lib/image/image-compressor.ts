@@ -135,6 +135,51 @@ export async function inspectImageFileHeader(file: Blob): Promise<ImageHeader> {
   return basic;
 }
 
+// Read container dimensions without allocating a decoded bitmap.
+export async function inspectImageDimensions(file: Blob, format: ImageFormat) {
+  const bytes = new Uint8Array(await file.slice(0, 30).arrayBuffer());
+  const view = new DataView(bytes.buffer);
+  if (format === "png" && bytes.length >= 29 && ascii(bytes, 12, 4) === "IHDR") {
+    return { width: view.getUint32(16), height: view.getUint32(20) };
+  }
+  if (format === "webp" && bytes.length >= 25) {
+    const chunk = ascii(bytes, 12, 4);
+    if (chunk === "VP8X" && bytes.length >= 30) {
+      return {
+        width: 1 + bytes[24] + bytes[25] * 256 + bytes[26] * 65_536,
+        height: 1 + bytes[27] + bytes[28] * 256 + bytes[29] * 65_536,
+      };
+    }
+    if (chunk === "VP8L" && bytes[20] === 0x2f) {
+      const bits = view.getUint32(21, true);
+      return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 };
+    }
+    if (chunk === "VP8 " && bytes.length >= 30 && bytes[23] === 0x9d && bytes[24] === 1 && bytes[25] === 0x2a) {
+      return { width: view.getUint16(26, true) & 0x3fff, height: view.getUint16(28, true) & 0x3fff };
+    }
+  }
+  if (format === "jpeg") {
+    // Jump over metadata segments. Bound header work even for malformed files.
+    let offset = 2;
+    for (let segments = 0; segments < 512 && offset + 4 <= file.size; segments += 1) {
+      const header = new Uint8Array(await file.slice(offset, offset + 9).arrayBuffer());
+      const marker = header[1];
+      if (header[0] !== 0xff || marker === 0xda || marker === 0xd9) break;
+      if (marker === 0xff) {
+        offset += 1;
+        continue;
+      }
+      const length = header[2] * 256 + header[3];
+      if (length < 2 || offset + 2 + length > file.size) break;
+      if ([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf].includes(marker) && length >= 8 && header.length >= 9) {
+        return { width: header[7] * 256 + header[8], height: header[5] * 256 + header[6] };
+      }
+      offset += 2 + length;
+    }
+  }
+  return null;
+}
+
 export function validateImageFile(file: Pick<File, "name" | "size">) {
   if (file.size <= 0) return "The selected file is empty.";
   if (file.size > MAX_IMAGE_BYTES)

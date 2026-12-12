@@ -4,13 +4,19 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/design/icon";
 import { usePreferences } from "@/components/providers/app-providers";
 import {
+  PlainCodeOutput,
+  shouldHighlightCode,
+} from "@/components/tools/plain-code-output";
+import {
   getHtmlMetrics,
   getSizeReduction,
   MAX_HTML_FILE_BYTES,
   validateHtmlFile,
-  type HtmlFormatOptions,
-  type HtmlIndent,
-  type HtmlWrapLength,
+} from "@/lib/html/metrics";
+import type {
+  HtmlFormatOptions,
+  HtmlIndent,
+  HtmlWrapLength,
 } from "@/lib/html/processor";
 import { highlightHtmlLines } from "@/lib/html/highlight";
 
@@ -377,8 +383,14 @@ export function HtmlWorkspace() {
                       Load Sample
                     </button>
                   </div>
-                ) : (
+                ) : shouldHighlightCode(outputMetrics) ? (
                   <HighlightedHtml code={output} wrap={wordWrap} />
+                ) : (
+                  <PlainCodeOutput
+                    code={output}
+                    label="Read-only HTML output"
+                    wrap={wordWrap}
+                  />
                 )}
               </div>
               <StatusBar

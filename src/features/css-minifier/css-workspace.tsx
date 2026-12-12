@@ -8,9 +8,8 @@ import {
   getCssMetrics,
   MAX_CSS_FILE_BYTES,
   validateCssFile,
-  type CssIndent,
-  type CssProcessingOptions,
-} from "@/lib/css/processor";
+} from "@/lib/css/metrics";
+import type { CssIndent, CssProcessingOptions } from "@/lib/css/processor";
 
 const sample = `/* Card component */
 .card {
@@ -415,8 +414,8 @@ export function CssWorkspace() {
           <Icon name="shieldCheck" size={20} />
           <span>
             CSS is processed locally and displayed only as text. It is never
-            uploaded, persisted, applied to SpiffyTool or used to fetch referenced
-            URLs. Files are limited to 2 MB.
+            uploaded, persisted, applied to SpiffyTool or used to fetch
+            referenced URLs. Files are limited to 2 MB.
           </span>
         </div>
       </div>

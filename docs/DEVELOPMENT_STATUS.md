@@ -1,5 +1,8 @@
 # Development status
 
+This historical implementation record describes earlier milestones. See the
+[README](../README.md) and [route inventory](ROUTES.md) for current status.
+
 Complete: project foundation, component-based App Router pages, shared responsive shell, themes, mobile navigation, typed registry, persistent favorites/recent state, homepage, all-tools directory, reusable category template, all six category routes, combined filters, sorting, views, empty states, metadata, sitemap, accessibility/performance QA scripts, and documentation.
 
 Global search is implemented at `/search` with URL-synchronized queries, content filters, sorting and pagination; local relevance ranking, curated synonyms and safe text highlighting; keyboard-accessible suggestions; empty states; and favorites/recent quick access. Draft articles, planned tools and inactive categories are excluded from results.

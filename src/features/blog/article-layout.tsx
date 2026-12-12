@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { DesignFooter, DesignHeader } from "@/components/design/site-shell";
 import { Icon } from "@/components/design/icon";
+import { ScrollableTable } from "@/components/tools/scrollable-table";
 import {
   articleCategories,
   articles,
@@ -128,7 +129,7 @@ export function ArticleLayout({ article }: { article: Article }) {
                 </span>
               )}
             </div>
-            <h1>{article.title}</h1>
+            <h1 id="article-title">{article.title}</h1>
             <p className="lead">{article.excerpt}</p>
             <div className="adm">
               <div className="au">
@@ -160,12 +161,14 @@ export function ArticleLayout({ article }: { article: Article }) {
           <div className="aly">
             <div className="amn">
               <div className="acv">
+                {/* The mobile cover sits inside two 16px gutters and two 1px borders. */}
                 <ArticleCoverArt
                   cover={article.cover}
                   color={category.color}
                   label={category.name}
                   imageSrc={article.featuredImage}
                   imageAlt={article.featuredImageAlt}
+                  sizes="(max-width: 560px) calc(100vw - 34px), (max-width: 760px) 100vw, 50vw"
                 />
               </div>
               <div className="mtoc">
@@ -329,7 +332,11 @@ function ArticleContent({
         return <CodeBlock block={block} onMessage={onMessage} key={index} />;
       case "table":
         return (
-          <div className="atb" key={index}>
+          <ScrollableTable
+            className="atb"
+            labelledBy={toc[headingIndex - 1]?.id ?? "article-title"}
+            key={index}
+          >
             <table>
               <thead>
                 <tr>
@@ -348,7 +355,7 @@ function ArticleContent({
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollableTable>
         );
       case "callout":
         return (

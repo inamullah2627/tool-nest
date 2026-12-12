@@ -12,10 +12,24 @@ try {
     "/tools/missing-tool",
     "/tools/category/missing-category",
     "/blog/missing-article",
+    "/_not-found",
+    "/_not-found.html",
+    "/_not-found/",
   ]) {
     const response = await fetch(`${baseUrl}${path}`, { redirect: "manual" });
     if (response.status !== 404)
       throw new Error(`${path} returned ${response.status}, expected 404`);
+  }
+
+  for (const path of ["/404", "/404.html", "/404/"]) {
+    const response = await fetch(`${baseUrl}${path}`);
+    const html = await response.text();
+    if (
+      ![200, 404].includes(response.status) ||
+      !html.includes("Oops! Page Not Found") ||
+      !/<meta name="robots" content="[^"]*noindex/.test(html)
+    )
+      throw new Error(`${path} did not serve the protected recovery document`);
   }
 
   for (const path of ["/", "/tools", "/about", "/contact"]) {

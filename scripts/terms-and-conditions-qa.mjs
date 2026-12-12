@@ -24,7 +24,7 @@ try {
     );
     if (overflow > 1)
       throw new Error(`${name}: ${overflow}px horizontal overflow`);
-    if ((await page.locator(".legal-section").count()) !== 19)
+    if ((await page.locator(".legal-section").count()) !== 11)
       throw new Error(`${name}: terms section count mismatch`);
     await page.screenshot({
       path: `qa/terms-and-conditions/${name}.png`,
@@ -45,14 +45,12 @@ try {
     .getAttribute("content");
   if (!robots?.includes("noindex") || !robots.includes("nofollow"))
     throw new Error(`Unexpected robots metadata: ${robots}`);
-  await page
-    .getByRole("button", { name: "Governing Law and Disputes" })
-    .click();
-  await page.waitForFunction(() => location.hash === "#terms-governing-law");
+  await page.getByRole("button", { name: "Warranties and Liability" }).click();
+  await page.waitForFunction(() => location.hash === "#terms-warranties");
   await page.waitForFunction(() =>
     document
       .querySelector('[aria-current="true"]')
-      ?.textContent?.includes("Governing Law and Disputes"),
+      ?.textContent?.includes("Warranties and Liability"),
   );
   if (
     (await page
@@ -66,10 +64,10 @@ try {
     throw new Error("Contact link is missing");
   const body = await page.locator("body").innerText();
   if (
-    !body.includes("No governing law") ||
-    !body.includes("operator's legal identity")
+    !body.includes("Mandatory consumer rights") ||
+    !body.includes("Cloudflare Email Service")
   )
-    throw new Error("Required legal placeholders are missing");
+    throw new Error("Required terms disclosures are missing");
 
   await page.getByRole("button", { name: "Toggle dark mode" }).click();
   await page.waitForFunction(() =>

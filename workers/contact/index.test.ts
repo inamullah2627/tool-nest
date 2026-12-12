@@ -55,7 +55,7 @@ it("accepts valid email and rejects replay of the same token", async () => {
     to: "private@example.com",
     from: "contact@example.com",
     replyTo: "visitor@example.com",
-    subject: "ToolNest contact form",
+    subject: "SpiffyTool contact form",
     text: expect.stringContaining("Tool: Word Counter"),
   });
   verify.mockResolvedValueOnce(

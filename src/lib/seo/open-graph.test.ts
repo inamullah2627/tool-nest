@@ -103,45 +103,28 @@ describe("Open Graph metadata", () => {
     expect(output).toContain('content="Twitter title"');
   });
 
-  it("validates local image type and size", () => {
-    expect(
-      validateLocalSocialImage({
-        name: "image.svg",
-        size: 10,
-        type: "image/svg+xml",
-      }),
-    ).toBeTruthy();
-    expect(
-      validateLocalSocialImage({
-        name: "large.png",
-        size: 11 * 1024 * 1024,
-        type: "image/png",
-      }),
-    ).toBeTruthy();
-    expect(
-      validateLocalSocialImage({
-        name: "social.webp",
-        size: 100,
-        type: "image/webp",
-      }),
-    ).toBeNull();
+  function pngHeader(width: number, height: number) {
+    const bytes = new Uint8Array(33);
+    bytes.set([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82]);
+    const view = new DataView(bytes.buffer);
+    view.setUint32(16, width);
+    view.setUint32(20, height);
+    return bytes;
+  }
+
+  it("checks the image signature and dimensions instead of trusting MIME", async () => {
+    await expect(validateLocalSocialImage(new Blob(["plain text"], { type: "image/png" }))).resolves.toBeTruthy();
+    await expect(validateLocalSocialImage(new Blob([pngHeader(1200, 630)]))).resolves.toBeNull();
+    await expect(validateLocalSocialImage(new Blob([pngHeader(8193, 1)]))).resolves.toMatch(/8,192/);
+    await expect(validateLocalSocialImage(new Blob([pngHeader(6000, 5000)]))).resolves.toMatch(/24 megapixels/);
+    await expect(validateLocalSocialImage(new Blob([pngHeader(0, 630)]))).resolves.toMatch(/header/);
   });
 
-  it("accepts the exact local image limit and rejects one byte over it", () => {
-    expect(
-      validateLocalSocialImage({
-        name: "limit.png",
-        size: 10 * 1024 * 1024,
-        type: "image/png",
-      }),
-    ).toBeNull();
-    expect(
-      validateLocalSocialImage({
-        name: "over.png",
-        size: 10 * 1024 * 1024 + 1,
-        type: "image/png",
-      }),
-    ).toBeTruthy();
+  it("accepts the exact local image byte limit and rejects one byte over it", async () => {
+    const limit = 10 * 1024 * 1024;
+    const image = new Blob([pngHeader(1200, 630), new Uint8Array(limit - 33)]);
+    await expect(validateLocalSocialImage(image)).resolves.toBeNull();
+    await expect(validateLocalSocialImage(new Blob([image, "x"]))).resolves.toMatch(/10 MiB/);
   });
 
   it.each([

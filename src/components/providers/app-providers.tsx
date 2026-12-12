@@ -6,18 +6,33 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import {
+  addRecentTool,
+  legacyRecentToolsKey,
+  parseRecentTools,
+  recentToolsKey,
+} from "@/lib/recent-tools";
 interface PreferencesValue {
   favorites: string[];
   recent: string[];
+  historyEnabled: boolean;
+  historyReady: boolean;
+  historyStorageError: boolean;
+  setHistoryEnabled: (enabled: boolean) => void;
+  clearHistory: () => void;
   toggleFavorite: (id: string) => void;
   recordRecent: (id: string) => void;
 }
 const PreferencesContext = createContext<PreferencesValue | null>(null);
 const read = (key: string) => {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? "[]") as string[];
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+    return Array.isArray(value)
+      ? value.filter((item): item is string => typeof item === "string")
+      : [];
   } catch {
     return [];
   }
@@ -26,14 +41,43 @@ function PreferencesProvider({ children }: { children: React.ReactNode }) {
   // Keep the server and the client's first render identical. Browser-only
   // preferences are restored immediately after hydration.
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [recent, setRecent] = useState<string[]>([]);
+  const [history, setHistory] = useState<string[] | null>(null);
+  const [historyReady, setHistoryReady] = useState(false);
+  const [historyStorageError, setHistoryStorageError] = useState(false);
+  const historyDisabledLocally = useRef(false);
+  const historyRef = useRef<string[] | null>(null);
+  const updateHistory = useCallback((value: string[] | null) => {
+    historyRef.current = value;
+    setHistory(value);
+  }, []);
   useEffect(() => {
+    function syncHistory() {
+      if (historyDisabledLocally.current) return;
+      try {
+        updateHistory(parseRecentTools(localStorage.getItem(recentToolsKey)));
+      } catch {
+        updateHistory(null);
+        setHistoryStorageError(true);
+      }
+    }
     const restorePreferences = window.setTimeout(() => {
       setFavorites(read("toolnest:favorites"));
-      setRecent(read("toolnest:recent"));
+      // The previous key was written automatically and has no opt-in signal.
+      try {
+        localStorage.removeItem(legacyRecentToolsKey);
+      } catch {}
+      syncHistory();
+      setHistoryReady(true);
     }, 0);
-    return () => window.clearTimeout(restorePreferences);
-  }, []);
+    function onStorage(event: StorageEvent) {
+      if (event.key === recentToolsKey || event.key === null) syncHistory();
+    }
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.clearTimeout(restorePreferences);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [updateHistory]);
   const persist = useCallback((key: string, value: string[]) => {
     try {
       localStorage.setItem(key, JSON.stringify(value));
@@ -50,18 +94,85 @@ function PreferencesProvider({ children }: { children: React.ReactNode }) {
       }),
     [persist],
   );
+  const saveHistory = useCallback(
+    (value: string[]) => {
+      try {
+        localStorage.setItem(recentToolsKey, JSON.stringify(value));
+        updateHistory(value);
+        setHistoryStorageError(false);
+      } catch {
+        updateHistory(null);
+        setHistoryStorageError(true);
+      }
+    },
+    [updateHistory],
+  );
+  const setHistoryEnabled = useCallback(
+    (enabled: boolean) => {
+      historyDisabledLocally.current = !enabled;
+      if (enabled) {
+        saveHistory([]);
+        return;
+      }
+      updateHistory(null);
+      try {
+        localStorage.removeItem(recentToolsKey);
+        setHistoryStorageError(false);
+      } catch {
+        // If only removal is blocked, overwrite the history with an off value.
+        try {
+          localStorage.setItem(recentToolsKey, "null");
+          setHistoryStorageError(false);
+        } catch {
+          setHistoryStorageError(true);
+        }
+      }
+    },
+    [saveHistory, updateHistory],
+  );
+  const clearHistory = useCallback(() => {
+    if (historyRef.current !== null) saveHistory([]);
+  }, [saveHistory]);
   const recordRecent = useCallback(
-    (id: string) =>
-      setRecent((current) => {
-        const next = [id, ...current.filter((item) => item !== id)].slice(0, 8);
-        persist("toolnest:recent", next);
-        return next;
-      }),
-    [persist],
+    (id: string) => {
+      if (historyRef.current === null) return;
+      try {
+        const saved = parseRecentTools(localStorage.getItem(recentToolsKey));
+        if (saved === null) {
+          updateHistory(null);
+          return;
+        }
+        const next = addRecentTool(saved, id);
+        if (next !== saved) saveHistory(next);
+      } catch {
+        updateHistory(null);
+        setHistoryStorageError(true);
+      }
+    },
+    [saveHistory, updateHistory],
   );
   const value = useMemo(
-    () => ({ favorites, recent, toggleFavorite, recordRecent }),
-    [favorites, recent, toggleFavorite, recordRecent],
+    () => ({
+      favorites,
+      recent: history ?? [],
+      historyEnabled: history !== null,
+      historyReady,
+      historyStorageError,
+      setHistoryEnabled,
+      clearHistory,
+      toggleFavorite,
+      recordRecent,
+    }),
+    [
+      favorites,
+      history,
+      historyReady,
+      historyStorageError,
+      setHistoryEnabled,
+      clearHistory,
+      toggleFavorite,
+      recordRecent,
+    ],
   );
   return (
     <PreferencesContext.Provider value={value}>

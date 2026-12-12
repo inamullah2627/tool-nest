@@ -439,10 +439,16 @@
   border-radius: 16px;
   color: var(--m);
 }
-.calculator-placeholder h3 {
+.calculator-placeholder .calculator-loading-title {
   margin: 0;
   color: var(--h);
   font-size: 18px;
+  font-weight: inherit;
+}
+.calculator-placeholder .calculator-placeholder-title {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
 }
 .calculator-placeholder p {
   max-width: 360px;
@@ -708,7 +714,10 @@ body::before {
 h1,
 h2,
 h3,
-h4 {
+h4,
+.preview-seo .preview-title,
+.calculator-placeholder .calculator-placeholder-title,
+.calculator-placeholder .calculator-loading-title {
   font-family: var(--hf);
   color: var(--h);
   margin: 0;
@@ -5224,6 +5233,9 @@ footer .tag {
   white-space: pre-wrap;
   word-break: break-word;
 }
+.plain-code-output {
+  padding-inline-start: 16px;
+}
 .code-line {
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr);
@@ -7967,7 +7979,7 @@ kbd,
   background: var(--bg);
   color: var(--m);
 }
-.preview-seo h3 {
+.preview-seo .preview-title {
   font-size: 17px;
   color: var(--p);
 }
@@ -8855,4 +8867,28 @@ kbd,
 }
 html:has(:is(.mobile-navigation, .tool-filter-dialog)[open]) {
   overflow: hidden;
+}
+
+.recent-tool-history {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin-bottom: 16px;
+  color: var(--text);
+  scroll-margin-top: 100px;
+}
+.recent-tool-history label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  font-weight: 600;
+}
+.recent-tool-history input {
+  appearance: auto;
+  accent-color: var(--primary);
+}
+.recent-tool-history p {
+  color: var(--muted);
+  font-size: 0.875rem;
 }

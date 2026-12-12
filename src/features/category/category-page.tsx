@@ -591,7 +591,9 @@ function CategoryPreview({ kind }: { kind: CategoryConfigPreview }) {
           {kind === "seo" && (
             <>
               <small>example.com › blog › meta-tags</small>
-              <h3>Meta Tags Explained for Beginners</h3>
+              <div className="preview-title">
+                Meta Tags Explained for Beginners
+              </div>
               <p>
                 A short, clear <mark>meta description</mark> tells readers what
                 a page covers.

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { DesignFooter, DesignHeader } from "@/components/design/site-shell";
 import { Icon, type IconName } from "@/components/design/icon";
+import { legalEffectiveDate, type LegalPath } from "@/config/legal-publication";
 
 export type LegalSection = {
   id: string;
@@ -28,8 +29,7 @@ type Props = {
   label: string;
   description: string;
   icon: IconName;
-  updated: string;
-  draftNotice: ReactNode;
+  document: LegalPath;
   highlights?: Highlight[];
   sections: LegalSection[];
   contactHeading: string;
@@ -44,8 +44,7 @@ export function LegalPageLayout({
   label,
   description,
   icon,
-  updated,
-  draftNotice,
+  document: legalPath,
   highlights = [],
   sections,
   contactHeading,
@@ -54,6 +53,7 @@ export function LegalPageLayout({
   contactIcon = "msg",
   relatedDocuments,
 }: Props) {
+  const effectiveDate = legalEffectiveDate(legalPath);
   const [activeId, setActiveId] = useState(sections[0]?.id ?? "");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -105,10 +105,12 @@ export function LegalPageLayout({
             </div>
             <h1>{title}</h1>
             <p className="lead">{description}</p>
-            <p className="legal-meta">
-              <Icon name="clock" size={14} />
-              Last updated: <span>{updated}</span>
-            </p>
+            {effectiveDate && (
+              <p className="legal-meta">
+                <Icon name="clock" size={14} />
+                Effective <time dateTime={effectiveDate}>{effectiveDate}</time>
+              </p>
+            )}
           </div>
         </section>
 
@@ -170,10 +172,14 @@ export function LegalPageLayout({
               </nav>
 
               <article className="ac legal-content">
-                <div className="callout legal-draft-notice">
-                  <Icon name="alert" size={20} />
-                  <p>{draftNotice}</p>
-                </div>
+                {!effectiveDate && (
+                  <div className="callout legal-draft-notice">
+                    <Icon name="alert" size={20} />
+                    <p>
+                      <strong>Draft.</strong> Publication is pending.
+                    </p>
+                  </div>
+                )}
                 {sections.map((section, index) => (
                   <section
                     className="legal-section"

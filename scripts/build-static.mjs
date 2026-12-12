@@ -19,6 +19,7 @@ const headers = [
   "  X-Content-Type-Options: nosniff",
   "  Referrer-Policy: strict-origin-when-cross-origin",
   "  X-Frame-Options: DENY",
+  "  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
   "",
 ];
 
@@ -92,4 +93,7 @@ for (const file of globSync([
 ])) {
   unlinkSync(file);
 }
+// Pages treats exported HTML files as public routes. Keep the root fallback
+// and the Next.js navigation payloads while dropping the redundant document.
+unlinkSync("out/_not-found.html");
 writeFileSync("out/_headers", headers.join("\n"));

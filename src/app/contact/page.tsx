@@ -5,11 +5,12 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { buildBreadcrumbSchema } from "@/lib/seo/structured-data";
 
 export const metadata: Metadata = {
-  title: "Contact SpiffyTool",
+  title: "Contact",
   description:
     "Contact SpiffyTool with a general question, tool suggestion, bug report, feature request or privacy concern.",
   alternates: { canonical: "/contact" },
   openGraph: {
+    siteName: siteConfig.name,
     title: "Contact SpiffyTool",
     description:
       "Share questions, suggestions and product feedback with SpiffyTool.",

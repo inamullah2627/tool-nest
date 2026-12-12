@@ -1,5 +1,6 @@
 "use client";
 
+import { slugInputLimitError } from "@/lib/seo/input-limits";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/design/icon";
 import { usePreferences } from "@/components/providers/app-providers";
@@ -98,16 +99,23 @@ export function UrlSlugWorkspace() {
     invalidateNotifications();
     recordRecent("url-slug-generator");
   };
+  const updateText = (field: "title" | "url" | "bulk", value: string) => {
+    const limitError = slugInputLimitError(value, field);
+    setError(limitError);
+    if (limitError) return false;
+    if (field === "bulk") setBulkInput(value);
+    else if (field === "url") setWebsite(value);
+    else setTitle(value.replace(/\s*\n\s*/gu, " "));
+    return true;
+  };
   const paste = async () => {
     const request = ++clipboardRequestRef.current;
     try {
       const value = await navigator.clipboard.readText();
       if (!mountedRef.current || request !== clipboardRequestRef.current)
         return;
-      if (mode === "bulk") setBulkInput(value);
-      else setTitle(value.replace(/\s*\n\s*/gu, " "));
-      setError("");
-      recordRecent("url-slug-generator");
+      if (updateText(mode === "bulk" ? "bulk" : "title", value))
+        recordRecent("url-slug-generator");
     } catch {
       if (!mountedRef.current || request !== clipboardRequestRef.current)
         return;
@@ -268,7 +276,7 @@ export function UrlSlugWorkspace() {
                       aria-describedby="slug-input-count"
                       onChange={(event) => {
                         invalidateNotifications();
-                        setTitle(event.target.value);
+                        updateText("title", event.target.value);
                         recordRecent("url-slug-generator");
                       }}
                       placeholder="Enter your page title, blog post title or text..."
@@ -300,7 +308,7 @@ export function UrlSlugWorkspace() {
                       aria-describedby="website-url-help website-url-error"
                       onChange={(event) => {
                         invalidateNotifications();
-                        setWebsite(event.target.value);
+                        updateText("url", event.target.value);
                       }}
                       placeholder="https://example.com/blog/"
                       autoComplete="off"
@@ -458,7 +466,7 @@ export function UrlSlugWorkspace() {
                   aria-describedby="bulk-input-count bulk-diagnostics"
                   onChange={(event) => {
                     invalidateNotifications();
-                    setBulkInput(event.target.value);
+                    updateText("bulk", event.target.value);
                   }}
                   placeholder="Enter one title per line..."
                   aria-label="Bulk titles"

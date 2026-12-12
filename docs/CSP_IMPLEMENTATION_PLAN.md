@@ -1,0 +1,8 @@
+# Content Security Policy implementation plan
+
+1. Inventory a fresh preview and release export. Collect inline script hashes from the actual HTML, including the Next.js hydration payloads and the next-themes initialization script. Regenerate hashes with each build and measure the resulting header against Pages header-size limits. If static hashes are impractical, evaluate route-specific rules or a request-time nonce design separately.
+2. Inventory inline styles and style attributes used by tool layouts, previews and theme changes. Check whether they can use stylesheets before choosing a compatible style policy. Allow self-hosted styles, fonts, images and framework assets by origin. Add data or blob sources only to directives that require them.
+3. Exercise formatter and PDF.js worker startup, lazy-loaded modules, image and PDF blob previews, canvas rendering, clipboard, and generated downloads. Prefer same-origin workers and allow blob workers only if the test matrix demonstrates a need.
+4. Allow the configured contact API under connect-src. Allow the Turnstile script and iframe under script-src and frame-src. Confirm the browser requests required by the configured widget and any pre-clearance setting.
+5. Assess base-uri, object-src, frame-ancestors and form-action against current navigation and the contact form. Preserve the existing clickjacking header throughout testing.
+6. Test a report-only policy on a controlled preview. Collect violations in browser DevTools or local Playwright runs, with no external report collector. Cover direct and client-side navigation, both themes, desktop and mobile, all 13 tools and the configured Turnstile widget. Review console output and functional regressions before proposing an enforced policy.

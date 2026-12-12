@@ -244,7 +244,7 @@ const contactWorker = {
         to,
         from,
         replyTo: fields.email.trim(),
-        subject: "ToolNest contact form",
+        subject: "SpiffyTool contact form",
         text: [
           `Name: ${fields.name.trim()}`,
           `Email: ${fields.email.trim()}`,
