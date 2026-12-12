@@ -19,6 +19,7 @@ const headers = [
   "  X-Content-Type-Options: nosniff",
   "  Referrer-Policy: strict-origin-when-cross-origin",
   "  X-Frame-Options: DENY",
+  "  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
   "",
 ];
 
