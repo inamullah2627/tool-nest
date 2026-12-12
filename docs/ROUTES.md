@@ -28,7 +28,7 @@ production indexing:
 
 Unknown or unpublished article slugs return the custom 404.
 
-The static `/about` route includes section navigation and registry-derived platform status. The interactive `/contact` route accepts validated `inquiry` and `tool` URL parameters, but does not transmit or persist submissions until delivery is configured.
+The static `/about` route includes section navigation and registry-derived platform status. The statically exported `/contact` route accepts validated `inquiry` and `tool` URL parameters. With the public endpoint and site key configured, the form uses Turnstile and submits to the contact Worker for email delivery.
 
 The reusable legal layout is implemented with the draft `/privacy-policy`, `/terms-and-conditions` and `/disclaimer` routes. All use `noindex, nofollow` and are deliberately excluded from `sitemap.xml` pending legal, operator and production-infrastructure review.
 

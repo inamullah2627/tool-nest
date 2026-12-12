@@ -1,5 +1,10 @@
 # Contact form implementation report
 
+This report records the original contact implementation and its verification.
+Use the [README](../README.md#static-build-and-deployment-origin) for current
+static export and Pages settings. The export limitation recorded below was
+resolved in the [static export implementation](CLOUDFLARE_STATIC_EXPORT_IMPLEMENTATION.md).
+
 ## 1. Executive summary
 
 SpiffyTool's contact form now submits to a separate Cloudflare Worker after a Turnstile check. The Worker validates the submission, then uses Cloudflare Email Service to send it to the configured inbox. Production deployment and confirmed Gmail receipt are pending.

@@ -4,11 +4,11 @@ SpiffyTool is a free, SEO-focused collection of browser-based utilities for deve
 
 The supplied interactive HTML artifacts establish the visual reference. Catalog visibility is separate from functional readiness; `src/data/tools.ts` is the current source of truth for operational and planned tools.
 
-The Blog listing currently demonstrates the future editorial structure with local draft content. It is deliberately excluded from indexing until real articles are reviewed and published.
+SpiffyTool has 13 operational tools across six active categories. The Blog listing and five published articles are part of the 29-URL production sitemap. Planned tools have no dedicated public routes.
 
-The About page is static and uses the tool registry for category availability and tool counts. The Contact page provides a frontend-only validated form; its delivery adapter intentionally performs no network request or persistence until a real service is configured. Unfinished legal pages are not presented as published.
+The About page uses the tool registry for category availability and tool counts. The Contact page submits through a Cloudflare Worker for email delivery when the public endpoint and Turnstile site key are configured. The [README](../README.md#static-build-and-deployment-origin) describes the current Cloudflare Pages export settings.
 
-The Privacy Policy is an implementation-audited working draft, not finalized legal advice. Current code has no analytics, advertising, cookie-setting, email delivery, CMS or database integration. Local storage is limited to theme, favorites and recently used tool preferences. Production hosting and legal details require a separate pre-launch audit.
+The draft Privacy Policy describes local processing, browser storage, and the configured contact and Turnstile integrations. Analytics and advertising are inactive. Browser storage covers theme, favorites, and the optional recent-tool history, which is off by default. Legal publication is pending.
 
 The Terms & Conditions page is also an explicitly non-indexed working draft. Its content does not identify an operator, company, jurisdiction or governing law and does not claim that proposed warranty or liability language is enforceable.
 
