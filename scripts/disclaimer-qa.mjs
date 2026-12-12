@@ -64,12 +64,12 @@ try {
 
   const body = await page.locator("body").innerText();
   for (const disclosure of [
-    "best-effort",
+    "attempts to reach your target file size",
     "24 hours per day",
-    "JSON, HTML, and CSS",
+    "JSON Formatter, HTML Formatter, and CSS Minifier",
     "Open Graph",
     "official deadlines",
-    "Verify any advanced document features",
+    "Existing links and other page content can carry through",
   ]) {
     if (!body.includes(disclosure))
       throw new Error(`Missing verified disclosure: ${disclosure}`);

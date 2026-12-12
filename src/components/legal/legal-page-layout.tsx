@@ -5,7 +5,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { DesignFooter, DesignHeader } from "@/components/design/site-shell";
 import { Icon, type IconName } from "@/components/design/icon";
-import { legalEffectiveDate, type LegalPath } from "@/config/legal-publication";
+import {
+  legalEffectiveDate,
+  legalLastUpdatedDate,
+  type LegalPath,
+} from "@/config/legal-publication";
 
 export type LegalSection = {
   id: string;
@@ -105,6 +109,11 @@ export function LegalPageLayout({
             </div>
             <h1>{title}</h1>
             <p className="lead">{description}</p>
+            <p className="legal-meta">
+              <Icon name="clock" size={14} />
+              Last updated{" "}
+              <time dateTime={legalLastUpdatedDate}>{legalLastUpdatedDate}</time>
+            </p>
             {effectiveDate && (
               <p className="legal-meta">
                 <Icon name="clock" size={14} />
@@ -199,7 +208,7 @@ export function LegalPageLayout({
                     <Icon name={contactIcon} size={26} />
                   </span>
                   <div>
-                    <h3>{contactHeading}</h3>
+                    <h2>{contactHeading}</h2>
                     <p>{contactText}</p>
                   </div>
                   <Link className="btn pr" href={contactHref}>
@@ -207,7 +216,7 @@ export function LegalPageLayout({
                   </Link>
                 </div>
                 <div className="legal-related">
-                  <h3>Related Legal Documents</h3>
+                  <h2>Related Legal Documents</h2>
                   <div>
                     {relatedDocuments.map((document) =>
                       document.href ? (

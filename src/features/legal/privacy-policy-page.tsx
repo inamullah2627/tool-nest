@@ -9,10 +9,10 @@ const sections: LegalSection[] = [
     title: "Introduction and Scope",
     content: (
       <p>
-        SpiffyTool is an individual project based in Pakistan. It offers free
-        online utilities and educational guides to a worldwide audience. This
-        policy covers tool inputs, browser preferences, website visits, and
-        contact inquiries.
+        Inam ullah operates SpiffyTool (https://spiffytool.com) as an
+        individual based in Pakistan. SpiffyTool offers free tools and
+        guides worldwide. This policy covers tool inputs, browser preferences,
+        website visits, and contact inquiries.
       </p>
     ),
   },
@@ -22,8 +22,7 @@ const sections: LegalSection[] = [
     content: (
       <p>
         The available tools process supported text, code, metadata, dates, and
-        selected files in your browser. Some use background workers in the
-        browser. SpiffyTool does not send these inputs to a server for tool
+        selected files in your browser. Some use Web Workers to process data in the background. SpiffyTool does not send these inputs to a server for tool
         processing. Your browser still requests the pages, fonts, scripts, and
         other assets it needs to load the site and tools.
       </p>
@@ -34,11 +33,14 @@ const sections: LegalSection[] = [
     title: "Selected Files and Generated Results",
     content: (
       <p>
-        Image Compressor and PDF Merger read selected files on your device. The
-        tools generate previews and downloads in your browser. If Image
-        Compressor keeps an original file, embedded details such as location
-        metadata may remain. Downloads and copied content can stay on your
-        device or clipboard until you remove them.
+        Image Compressor and PDF Merger read selected files on your device.
+        Selecting a file gives the browser access to it for local processing
+        without uploading it to SpiffyTool. The tools generate previews and
+        downloads in your browser. An original image kept by Image Compressor
+        can retain embedded information such as location metadata. Your
+        browser manages downloads. Copy buttons place results on your device
+        clipboard. Saved files and clipboard history can persist according to
+        your browser and device settings.
       </p>
     ),
   },
@@ -47,7 +49,7 @@ const sections: LegalSection[] = [
     title: "Cookies and Browser Storage",
     content: (
       <p>
-        SpiffyTool uses browser local storage for your theme and favorite tool
+        SpiffyTool uses browser local storage (localStorage) for your theme and favorite tool
         IDs. You can change your theme, remove favorites, or clear the site’s
         stored data in your browser. Preferences can persist between visits
         until cleared. Hosting and security features may use cookies or other
@@ -87,11 +89,11 @@ const sections: LegalSection[] = [
     content: (
       <p>
         The form asks for your name, email address, inquiry type, subject, and
-        message. For some inquiries you can also select a tool. When delivery is
-        available, submitting the form sends those details and a verification
-        token to a Cloudflare Worker. SpiffyTool uses the details to handle your
-        inquiry and reply. Please leave out sensitive information we do not
-        need.
+        message. You can also select a related tool for some inquiries. Your
+        name and email help us identify the correspondence and reply. The
+        inquiry type and subject help us triage it. Your message and any related
+        tool give us context. Leave out passwords, payment information, medical
+        information, and other unnecessary sensitive personal data.
       </p>
     ),
   },
@@ -100,11 +102,28 @@ const sections: LegalSection[] = [
     title: "Hosting and Security",
     content: (
       <p>
-        SpiffyTool is built as a static site with Next.js and configured for
-        Cloudflare Pages hosting. Serving and protecting the site involves
-        processing request information such as IP addresses and requested URLs.
-        The contact Worker uses the connecting IP address to limit repeated
-        submissions.
+        Cloudflare provides Pages hosting, DNS, and a content delivery network
+        (CDN). Serving and protecting the site involves processing request
+        information such as IP addresses and requested URLs. Cloudflare offers
+        HTTP request logging for troubleshooting and security. Network Error
+        Logging can report connection failures and related request details from
+        supported browsers. Persistent Worker logging is enabled for
+        operational and security diagnostics. The contact Worker uses the
+        connecting IP address to limit repeated submissions.
+      </p>
+    ),
+  },
+  {
+    id: "privacy-performance",
+    title: "Cloudflare Performance Monitoring",
+    content: (
+      <p>
+        Cloudflare Web Analytics performance monitoring is configured to be
+        disabled on spiffytool.com. Before it was disabled, the performance
+        beacon collected browser measurements such as page-load timings.
+        Historical measurements may remain subject to Cloudflare&rsquo;s
+        retention practices. We have not verified the exact retention period
+        for those measurements.
       </p>
     ),
   },
@@ -113,11 +132,14 @@ const sections: LegalSection[] = [
     title: "Turnstile and Email Delivery",
     content: (
       <p>
-        When configured for contact delivery, Cloudflare Turnstile checks your
-        browser and connection for automated activity. The Worker sends the
-        token and your IP address to Turnstile for verification. It passes
-        accepted inquiries to Cloudflare Email Service for delivery to the
-        operator’s inbox and uses your email address as the reply address.
+        Cloudflare Turnstile checks your browser and connection for automated
+        activity. When you submit the form, a Cloudflare Worker receives the
+        form details and sends the verification token and your IP address to
+        Turnstile for verification. Cloudflare Email Sending delivers accepted
+        inquiries to a monitored mailbox using your email address as the reply
+        address. Cloudflare Email Routing forwards mail sent to our public
+        address. Email service providers process correspondence for delivery,
+        storage, and replies.
       </p>
     ),
   },
@@ -126,11 +148,26 @@ const sections: LegalSection[] = [
     title: "Data Retention and Deletion",
     content: (
       <p>
-        Tool inputs and results generally stay in temporary browser state. Saved
-        preferences, downloads, and clipboard contents can last longer. The
-        operator keeps contact records only as long as reasonably necessary to
-        handle inquiries and meet applicable obligations. You can use the
-        privacy contact option to ask about deleting contact records.
+        Tool inputs and results generally stay in browser memory or temporary
+        browser state while you work. Preferences, downloads, and clipboard
+        history can persist separately. We keep contact records only as long as
+        reasonably necessary to handle inquiries, follow up, and meet applicable
+        obligations. Infrastructure and email providers retain records according
+        to the service, settings, and applicable obligations. Exact retention
+        periods for some diagnostic records remain unverified. Email Preview is
+        currently disabled.
+      </p>
+    ),
+  },
+  {
+    id: "privacy-international",
+    title: "International Processing",
+    content: (
+      <p>
+        SpiffyTool is available worldwide. The operator is in Pakistan, and
+        hosting, security, and mail providers may process information in other
+        countries. Privacy rights and protections depend on the laws that
+        apply to your request.
       </p>
     ),
   },
@@ -152,11 +189,12 @@ const sections: LegalSection[] = [
     title: "Privacy Choices and Applicable Rights",
     content: (
       <p>
-        You can manage stored preferences, downloads, and clipboard contents on
-        your device. If you want to ask what contact information SpiffyTool
-        holds about you, request a correction or deletion, or exercise a privacy
-        right that applies to you, choose Privacy Concern on the contact form
-        when delivery is available.
+        You can manage stored preferences, downloads, and clipboard contents
+        on your device. You can also ask for access to your contact information,
+        request a correction or deletion, or exercise another privacy right
+        that applies to you. We may request information reasonably needed to
+        verify your identity or authority to act for someone else. Applicable
+        law determines the rights, exceptions, and obligations for each request.
       </p>
     ),
   },
@@ -168,8 +206,9 @@ const sections: LegalSection[] = [
         Cloudflare provides the hosting and contact services described above.
         Fonts are bundled when the site is built, and bundled libraries support
         local processing. External websites have their own privacy practices.
-        Google Analytics and Google AdSense are planned. This policy will be
-        updated before either is activated.
+        SpiffyTool currently uses neither Google Analytics nor Google AdSense.
+        Before enabling analytics or advertising, we will review privacy and
+        consent requirements and update this policy as needed.
       </p>
     ),
   },
@@ -188,12 +227,11 @@ const sections: LegalSection[] = [
     title: "Privacy Inquiries",
     content: (
       <p>
-        When delivery is available, use the{" "}
-        <Link href="/contact?inquiry=privacy-concern">
-          Privacy Concern form
-        </Link>{" "}
-        to send a question or request. The operator intends to monitor privacy
-        inquiries personally.
+        Use the{" "}
+        <Link href="/contact?inquiry=privacy-concern">Privacy Concern form</Link>
+        {" "}or email <a href="mailto:contact@spiffytool.com">contact@spiffytool.com</a> to send a
+        question or request. Include enough detail for the operator to identify
+        your inquiry.
       </p>
     ),
   },
@@ -208,7 +246,7 @@ export function PrivacyPolicyPage() {
       icon="shieldCheck"
       sections={sections}
       contactHeading="Privacy Inquiries"
-      contactText="Use the contact form when message delivery is available."
+      contactText="Use the contact form to send a privacy request."
       contactHref="/contact?inquiry=privacy-concern"
       relatedDocuments={[
         { title: "Terms & Conditions", href: "/terms-and-conditions" },

@@ -6,9 +6,10 @@ export const sections: LegalSection[] = [
     title: "Scope and Access",
     content: (
       <p>
-        SpiffyTool is an individual project based in Pakistan. These terms cover
-        its free browser-based tools, public pages, and educational guides. You
-        can use the current tools without registering or paying.
+        Inam ullah operates SpiffyTool (https://spiffytool.com) as an
+        individual based in Pakistan. These terms cover its
+        browser-based tools, public pages, and educational guides. Access is
+        free and requires no account.
       </p>
     ),
   },
@@ -84,8 +85,7 @@ export const sections: LegalSection[] = [
     content: (
       <p>
         Tools can be updated, interrupted, or discontinued. Save a copy of any
-        result you need. SpiffyTool may update these terms as the service or
-        applicable rules change.
+        result you need.
       </p>
     ),
   },
@@ -94,10 +94,10 @@ export const sections: LegalSection[] = [
     title: "Third-Party Services",
     content: (
       <p>
-        SpiffyTool is configured to use Cloudflare Pages for hosting. When the
-        contact form is configured for delivery, a Cloudflare Worker handles
+        SpiffyTool uses Cloudflare Pages for hosting. A Cloudflare Worker handles
         submissions, Turnstile checks for automated activity, and Cloudflare
-        Email Service sends accepted inquiries. External websites and services
+        Email Sending delivers accepted inquiries. Cloudflare Email Routing
+        forwards mail sent to the public contact address. External websites and services
         may have their own terms and privacy practices. See the{" "}
         <Link href="/privacy-policy">Privacy Policy</Link> for details about
         data handling.
@@ -110,9 +110,34 @@ export const sections: LegalSection[] = [
     content: (
       <p>
         SpiffyTool offers general-purpose tools and guides. Their accuracy,
-        compatibility, and availability can vary. Any limits on warranties or
-        liability apply only to the extent permitted by applicable law.
-        Mandatory consumer rights and remedies remain available.
+        compatibility, and availability can vary. Where permitted by law, the
+        operator limits liability for indirect or consequential losses arising
+        from use of the site or reliance on tool results. Mandatory consumer
+        rights, remedies, and any liability that the law protects from exclusion
+        or limitation remain in effect.
+      </p>
+    ),
+  },
+  {
+    id: "terms-governing-law",
+    title: "Governing Law and Disputes",
+    content: (
+      <p>
+        The laws of Pakistan govern these terms, subject to applicable mandatory
+        consumer protections and other rights you cannot waive. If a dispute
+        arises, you are encouraged to contact the operator first so we can try
+        to resolve it directly. You remain free to pursue any remedies
+        available under applicable law.
+      </p>
+    ),
+  },
+  {
+    id: "terms-changes",
+    title: "Changes to These Terms",
+    content: (
+      <p>
+        SpiffyTool may revise these terms when the service or applicable rules
+        change. Revisions will appear on this page with an updated date.
       </p>
     ),
   },
@@ -121,8 +146,8 @@ export const sections: LegalSection[] = [
     title: "Contact",
     content: (
       <p>
-        Use the <Link href="/contact">Contact form</Link> for questions when
-        message delivery is available.
+        Use the <Link href="/contact">Contact form</Link> or email{" "}
+        <a href="mailto:contact@spiffytool.com">contact@spiffytool.com</a> for questions about these terms.
       </p>
     ),
   },
