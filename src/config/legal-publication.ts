@@ -5,16 +5,18 @@ export const legalDocuments = {
   "/privacy-policy": {
     title: "Privacy Policy",
     description:
-      "How SpiffyTool handles tool inputs, browser preferences, visits, and contact inquiries.",
+      "Learn how SpiffyTool handles your information, browser-based tool processing, contact form data, privacy rights, and third-party infrastructure services.",
   },
   "/terms-and-conditions": {
     title: "Terms & Conditions",
-    description: "Rules and responsibilities for using SpiffyTool.",
+    seoTitle: "Terms and Conditions",
+    description:
+      "Read SpiffyTool's Terms and Conditions to understand acceptable use, user responsibilities, service limitations, and the terms of using our tools.",
   },
   "/disclaimer": {
     title: "Disclaimer",
     description:
-      "How to verify results and understand the limits of SpiffyTool’s utilities and guides.",
+      "Read SpiffyTool's Disclaimer to understand tool accuracy, service limitations, and your responsibility when using results from our online tools.",
   },
 } as const;
 
@@ -50,16 +52,18 @@ export function legalEffectiveDate(path: LegalPath) {
 }
 
 export function legalMetadata(path: LegalPath): Metadata {
-  const { title, description } = legalDocuments[path];
-  const socialTitle = `${title} — ${siteConfig.name}`;
+  const document = legalDocuments[path];
+  const { description } = document;
+  const pageTitle = "seoTitle" in document ? document.seoTitle : document.title;
+  const title = `${pageTitle} | ${siteConfig.name}`;
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: path },
     robots: indexLegalDocuments ? undefined : { index: false, follow: false },
     openGraph: {
       siteName: siteConfig.name,
-      title: socialTitle,
+      title,
       description,
       url: path,
       type: "website",
@@ -67,7 +71,7 @@ export function legalMetadata(path: LegalPath): Metadata {
     },
     twitter: {
       card: "summary_large_image",
-      title: socialTitle,
+      title,
       description,
       images: [siteConfig.socialImage],
     },
