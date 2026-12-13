@@ -13,10 +13,7 @@ import {
   type CleaningPreset,
   type CleaningResult,
 } from "@/lib/text/text-cleaner";
-import {
-  validateTextFile,
-  validateTextInput,
-} from "@/lib/text/word-counter";
+import { validateTextFile, validateTextInput } from "@/lib/text/word-counter";
 
 const SAMPLE = `<h2>  Welcome   to   the SpiffyTool Blog!!  </h2>
 <p>Our guides &amp; tutorials help you work faster — try them today 🚀</p>
@@ -341,9 +338,7 @@ export function TextCleanerWorkspace() {
           {error && (
             <div className="alert" role="alert">
               <Icon name="alert" size={18} />
-              <span>
-                {error}
-              </span>
+              <span>{error}</span>
               {error && (
                 <button
                   className="ib sm"
@@ -461,7 +456,7 @@ export function TextCleanerWorkspace() {
               </details>
             ))}
           </div>
-          <div className="wk cc cleaner-editors">
+          <div className="wk text-editor-grid cc cleaner-editors">
             <Editor
               title="Original Text"
               value={input}
@@ -528,6 +523,36 @@ export function TextCleanerWorkspace() {
                 </>
               }
             />
+            <div className="text-editor-actions">
+              {stale && (
+                <div className="dnote">
+                  <Icon name="alert" size={16} />
+                  Input or options changed. Clean the text again to update the
+                  results.
+                </div>
+              )}
+              <div className="wtb">
+                <button className="btn pr" onClick={process}>
+                  <Icon name="spark" size={16} />
+                  Clean Text
+                </button>
+                <span className="cleaner-selected">
+                  {selected} {selected === 1 ? "option" : "options"} selected
+                </span>
+                <button
+                  className="btn"
+                  disabled={!result}
+                  onClick={() => result && replaceInput(result.output)}
+                >
+                  <Icon name="repeat" size={16} />
+                  Use Output as Input
+                </button>
+                <button className="btn" onClick={reset}>
+                  <Icon name="rotate" size={16} />
+                  Reset
+                </button>
+              </div>
+            </div>
             <Editor
               title="Cleaned Text"
               value={result?.output ?? ""}
@@ -557,34 +582,6 @@ export function TextCleanerWorkspace() {
                 </>
               }
             />
-          </div>
-          {stale && (
-            <div className="dnote">
-              <Icon name="alert" size={16} />
-              Input or options changed. Clean the text again to update the
-              results.
-            </div>
-          )}
-          <div className="wtb">
-            <button className="btn pr" onClick={process}>
-              <Icon name="spark" size={16} />
-              Clean Text
-            </button>
-            <span className="cleaner-selected">
-              {selected} {selected === 1 ? "option" : "options"} selected
-            </span>
-            <button
-              className="btn"
-              disabled={!result}
-              onClick={() => result && replaceInput(result.output)}
-            >
-              <Icon name="repeat" size={16} />
-              Use Output as Input
-            </button>
-            <button className="btn" onClick={reset}>
-              <Icon name="rotate" size={16} />
-              Reset
-            </button>
           </div>
           <input
             ref={fileInput}

@@ -209,66 +209,7 @@ export function JsonWorkspace() {
               </button>
             </div>
           )}
-          <div className="wtb">
-            <button
-              className="btn pr"
-              disabled={!input.trim() || processing}
-              onClick={() => run("format")}
-            >
-              <Icon name="spark" size={16} />
-              {processing ? "Processing…" : "Format JSON"}
-            </button>
-            <button
-              className="btn"
-              disabled={!input.trim() || processing}
-              onClick={() => run("minify")}
-            >
-              <Icon name="min" size={16} />
-              Minify JSON
-            </button>
-            <button
-              className="btn"
-              disabled={!input.trim() || processing}
-              onClick={() => run("validate")}
-            >
-              <Icon name="check" size={16} />
-              Validate JSON
-            </button>
-            <span className="sp" />
-            <label className="lb">
-              Indent{" "}
-              <select
-                className="sel"
-                value={indent}
-                onChange={(event) =>
-                  setIndent(
-                    event.target.value === "tab"
-                      ? "tab"
-                      : (Number(event.target.value) as 2 | 4),
-                  )
-                }
-                aria-label="Indentation"
-              >
-                <option value="2">2 Spaces</option>
-                <option value="4">4 Spaces</option>
-                <option value="tab">Tab</option>
-              </select>
-            </label>
-            <Switch
-              label="Sort Keys"
-              checked={sortKeys}
-              onChange={(next) => {
-                setSortKeys(next);
-                if (valid) run(previousMode.current, { sortKeys: next });
-              }}
-            />
-            <Switch
-              label="Word Wrap"
-              checked={wordWrap}
-              onChange={setWordWrap}
-            />
-          </div>
-          <div className="wg">
+          <div className="wg developer-editor-grid">
             <div className="wp">
               <PanelHeader title="JSON Input">
                 <IconButton label="Paste" icon="paste" onClick={paste} />
@@ -320,6 +261,65 @@ export function JsonWorkspace() {
                       ? "Valid JSON"
                       : "Not validated"
                 }
+              />
+            </div>
+            <div className="wtb">
+              <button
+                className="btn pr"
+                disabled={!input.trim() || processing}
+                onClick={() => run("format")}
+              >
+                <Icon name="spark" size={16} />
+                {processing ? "Processing…" : "Format JSON"}
+              </button>
+              <button
+                className="btn"
+                disabled={!input.trim() || processing}
+                onClick={() => run("minify")}
+              >
+                <Icon name="min" size={16} />
+                Minify JSON
+              </button>
+              <button
+                className="btn"
+                disabled={!input.trim() || processing}
+                onClick={() => run("validate")}
+              >
+                <Icon name="check" size={16} />
+                Validate JSON
+              </button>
+              <span className="sp" />
+              <label className="lb">
+                Indent{" "}
+                <select
+                  className="sel"
+                  value={indent}
+                  onChange={(event) =>
+                    setIndent(
+                      event.target.value === "tab"
+                        ? "tab"
+                        : (Number(event.target.value) as 2 | 4),
+                    )
+                  }
+                  aria-label="Indentation"
+                >
+                  <option value="2">2 Spaces</option>
+                  <option value="4">4 Spaces</option>
+                  <option value="tab">Tab</option>
+                </select>
+              </label>
+              <Switch
+                label="Sort Keys"
+                checked={sortKeys}
+                onChange={(next) => {
+                  setSortKeys(next);
+                  if (valid) run(previousMode.current, { sortKeys: next });
+                }}
+              />
+              <Switch
+                label="Word Wrap"
+                checked={wordWrap}
+                onChange={setWordWrap}
               />
             </div>
             <div className="wp">

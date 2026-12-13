@@ -197,109 +197,7 @@ export function HtmlWorkspace() {
               </button>
             </div>
           )}
-          <div className="wtb">
-            <button
-              className="btn pr"
-              disabled={!input.trim() || processing}
-              onClick={() => run("format")}
-            >
-              <Icon name="spark" size={16} />
-              {processing ? "Processing…" : "Format HTML"}
-            </button>
-            <button
-              className="btn"
-              disabled={!input.trim() || processing}
-              onClick={() => run("minify")}
-            >
-              <Icon name="min" size={16} />
-              Minify HTML
-            </button>
-            <button className="btn" onClick={reset}>
-              <Icon name="rotate" size={16} />
-              Reset
-            </button>
-            <span className="sp" />
-            <label className="lb">
-              Indent{" "}
-              <select
-                className="sel"
-                value={options.indent}
-                aria-label="Indentation"
-                onChange={(event) =>
-                  changeOptions({
-                    indent:
-                      event.target.value === "tab"
-                        ? "tab"
-                        : (Number(event.target.value) as HtmlIndent),
-                  })
-                }
-              >
-                <option value="2">2 Spaces</option>
-                <option value="4">4 Spaces</option>
-                <option value="tab">Tab</option>
-              </select>
-            </label>
-            <label className="lb">
-              Line wrap{" "}
-              <select
-                className="sel"
-                value={options.wrapLength}
-                aria-label="Line wrap"
-                onChange={(event) =>
-                  changeOptions({
-                    wrapLength: Number(event.target.value) as HtmlWrapLength,
-                  })
-                }
-              >
-                <option value="0">No Wrap</option>
-                <option value="80">80 Characters</option>
-                <option value="120">120 Characters</option>
-              </select>
-            </label>
-            <Switch
-              label="Word Wrap"
-              checked={wordWrap}
-              onChange={setWordWrap}
-            />
-            <button
-              className="btn"
-              aria-expanded={advanced}
-              onClick={() => setAdvanced(!advanced)}
-            >
-              <Icon name="sliders" size={16} />
-              Advanced Options
-            </button>
-          </div>
-          {advanced && (
-            <div className="html-advanced">
-              <Switch
-                label="Preserve Existing Line Breaks"
-                checked={options.preserveLineBreaks}
-                onChange={(value) =>
-                  changeOptions({ preserveLineBreaks: value })
-                }
-              />
-              <Switch
-                label="Indent Inner HTML"
-                checked={options.indentInnerHtml}
-                onChange={(value) => changeOptions({ indentInnerHtml: value })}
-              />
-              <Switch
-                label="Format Inline CSS and JavaScript"
-                checked={options.formatEmbedded}
-                onChange={(value) => changeOptions({ formatEmbedded: value })}
-              />
-            </div>
-          )}
-          <div className="html-processing-notice" role="note">
-            <Icon name="alert" size={18} />
-            <span>
-              Malformed HTML may be normalized by the processing libraries.
-              Formatting and minification can also change whitespace or document
-              structure in some cases, so review and test important output.
-            </span>
-          </div>
-          <div className="wg">
+          <div className="wg developer-editor-grid">
             <div className="wp">
               <PanelHeader title="HTML Input">
                 <IconButton label="Paste" icon="paste" onClick={paste} />
@@ -351,6 +249,117 @@ export function HtmlWorkspace() {
                 metrics={inputMetrics}
                 status={status === "error" ? "Processing failed" : "Input HTML"}
               />
+            </div>
+            <div className="html-editor-toolbar">
+              <div className="wtb">
+                <button
+                  className="btn pr"
+                  disabled={!input.trim() || processing}
+                  onClick={() => run("format")}
+                >
+                  <Icon name="spark" size={16} />
+                  {processing ? "Processing…" : "Format HTML"}
+                </button>
+                <button
+                  className="btn"
+                  disabled={!input.trim() || processing}
+                  onClick={() => run("minify")}
+                >
+                  <Icon name="min" size={16} />
+                  Minify HTML
+                </button>
+                <button className="btn" onClick={reset}>
+                  <Icon name="rotate" size={16} />
+                  Reset
+                </button>
+                <span className="sp" />
+                <label className="lb">
+                  Indent{" "}
+                  <select
+                    className="sel"
+                    value={options.indent}
+                    aria-label="Indentation"
+                    onChange={(event) =>
+                      changeOptions({
+                        indent:
+                          event.target.value === "tab"
+                            ? "tab"
+                            : (Number(event.target.value) as HtmlIndent),
+                      })
+                    }
+                  >
+                    <option value="2">2 Spaces</option>
+                    <option value="4">4 Spaces</option>
+                    <option value="tab">Tab</option>
+                  </select>
+                </label>
+                <label className="lb">
+                  Line wrap{" "}
+                  <select
+                    className="sel"
+                    value={options.wrapLength}
+                    aria-label="Line wrap"
+                    onChange={(event) =>
+                      changeOptions({
+                        wrapLength: Number(
+                          event.target.value,
+                        ) as HtmlWrapLength,
+                      })
+                    }
+                  >
+                    <option value="0">No Wrap</option>
+                    <option value="80">80 Characters</option>
+                    <option value="120">120 Characters</option>
+                  </select>
+                </label>
+                <Switch
+                  label="Word Wrap"
+                  checked={wordWrap}
+                  onChange={setWordWrap}
+                />
+                <button
+                  className="btn"
+                  aria-expanded={advanced}
+                  onClick={() => setAdvanced(!advanced)}
+                >
+                  <Icon name="sliders" size={16} />
+                  Advanced Options
+                </button>
+              </div>
+              {advanced && (
+                <div className="html-advanced">
+                  <Switch
+                    label="Preserve Existing Line Breaks"
+                    checked={options.preserveLineBreaks}
+                    onChange={(value) =>
+                      changeOptions({ preserveLineBreaks: value })
+                    }
+                  />
+                  <Switch
+                    label="Indent Inner HTML"
+                    checked={options.indentInnerHtml}
+                    onChange={(value) =>
+                      changeOptions({ indentInnerHtml: value })
+                    }
+                  />
+                  <Switch
+                    label="Format Inline CSS and JavaScript"
+                    checked={options.formatEmbedded}
+                    onChange={(value) =>
+                      changeOptions({ formatEmbedded: value })
+                    }
+                  />
+                </div>
+              )}
+              <div className="html-processing-notice" role="note">
+                <Icon name="alert" size={18} />
+                <span>
+                  Malformed HTML may be normalized by the processing libraries.
+                  Formatting and minification can also change whitespace or
+                  document structure in some cases, so review and test important
+                  output.
+                </span>
+              </div>
             </div>
             <div className="wp">
               <PanelHeader title="Formatted HTML">

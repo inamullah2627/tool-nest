@@ -859,6 +859,16 @@ nav.main > button[aria-expanded="true"] {
   background: var(--el);
   color: var(--h);
 }
+nav.main > button[aria-controls="mega"] {
+  position: relative;
+}
+nav.main > button[aria-controls="mega"][aria-expanded="true"]::after {
+  /* Keep the gap between the Categories button and menu hoverable. */
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 28px;
+}
 .rt {
   display: flex;
   gap: 8px;
@@ -5131,6 +5141,26 @@ footer .tag {
 .wp + .wp {
   border-left: 1px solid var(--bd);
 }
+.developer-editor-grid {
+  grid-template-areas:
+    "input output"
+    "toolbar toolbar";
+}
+.developer-editor-grid > .wp:first-child {
+  grid-area: input;
+}
+.developer-editor-grid > :is(.wtb, .html-editor-toolbar) {
+  grid-area: toolbar;
+  border-top: 1px solid var(--bd);
+}
+.developer-editor-grid > .wtb,
+.developer-editor-grid .html-editor-toolbar > .html-processing-notice {
+  border-bottom: 0;
+}
+.developer-editor-grid > .wp:last-child {
+  grid-area: output;
+  border-left: 1px solid var(--bd);
+}
 .ph2 {
   display: flex;
   justify-content: space-between;
@@ -5485,6 +5515,16 @@ footer .tag {
     border-left: 0;
     border-top: 1px solid var(--bd);
   }
+  .developer-editor-grid {
+    grid-template-areas:
+      "input"
+      "toolbar"
+      "output";
+  }
+  .developer-editor-grid > .wp:last-child {
+    border-top: 1px solid var(--bd);
+    border-left: 0;
+  }
   .steps.s4 {
     grid-template-columns: 1fr;
   }
@@ -5591,6 +5631,29 @@ footer .tag {
 .wk {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr);
+}
+.text-editor-grid {
+  grid-template-areas:
+    "input output"
+    "after-input after-input";
+}
+.text-editor-grid > .wp:first-child {
+  grid-area: input;
+}
+.text-editor-grid > :is(.wst, .text-editor-actions) {
+  grid-area: after-input;
+}
+.text-editor-grid > .wp:last-child {
+  grid-area: output;
+  border-left: 1px solid var(--bd);
+}
+.word-workspace .wst {
+  margin: 0;
+  padding: 16px;
+  border-top: 1px solid var(--bd);
+}
+.word-workspace.fs .wst {
+  display: none;
 }
 .wta {
   display: block;
@@ -5742,7 +5805,13 @@ footer .tag {
   .wk {
     grid-template-columns: 1fr;
   }
-  .word-workspace .wp + .wp {
+  .text-editor-grid {
+    grid-template-areas:
+      "input"
+      "after-input"
+      "output";
+  }
+  .text-editor-grid > .wp:last-child {
     border-left: 0;
     border-top: 1px solid var(--bd);
   }

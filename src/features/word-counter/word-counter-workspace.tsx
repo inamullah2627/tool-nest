@@ -199,19 +199,6 @@ export function WordCounterWorkspace() {
   return (
     <section className="tool-workspace-section">
       <div className="wrap">
-        <div className="wst">
-          {cards.map(([label, value, icon]) => (
-            <div className="sc" key={label}>
-              <div className="lb2">
-                <span>{label}</span>
-                <Icon name={icon} size={16} />
-              </div>
-              <b>
-                {typeof value === "number" ? value.toLocaleString() : value}
-              </b>
-            </div>
-          ))}
-        </div>
         <div className={`wsp word-workspace ${fullscreen ? "fs" : ""}`}>
           {error && (
             <div className="alert" role="alert">
@@ -226,7 +213,7 @@ export function WordCounterWorkspace() {
               </button>
             </div>
           )}
-          <div className="wk">
+          <div className="wk text-editor-grid">
             <div className="wp">
               <div className="ph2">
                 <div className="pt">
@@ -309,6 +296,19 @@ export function WordCounterWorkspace() {
                 </span>
                 <span>{analyzing ? "Analyzing…" : "Up to date"}</span>
               </div>
+            </div>
+            <div className="wst">
+              {cards.map(([label, value, icon]) => (
+                <div className="sc" key={label}>
+                  <div className="lb2">
+                    <span>{label}</span>
+                    <Icon name={icon} size={16} />
+                  </div>
+                  <b>
+                    {typeof value === "number" ? value.toLocaleString() : value}
+                  </b>
+                </div>
+              ))}
             </div>
             <aside className="wp ap" aria-label="Text analysis">
               <div className="pt">
