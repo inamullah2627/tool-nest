@@ -3329,7 +3329,7 @@ footer .tag {
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  margin-bottom: 20px;
+  margin-top: 16px;
   padding: 14px 16px;
   border: 1px solid color-mix(in srgb, var(--p) 35%, var(--bd));
   border-radius: 12px;
