@@ -49,7 +49,7 @@ export function OpenGraphWorkspace() {
   const [tab, setTab] = useState<OutputTab>("all");
   const [platform, setPlatform] = useState<PreviewPlatform>("facebook");
   const [advanced, setAdvanced] = useState(false);
-  const [twitterOpen, setTwitterOpen] = useState(true);
+  const [twitterOpen, setTwitterOpen] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [localImage, setLocalImage] = useState<LocalImage | null>(null);
@@ -195,7 +195,7 @@ export function OpenGraphWorkspace() {
     setGenerated(null);
     setAttempted(false);
     setAdvanced(false);
-    setTwitterOpen(true);
+    setTwitterOpen(false);
     setLocalError("");
     setNotice("");
   };
@@ -319,20 +319,6 @@ export function OpenGraphWorkspace() {
               </button>
             </div>
           )}
-          <div className="wtb">
-            <button className="btn pr" onClick={generate}>
-              <Icon name="spark" size={16} />
-              Generate Meta Tags
-            </button>
-            <button className="btn" onClick={loadSample}>
-              <Icon name="file" size={16} />
-              Load Sample
-            </button>
-            <button className="btn" onClick={reset}>
-              <Icon name="rotate" size={16} />
-              Reset
-            </button>
-          </div>
           <div className="og-layout">
             <div className="og-form-column">
               <FormSection title="Basic Information">
@@ -674,6 +660,20 @@ export function OpenGraphWorkspace() {
                   </>
                 )}
               </Collapsible>
+              <div className="wtb">
+                <button className="btn pr" onClick={generate}>
+                  <Icon name="spark" size={16} />
+                  Generate Meta Tags
+                </button>
+                <button className="btn" onClick={loadSample}>
+                  <Icon name="file" size={16} />
+                  Load Sample
+                </button>
+                <button className="btn" onClick={reset}>
+                  <Icon name="rotate" size={16} />
+                  Reset
+                </button>
+              </div>
             </div>
             <div className="og-preview-column">
               <FormSection title="Social Media Preview">

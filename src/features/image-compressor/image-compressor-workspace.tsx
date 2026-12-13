@@ -512,6 +512,30 @@ export function ImageCompressorWorkspace() {
     !settingsError &&
     (stale || items.some((item) => !item.result || item.status === "error"));
 
+  const confirmation = confirmAction && (
+    <div className="image-confirm" role="alert">
+      <Icon name="alert" size={18} />
+      <span>
+        {confirmAction === "reset"
+          ? "Reset the tool? This removes all images and results and restores default settings."
+          : `Remove all ${items.length} selected ${items.length === 1 ? "image" : "images"} and their results?`}
+      </span>
+      <button
+        className="btn primary"
+        onClick={() =>
+          confirmAction === "reset"
+            ? resetAll()
+            : (clearAll(), setConfirmAction(null))
+        }
+      >
+        Confirm
+      </button>
+      <button className="btn" onClick={() => setConfirmAction(null)}>
+        Cancel
+      </button>
+    </div>
+  );
+
   return (
     <section className="tool-section image-compressor-section">
       <div className="wrap">
@@ -528,29 +552,7 @@ export function ImageCompressorWorkspace() {
             {notice}
           </div>
         )}
-        {confirmAction && (
-          <div className="image-confirm" role="alert">
-            <Icon name="alert" size={18} />
-            <span>
-              {confirmAction === "reset"
-                ? "Reset the tool? This removes all images and results and restores default settings."
-                : `Remove all ${items.length} selected ${items.length === 1 ? "image" : "images"} and their results?`}
-            </span>
-            <button
-              className="btn primary"
-              onClick={() =>
-                confirmAction === "reset"
-                  ? resetAll()
-                  : (clearAll(), setConfirmAction(null))
-              }
-            >
-              Confirm
-            </button>
-            <button className="btn" onClick={() => setConfirmAction(null)}>
-              Cancel
-            </button>
-          </div>
-        )}
+        {confirmAction === "clear" && confirmation}
         {items.length > 0 && (
           <section className="image-selected-panel">
             <header>
@@ -1039,6 +1041,7 @@ export function ImageCompressorWorkspace() {
                     Reset
                   </button>
                 )}
+                {confirmAction === "reset" && confirmation}
                 <button
                   className="btn"
                   disabled={!selected?.result || stale}

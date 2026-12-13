@@ -4648,6 +4648,18 @@ footer .tag {
 .image-actions .primary {
   flex: 1;
 }
+.image-actions > .image-confirm {
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  margin-top: 0;
+}
+.image-actions > .image-confirm > span {
+  flex-basis: 180px;
+}
+.image-actions > .image-confirm .btn {
+  flex: none;
+  width: auto;
+}
 .image-comparison {
   display: grid;
   gap: 12px;
