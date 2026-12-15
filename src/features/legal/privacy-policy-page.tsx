@@ -1,3 +1,4 @@
+import { eligibleBuild } from "@/config/analytics-build";
 import { PrivacyPreferencesButton } from "@/features/analytics/analytics-provider";
 import Link from "next/link";
 import {
@@ -78,16 +79,24 @@ const sections: LegalSection[] = [
     content: (
       <>
         {" "}
-        <p>
-          <strong>
-            Google Analytics and Google AdSense are currently off.
-          </strong>{" "}
-          If we enable Google Analytics 4, visitors worldwide will have the
-          choice to <strong>Reject analytics</strong> or{" "}
-          <strong>Allow analytics</strong>. All tools and the contact form will
-          work either way. Google’s tag will load only after you agree and visit
-          a page we measure.
-        </p>
+        {eligibleBuild ? (
+          <p>
+            <strong>Google Analytics 4 is optional. Google AdSense is off.</strong>{" "}
+            On spiffytool.com, visitors worldwide can choose to{" "}
+            <strong>Reject analytics</strong> or <strong>Allow analytics</strong>.
+            All tools and the contact form work either way. Google’s Analytics
+            tag loads only after you agree and visit a page we measure.
+          </p>
+        ) : (
+          <p>
+            <strong>Google Analytics and Google AdSense are currently off.</strong>{" "}
+            If we enable Google Analytics 4, visitors worldwide will have the
+            choice to <strong>Reject analytics</strong> or{" "}
+            <strong>Allow analytics</strong>. All tools and the contact form will
+            work either way. Google’s tag will load only after you agree and visit
+            a page we measure.
+          </p>
+        )}
         <p>
           We’ll use page views to understand how visitors move through the site
           and improve it. Opening a tool page can reveal an interest in its
@@ -150,7 +159,8 @@ const sections: LegalSection[] = [
         </p>
         <h3>Changing your choice</h3>
         <p>
-          Once Analytics is available, open <strong>Privacy Preferences</strong>{" "}
+          {eligibleBuild ? "Open" : "Once Analytics is available, open"}{" "}
+          <strong>Privacy Preferences</strong>{" "}
           in the footer or on this page to{" "}
           <strong>Withdraw analytics consent</strong> or allow Analytics after
           rejecting it. Your choice applies to tabs sharing site storage in the

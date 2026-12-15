@@ -2,11 +2,11 @@
 
 **15 December 2026 · Private review for Inam ullah**
 
-An AI-assisted technical and editorial review of the [policy draft](PRIVACY_POLICY_ANALYTICS_DRAFT.md), consent copy and existing evidence was performed. Independent qualified legal review has not been obtained. These recommendations provide no legal certification or owner approval.
+An AI-assisted technical and editorial review of the [policy draft](PRIVACY_POLICY_ANALYTICS_DRAFT.md), consent copy and existing evidence was performed. Independent qualified legal review has not been obtained. Owner authorization is a business decision and provides no legal certification.
 
-Production Analytics and AdSense remain off. Technical QA is closed. The existing evidence warrants no further repetitive testing. Keep the [evidence journals](../qa/phase-2-live/evidence/) private.
+At production commit `244857c`, Analytics and AdSense remain off. The pre-activation policy was published with a 15 December 2026 revision date. Technical QA is closed. The existing evidence warrants no further repetitive testing. Keep the [evidence journals](../qa/phase-2-live/evidence/) private.
 
-The proposed worldwide opt-in covers page views. The [adapter](../src/lib/analytics/google-tag.ts) does not report successful tool actions. The journals cannot establish every automatic Google field or Google’s storage practices. The draft has no effective date and describes the period before activation.
+The authorized worldwide opt-in covers page views. The [adapter](../src/lib/analytics/google-tag.ts) does not report successful tool actions. The journals cannot establish every automatic Google field or Google’s storage practices. The draft has no effective date and describes the period before activation.
 
 ## Confirmed production settings
 
@@ -16,7 +16,7 @@ The Google Analytics account uses USD and lists Pakistan as the country of busin
 - Email redaction is active. URL query parameter redaction covers 18 configured keys. The internal traffic filter is in Testing.
 - Google tag Version 3 was published successfully with a single Google Analytics destination. Automatic event detection and user-provided data capabilities are off. The cross-domain list is empty. Cookie overrides, consent overrides and automatic consent marking are disabled. Publishing the tag did not activate Analytics on SpiffyTool.
 - Sharing for Google products and services, modelling contributions and business insights, and recommendations for your business is off. Technical support is on.
-- Data Processing Terms were accepted on December 14, 2026. The DPA primary contact has been added. Verification of the applicable DPA details remains open. The User Data Collection Acknowledgement is pending.
+- SpiffyTool is operated by an individual owner, Inam ullah. The owner confirms entering their actual legal name under DPA Legal entities and configuring the DPA primary contact. The Data Processing Terms were accepted on December 14, 2026.
 
 The production Cloudflare Worker `spiffytool-contact` has logs and persistent dashboard logging enabled, with 100% log sampling. Invocation logs, traces and Issues are disabled. No external telemetry destinations are configured. The sampling rate does not establish that every invocation produces a log. The settings do not establish logged fields or retention periods.
 
@@ -32,7 +32,7 @@ The production Cloudflare Worker `spiffytool-contact` has logs and persistent da
 
 **Technical recommendation.** Conditional acceptance recommended with attribution explicitly unresolved. Preserve both journals. If an unexplained destination recurs, investigate its origin, recipient and possible disclosure. Hold activation or suspend Analytics where appropriate while investigating, particularly if unintended delivery cannot be ruled out.
 
-**R1 owner decision and rationale** — Pending.
+**R1 owner decision and rationale** — Inam ullah accepted R1 on 15 December 2026 with the safeguards and limits above. The attempt was blocked and did not recur in the corrected observation. Attribution remains unresolved. Preserve the journals and follow the investigation and suspension guidance above if it recurs.
 
 ### R2 — Earlier Google requests and later transport attempts
 
@@ -46,11 +46,11 @@ In the final live journal, one test homepage view received HTTP 204. Both readin
 
 **Technical recommendation.** Conditional acceptance recommended provided the policy continues to explain that withdrawal stops new app events on detection, while previously initiated requests may still complete or be retried by the transport after a connection failure. Avoid promising immediate network silence or deletion of Google’s records.
 
-**R2 owner decision and rationale** — Pending.
+**R2 owner decision and rationale** — Inam ullah accepted R2 on 15 December 2026 with the safeguards and limits above. Withdrawal controls stop new app events on detection. Earlier requests may still complete or be retried. Retain that disclosure and the limits on deletion in the policy.
 
 ## Approved consent banner
 
-On 15 December 2026, owner Inam ullah authorized implementation of the concise pre-activation policy and approved the banner below. This authorization covers local implementation only. R1 and R2 remain pending. Deployment and Analytics activation are unauthorized.
+On 15 December 2026, owner Inam ullah authorized implementation of the concise pre-activation policy and approved the banner below. The later activation decision below leaves the approved banner unchanged.
 
 > **Your privacy choices**
 >
@@ -71,11 +71,18 @@ On 15 December 2026, owner Inam ullah authorized implementation of the concise p
 | Renewal | The [accepted Phase 2E record](MONETIZATION_PRIVACY_CHECKLIST.md) documents stable base expiry and stream expiry advances around transitions despite cookie_update being false. The idle control showed neither advancing. The precise trigger remains unknown. Avoid promising a fixed maximum or equating 180 days with six months. |
 | Cleanup | The adapter targets its base and current stream plus unprefixed fallbacks `_ga` and `_ga_HMPYSCWGQ2` at root with host and domain variants. Fallbacks are cleanup targets, not two additional observed cookies. Storage failures can leave a previous choice in other tabs. A stopped adapter may need a fresh page before restarting. |
 
-## Remaining activation requirements
+## Preliminary international data-transfer assessment — December 15, 2026
 
-1. Verify the applicable data processing agreement (DPA), including the contracting entity, roles, terms and international transfer arrangements.
-2. Resolve the pending User Data Collection Acknowledgement. Confirm whether it can truthfully be made.
-3. Obtain separate owner decisions on R1 and R2. Record each decision, rationale, conditions, name and date. Keep activation on hold until both decisions permit it and any conditions are met.
-4. Confirm publication dates with the owner and obtain approval for the updated status wording before activation.
-5. Publish the approved policy before activation. Keep its status accurate throughout the rollout. Verify the published notice and actual production release against the approved copy, controls, consent and origin gates, route exclusions, cookies and sole production destination. Identify the exact build and confirm it excludes test or debug code, advertising and pre-consent Google connections. The existing local export does not establish what production serves.
-6. Obtain separate explicit owner authorization for Analytics on that verified release before enabling it. Publication, tag configuration and risk decisions do not authorize activation.
+An individual in Pakistan operates SpiffyTool primarily for US users. The site is accessible worldwide. These facts alone do not rule out the application of the [EU GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj) or the UK GDPR. The assessment must consider which users the service targets and whether it monitors their behaviour.
+
+The owner accepted Google’s Data Processing Terms on December 14, 2026. Google provides [international transfer mechanisms and contractual safeguards](https://business.safety.google/adsdatatransfers/) for its advertising and analytics products. Which mechanisms apply to SpiffyTool, whether the contracts cover the relevant transfers and whether a transfer risk assessment is required remain unconfirmed. Independent qualified legal review has not been obtained.
+
+Explicit opt-in, data minimization, advertising restrictions and withdrawal safeguards reduce privacy risks. They do not establish transfer compliance. Technical readiness is complete and no additional application code changes have been identified. The owner’s conditional activation authorization is not yet fully satisfied.
+
+## Activation decision and remaining checks
+
+On 15 December 2026, Inam ullah authorized production GA4 activation subject to completion of applicable privacy requirements. This covers optional page views only on https://spiffytool.com with Basic Consent Mode v2, explicit opt-in before initialization and all advertising consent denied. AdSense remains off. This preparation does not deploy or enable anything.
+
+- **DPA and activation readiness.** No outstanding mandatory dashboard step has been identified. [Google’s contact requirements](https://support.google.com/analytics/answer/3379636?hl=en) call for officer and representative details only where applicable. Completed fields do not establish legal compliance. Independent qualified legal review has not been obtained. Whether international data-transfer requirements apply remains unverified. Before activation, assess applicability under the relevant law and [accepted processing terms](https://business.safety.google/adsprocessorterms/) and meet any applicable obligations. Until then, the owner’s privacy condition remains open. No specific unmet transfer obligation has been established.
+- **User Data Collection Acknowledgement.** This remains pending because no mandatory requirement was established for the intended basic GA4 page views. [Google’s web setup instructions](https://support.google.com/analytics/answer/9304153?hl=en) do not list it. Google [expressly requires it for offline event or user data uploads](https://support.google.com/analytics/answer/14243300?hl=en). Neither is in scope. If a mandatory prompt appears, resolve it truthfully before proceeding. Visitor consent remains required.
+- **Release.** Publish the active notice and consent-enabled build together after the applicable checks above. Keep the policy revision date accurate if publication moves to another day. Verify the deployed notice and controls without repeating live QA. Disabling Analytics and rebuilding restores the inactive notice.
