@@ -1,5 +1,7 @@
 "use client";
 
+import { PrivacyPreferencesButton } from "@/features/analytics/analytics-provider";
+
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -347,6 +349,7 @@ export function DesignFooter() {
             <ul>
               <li>
                 <Link href="/privacy-policy">Privacy Policy</Link>
+                <PrivacyPreferencesButton />
               </li>
               <li>
                 <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>

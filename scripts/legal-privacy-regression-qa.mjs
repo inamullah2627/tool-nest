@@ -5,7 +5,8 @@ import AxeBuilder from "@axe-core/playwright";
 const base = process.env.QA_BASE_URL ?? "http://127.0.0.1:3100";
 const key = "spiffytool:recent-tools";
 const legacy = "toolnest:recent";
-const browser = await chromium.launch();
+const release = process.env.TOOLNEST_ENV === "release";
+const browser = await chromium.launch({ channel: process.env.QA_BROWSER_CHANNEL });
 
 try {
   const context = await browser.newContext({ colorScheme: "light" });
@@ -122,29 +123,23 @@ try {
 
   for (const [path, title] of [
     ["/privacy-policy", "Privacy Policy"],
-    ["/terms-and-conditions", "Terms & Conditions"],
+    ["/terms-and-conditions", "Terms and Conditions"],
     ["/disclaimer", "Disclaimer"],
   ]) {
     assert.equal((await visit(path)).ok(), true);
-    assert.equal(await page.title(), title + " — SpiffyTool");
+    assert.equal(await page.title(), title + " | SpiffyTool");
     assert.match(
       await page.locator('meta[name="description"]').getAttribute("content"),
       /SpiffyTool/,
     );
-    assert.equal(
-      await page.locator('meta[name="robots"]').getAttribute("content"),
-      "noindex, nofollow",
-    );
+    assert.equal(await page.locator('meta[name="robots"][content*="noindex"]').count(), release ? 0 : 1);
     const canonical = new URL(
       await page.locator('link[rel="canonical"]').getAttribute("href"),
     );
     assert.equal(canonical.pathname, path);
     if (process.env.QA_EXPECT_CANONICAL_ORIGIN)
       assert.equal(canonical.origin, process.env.QA_EXPECT_CANONICAL_ORIGIN);
-    assert.match(
-      await page.locator(".legal-draft-notice").innerText(),
-      /Publication is pending/,
-    );
+    assert.equal(await page.locator(".legal-draft-notice").count(), 0);
   }
   const sitemap = await (
     await context.request.get(base + "/sitemap.xml")
@@ -152,19 +147,13 @@ try {
   const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
     (match) => new URL(match[1]).pathname,
   );
-  assert.equal(new Set(paths).size, 29);
-  assert.equal(paths.length, 29);
-  assert.equal(
-    paths.filter((path) => /^\/tools\/(?!category\/)/.test(path)).length,
-    13,
-  );
-  assert.equal(paths.filter((path) => path.startsWith("/blog/")).length, 5);
-  assert.equal(
-    paths.some((path) =>
-      /privacy-policy|terms-and-conditions|disclaimer/.test(path),
-    ),
-    false,
-  );
+  assert.equal(new Set(paths).size, paths.length);
+  assert.equal(paths.length, release ? 32 : 29);
+  assert.equal(paths.filter(path => /^\/tools\/(?!category\/)/.test(path)).length, 13);
+  assert.equal(paths.filter(path => path.startsWith("/blog/")).length, 5);
+  for (const path of ["/privacy-policy", "/terms-and-conditions", "/disclaimer"]) {
+    assert.equal(paths.includes(path), release);
+  }
 
   const blocked = await browser.newContext();
   await blocked.addInitScript(() => {

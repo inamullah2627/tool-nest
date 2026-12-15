@@ -8973,3 +8973,7 @@ html:has(:is(.mobile-navigation, .tool-filter-dialog)[open]) {
   color: var(--muted);
   font-size: 0.875rem;
 }
+
+.contact-page .contact-submit + [role="status"] .contact-status {
+  margin-top: 0.75rem;
+}

@@ -35,3 +35,34 @@
 - Review privacy, regional consent, and storage requirements before activating analytics or ads. The checklist above applies before either integration goes live.
 - The owner approved all three legal documents on December 12, 2026 and confirmed December 12, 2026 as their intended public effective date. The approved configuration in `src/config/legal-publication.ts` records all three dates. The last-updated date remains December 12, 2026. Qualified legal review remains outstanding.
 - If production publication moves beyond December 12, correct all three effective dates before publication. Verify the displayed dates and absence of draft notices in preview. Preview retains noindex and a 29-URL sitemap. At the separately approved release cutover, the release build includes the three legal URLs in its 32-URL sitemap and makes them eligible for indexing on the apex. Verify canonical URLs, robots metadata, and Pages alias protection before and after the approved rollout.
+
+## Analytics Phase 1 review
+
+The consent infrastructure defaults off. Keep Analytics and AdSense inactive
+until the policy revision and real-tag verification receive approval. The
+[proposed disclosure and launch review](ANALYTICS_PRIVACY_POLICY_PROPOSAL.md)
+records what to verify about automatic events, routes, attribution, cookie
+cleanup, withdrawal and Google processing. The current Terms and Disclaimer
+do not require analytics language for this disabled release.
+
+## Phase 2E controlled renewal
+
+- Keep production disabled. Approval covers the observed stream renewal only.
+  Keep cookie_update false globally and per stream, initial lifetime 15,552,000
+  seconds, host-only root scope, Secure and SameSite=Lax. Investigate any base
+  renewal, new name, identifier or scope change. Stream renewal alone is
+  allowed and must never move the six-calendar-month consent deadline.
+- Compare the three private journals ending 3809347, 5126413 and 5745428.
+  The first two show stream expiry advances around document transitions
+  with stable base expiry. The idle control shows neither advancing.
+  The writer and trigger remain unknown. No supported fix established a
+  fixed stream expiry. Keep strict checks on the deterministic offline stub.
+- Verify explicit opt-in, rejection, expiry and withdrawal across tabs,
+  including missed timers, return visits, unavailable storage and preserved
+  tool work. Deletion requires a running document and accessible cookies.
+  Observe attempts and cookie recreation even when the broker blocks traffic.
+  Any unresolved post-expiry Google activity blocks activation.
+- Reconfirm Google retention separately (events two months, users fourteen
+  months, reset off), review automatic fields against the proposed exclusions,
+  and obtain qualified privacy review and separate publication and launch
+  decisions. No advertising or additional identifiers are approved.

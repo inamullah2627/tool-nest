@@ -48,7 +48,16 @@ try {
   }
 
   const context = await browser.newContext({
-    viewport: { width: 1440, height: 1000 },
+    viewport:
+      process.env.QA_CONTACT_MOBILE === "true"
+        ? { width: 390, height: 844 }
+        : { width: 1440, height: 1000 },
+  });
+  await context.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    return url.origin === new URL(baseUrl).origin
+      ? route.fallback()
+      : route.abort();
   });
   await mockWidget(context);
   const page = await context.newPage();
@@ -103,7 +112,7 @@ try {
     await sending.waitFor();
     if (!(await sending.isDisabled()))
       throw new Error("Pending submit was enabled");
-    await page.locator("form[aria-busy=true]").dispatchEvent("submit");
+    await page.locator("form").dispatchEvent("submit");
   } finally {
     release();
   }
@@ -122,6 +131,15 @@ try {
     .getByRole("status")
     .getByText("accepted for sending", { exact: false })
     .waitFor();
+  const colocated = await page
+    .locator("form [role=status]")
+    .evaluate(
+      (status) =>
+        status.previousElementSibling?.matches("button[type=submit]") &&
+        !status.closest('[aria-busy="true"]'),
+    );
+  if (!colocated)
+    throw new Error("Success was outside the submit area or busy");
   if (
     attempts !== 2 ||
     (await page.locator("#contact-name").inputValue()) !== ""

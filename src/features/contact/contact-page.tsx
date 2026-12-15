@@ -259,7 +259,7 @@ export function ContactPage() {
                   Fill out the form below to share your questions, suggestions
                   or feedback.
                 </p>
-                <form noValidate onSubmit={submit} aria-busy={pending}>
+                <form noValidate onSubmit={submit}>
                   <div className="contact-field-row">
                     <div className="contact-field">
                       <label htmlFor="contact-name">
@@ -422,19 +422,22 @@ export function ContactPage() {
                     className="btn pr contact-submit"
                     type="submit"
                     disabled={pending}
+                    aria-busy={pending}
                   >
                     <Icon name="send" size={16} />
                     {pending ? "Sending…" : "Send Message"}
                   </button>
+                  <div role="status" aria-live="polite">
+                    {(pending || (sent && status)) && (
+                      <div className="contact-status">
+                        <Icon name="info" size={18} />
+                        <span>
+                          {pending ? "Sending your message…" : status}
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </form>
-                <div role="status" aria-live="polite">
-                  {(pending || (sent && status)) && (
-                    <div className="contact-status">
-                      <Icon name="info" size={18} />
-                      <span>{pending ? "Sending your message…" : status}</span>
-                    </div>
-                  )}
-                </div>
                 <div role="alert">
                   {status && !sent && (
                     <div className="contact-status">
