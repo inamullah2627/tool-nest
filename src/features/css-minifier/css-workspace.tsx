@@ -237,62 +237,7 @@ export function CssWorkspace() {
               </button>
             </div>
           )}
-          <div className="wtb">
-            <button
-              className="btn pr"
-              disabled={!input.trim() || processing}
-              onClick={() => run("minify")}
-            >
-              <Icon name="min" size={16} />
-              {processing ? "Processing…" : "Minify CSS"}
-            </button>
-            <button
-              className="btn"
-              disabled={!input.trim() || processing}
-              onClick={() => run("beautify")}
-            >
-              <Icon name="spark" size={16} />
-              Beautify CSS
-            </button>
-            <button className="btn" onClick={reset}>
-              <Icon name="rotate" size={16} />
-              Reset
-            </button>
-            <span className="sp" />
-            <Switch
-              label="Preserve License Comments"
-              checked={options.preserveLicenseComments}
-              onChange={(value) =>
-                changeOptions({ preserveLicenseComments: value })
-              }
-            />
-            <label className="lb">
-              Beautify indent{" "}
-              <select
-                className="sel"
-                value={options.indent}
-                aria-label="Beautify indentation"
-                onChange={(event) =>
-                  changeOptions({
-                    indent:
-                      event.target.value === "tab"
-                        ? "tab"
-                        : (Number(event.target.value) as CssIndent),
-                  })
-                }
-              >
-                <option value="2">2 Spaces</option>
-                <option value="4">4 Spaces</option>
-                <option value="tab">Tab</option>
-              </select>
-            </label>
-            <Switch
-              label="Word Wrap"
-              checked={wordWrap}
-              onChange={setWordWrap}
-            />
-          </div>
-          <div className="wg">
+          <div className="wg developer-editor-grid">
             <div className="wp">
               <PanelHeader title="CSS Input">
                 <IconButton label="Paste" icon="paste" onClick={paste} />
@@ -343,6 +288,61 @@ export function CssWorkspace() {
               <StatusBar
                 metrics={inputMetrics}
                 status={status === "error" ? "Invalid CSS" : "Input CSS"}
+              />
+            </div>
+            <div className="wtb">
+              <button
+                className="btn pr"
+                disabled={!input.trim() || processing}
+                onClick={() => run("minify")}
+              >
+                <Icon name="min" size={16} />
+                {processing ? "Processing…" : "Minify CSS"}
+              </button>
+              <button
+                className="btn"
+                disabled={!input.trim() || processing}
+                onClick={() => run("beautify")}
+              >
+                <Icon name="spark" size={16} />
+                Beautify CSS
+              </button>
+              <button className="btn" onClick={reset}>
+                <Icon name="rotate" size={16} />
+                Reset
+              </button>
+              <span className="sp" />
+              <Switch
+                label="Preserve License Comments"
+                checked={options.preserveLicenseComments}
+                onChange={(value) =>
+                  changeOptions({ preserveLicenseComments: value })
+                }
+              />
+              <label className="lb">
+                Beautify indent{" "}
+                <select
+                  className="sel"
+                  value={options.indent}
+                  aria-label="Beautify indentation"
+                  onChange={(event) =>
+                    changeOptions({
+                      indent:
+                        event.target.value === "tab"
+                          ? "tab"
+                          : (Number(event.target.value) as CssIndent),
+                    })
+                  }
+                >
+                  <option value="2">2 Spaces</option>
+                  <option value="4">4 Spaces</option>
+                  <option value="tab">Tab</option>
+                </select>
+              </label>
+              <Switch
+                label="Word Wrap"
+                checked={wordWrap}
+                onChange={setWordWrap}
               />
             </div>
             <div className="wp">

@@ -329,7 +329,7 @@ export function DuplicateLinesWorkspace() {
             </div>
             <p>{mode.description}</p>
           </div>
-          <div className="wk">
+          <div className="wk text-editor-grid">
             <EditorPanel
               title="Original Text"
               value={input}
@@ -381,6 +381,32 @@ export function DuplicateLinesWorkspace() {
                 </>
               }
             />
+            <div className="text-editor-actions">
+              {staleResult && (
+                <div className="dnote">
+                  <Icon name="alert" size={16} />
+                  Input or options changed. Process again to update the results.
+                </div>
+              )}
+              <div className="wtb duplicate-actions">
+                <button className="btn pr" disabled={!input} onClick={process}>
+                  <Icon name="layers" size={16} />
+                  {mode.action}
+                </button>
+                <button
+                  className="btn"
+                  disabled={!result}
+                  onClick={() => result && replaceInput(result.output)}
+                >
+                  <Icon name="repeat" size={16} />
+                  Use Output as Input
+                </button>
+                <button className="btn" onClick={reset}>
+                  <Icon name="rotate" size={16} />
+                  Reset
+                </button>
+              </div>
+            </div>
             <EditorPanel
               title={mode.label}
               value={result?.output ?? ""}
@@ -414,30 +440,6 @@ export function DuplicateLinesWorkspace() {
                 </>
               }
             />
-          </div>
-          {staleResult && (
-            <div className="dnote">
-              <Icon name="alert" size={16} />
-              Input or options changed. Process again to update the results.
-            </div>
-          )}
-          <div className="wtb duplicate-actions">
-            <button className="btn pr" disabled={!input} onClick={process}>
-              <Icon name="layers" size={16} />
-              {mode.action}
-            </button>
-            <button
-              className="btn"
-              disabled={!result}
-              onClick={() => result && replaceInput(result.output)}
-            >
-              <Icon name="repeat" size={16} />
-              Use Output as Input
-            </button>
-            <button className="btn" onClick={reset}>
-              <Icon name="rotate" size={16} />
-              Reset
-            </button>
           </div>
           <input
             ref={fileInput}

@@ -17,13 +17,20 @@ check(
     .getByRole("heading", { name: "Free Online Tools for Everyday Tasks" })
     .isVisible(),
 );
-await page.getByRole("button", { name: /Categories/ }).click();
+const categoriesButton = page.getByRole("button", { name: /Categories/ });
+const megaMenu = page.locator("#mega");
+await categoriesButton.hover();
 const headerBox = await page.locator("header").boundingBox();
-const megaBox = await page.locator("#mega").boundingBox();
+const megaBox = await megaMenu.boundingBox();
 check(
   "mega menu header spacing",
   Boolean(headerBox && megaBox && megaBox.y - headerBox.height <= 8),
 );
+await megaMenu.getByRole("link", { name: /Developer Tools/ }).hover();
+check("mega menu stays open over category links", await megaMenu.isVisible());
+await page.getByRole("link", { name: "Blog", exact: true }).first().hover();
+check("mega menu closes on pointer exit", !(await megaMenu.isVisible()));
+await categoriesButton.click();
 await page.locator("main").dispatchEvent("pointerdown");
 check(
   "mega menu outside click",

@@ -57,6 +57,8 @@ export function LegalPageLayout({
   contactIcon = "msg",
   relatedDocuments,
 }: Props) {
+  const updatedDate =
+    legalPath === "/privacy-policy" ? "2026-12-15" : legalLastUpdatedDate;
   const effectiveDate = legalEffectiveDate(legalPath);
   const [activeId, setActiveId] = useState(sections[0]?.id ?? "");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -111,8 +113,7 @@ export function LegalPageLayout({
             <p className="lead">{description}</p>
             <p className="legal-meta">
               <Icon name="clock" size={14} />
-              Last updated{" "}
-              <time dateTime={legalLastUpdatedDate}>{legalLastUpdatedDate}</time>
+              Last updated <time dateTime={updatedDate}>{updatedDate}</time>
             </p>
             {effectiveDate && (
               <p className="legal-meta">

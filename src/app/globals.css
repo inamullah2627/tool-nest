@@ -1348,3 +1348,81 @@ footer {
 .skip-link:focus {
   clip-path: none;
 }
+
+.analytics-banner {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 1rem max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  color: var(--body);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.analytics-banner-copy {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
+.analytics-banner h2 {
+  color: var(--heading);
+  font-size: 1.125rem;
+}
+
+.analytics-banner p {
+  margin-block: 0.25rem;
+}
+
+.analytics-banner a,
+.analytics-preferences-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.analytics-preferences-link {
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.analytics-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.analytics-banner-actions .btn {
+  color: var(--heading);
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  min-height: 44px;
+  white-space: normal;
+}
+
+footer .analytics-preferences-link {
+  display: block;
+  margin-top: 10px;
+}
+
+.analytics-banner :focus-visible,
+.analytics-banner:focus-visible,
+.analytics-preferences-link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+@media (max-height: 30rem) {
+  .analytics-banner {
+    max-height: 50dvh;
+    overflow-y: auto;
+  }
+}

@@ -1,9 +1,17 @@
 "use client";
 
+import { PrivacyPreferencesButton } from "@/features/analytics/analytics-provider";
+
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type MouseEvent,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { categories, tools } from "@/data/tools";
 import { BrandLogo } from "./brand-logo";
 import { Icon } from "./icon";
@@ -57,6 +65,17 @@ export function DesignHeader() {
   }, [pathname]);
   const megaRef = useRef<HTMLDivElement>(null);
   const categoriesButtonRef = useRef<HTMLButtonElement>(null);
+  const closeOnMouseLeave = (event: MouseEvent) => {
+    const next = event.relatedTarget;
+    if (
+      next instanceof Node &&
+      (megaRef.current?.contains(next) ||
+        categoriesButtonRef.current?.contains(next))
+    ) {
+      return;
+    }
+    setMega(false);
+  };
   useEffect(() => {
     const closeOnOutsideClick = (event: PointerEvent) => {
       const target = event.target as Node;
@@ -91,8 +110,11 @@ export function DesignHeader() {
                 pathname.startsWith("/tools/category/") ? "page" : undefined
               }
               aria-controls="mega"
-              onClick={() => setMega(!mega)}
+              onClick={(event) =>
+                setMega((open) => event.detail !== 0 || !open)
+              }
               onMouseEnter={() => setMega(true)}
+              onMouseLeave={closeOnMouseLeave}
             >
               Categories <Icon name="chev" size={16} />
             </button>
@@ -151,7 +173,12 @@ export function DesignHeader() {
               <Icon name="menu" />
             </button>
           </div>
-          <div ref={megaRef} className={`mega ${mega ? "open" : ""}`} id="mega">
+          <div
+            ref={megaRef}
+            className={`mega ${mega ? "open" : ""}`}
+            id="mega"
+            onMouseLeave={closeOnMouseLeave}
+          >
             {categories.map((category) => (
               <Link
                 key={category.id}
@@ -322,6 +349,7 @@ export function DesignFooter() {
             <ul>
               <li>
                 <Link href="/privacy-policy">Privacy Policy</Link>
+                <PrivacyPreferencesButton />
               </li>
               <li>
                 <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>
