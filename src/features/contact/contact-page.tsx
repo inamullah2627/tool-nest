@@ -259,14 +259,6 @@ export function ContactPage() {
                   Fill out the form below to share your questions, suggestions
                   or feedback.
                 </p>
-                <div role="status" aria-live="polite">
-                  {(pending || (sent && status)) && (
-                    <div className="contact-status">
-                      <Icon name="info" size={18} />
-                      <span>{pending ? "Sending your message…" : status}</span>
-                    </div>
-                  )}
-                </div>
                 <div role="alert">
                   {status && !sent && (
                     <div className="contact-status">
@@ -275,7 +267,7 @@ export function ContactPage() {
                     </div>
                   )}
                 </div>
-                <form noValidate onSubmit={submit} aria-busy={pending}>
+                <form noValidate onSubmit={submit}>
                   <div className="contact-field-row">
                     <div className="contact-field">
                       <label htmlFor="contact-name">
@@ -295,7 +287,10 @@ export function ContactPage() {
                         aria-invalid={Boolean(errors.name)}
                         aria-describedby="contact-name-error"
                       />
-                      <FieldError id="contact-name-error" error={errors.name} />
+                      <FieldError
+                        id="contact-name-error"
+                        error={errors.name}
+                      />
                     </div>
                     <div className="contact-field">
                       <label htmlFor="contact-email">
@@ -423,8 +418,8 @@ export function ContactPage() {
                   <p className="contact-privacy">
                     We use the information you submit to handle your inquiry.
                     Please leave out passwords, payment details, medical
-                    information, and other sensitive personal information we do
-                    not need. Read our{" "}
+                    information, and other sensitive personal information we
+                    do not need. Read our{" "}
                     <Link href="/privacy-policy">Privacy Policy</Link>.
                   </p>
                   {contactUrl && siteKey && (
@@ -438,10 +433,21 @@ export function ContactPage() {
                     className="btn pr contact-submit"
                     type="submit"
                     disabled={pending}
+                    aria-busy={pending}
                   >
                     <Icon name="send" size={16} />
                     {pending ? "Sending…" : "Send Message"}
                   </button>
+                  <div role="status" aria-live="polite">
+                    {(pending || (sent && status)) && (
+                      <div className="contact-status">
+                        <Icon name="info" size={18} />
+                        <span>
+                          {pending ? "Sending your message…" : status}
+                        </span>
+                      </div>
+                    )}
+                  </div>
                   {(!contactUrl || !siteKey) && (
                     <p className="contact-notice">
                       <Icon name="info" size={14} />

@@ -1,3 +1,4 @@
+import { PrivacyPreferencesButton } from "@/features/analytics/analytics-provider";
 import Link from "next/link";
 import {
   LegalPageLayout,
@@ -6,233 +7,304 @@ import {
 const sections: LegalSection[] = [
   {
     id: "privacy-introduction",
-    title: "Introduction and Scope",
+    title: "Introduction",
     content: (
-      <p>
-        Inam ullah operates SpiffyTool (https://spiffytool.com) as an
-        individual based in Pakistan. SpiffyTool offers free tools and
-        guides worldwide. This policy covers tool inputs, browser preferences,
-        website visits, and contact inquiries.
-      </p>
+      <>
+        {" "}
+        <p>
+          Inam ullah operates <a href="https://spiffytool.com">SpiffyTool</a>{" "}
+          from Pakistan as an individual, offering free tools and guides
+          worldwide.
+        </p>
+      </>
     ),
   },
   {
     id: "privacy-tool-processing",
-    title: "Browser-Based Tool Processing",
+    title: "Tools and files",
     content: (
-      <p>
-        The available tools process supported text, code, metadata, dates, and
-        selected files in your browser. Some use Web Workers to process data in the background. SpiffyTool does not send these inputs to a server for tool
-        processing. Your browser still requests the pages, fonts, scripts, and
-        other assets it needs to load the site and tools.
-      </p>
-    ),
-  },
-  {
-    id: "privacy-files",
-    title: "Selected Files and Generated Results",
-    content: (
-      <p>
-        Image Compressor and PDF Merger read selected files on your device.
-        Selecting a file gives the browser access to it for local processing
-        without uploading it to SpiffyTool. The tools generate previews and
-        downloads in your browser. An original image kept by Image Compressor
-        can retain embedded information such as location metadata. Your
-        browser manages downloads. Copy buttons place results on your device
-        clipboard. Saved files and clipboard history can persist according to
-        your browser and device settings.
-      </p>
+      <>
+        {" "}
+        <p>
+          Our tools process text, code, metadata, dates and selected files in
+          your browser. We don’t send your inputs to a server for processing.
+          Your browser still requests the files needed to load the site.
+        </p>
+        <p id="privacy-files">
+          Image Compressor and PDF Merger create previews and downloads on your
+          device without uploading your files to SpiffyTool. If Image Compressor
+          keeps the original image, it may still contain location data or other
+          embedded details.
+        </p>
+        <p id="privacy-retention">
+          Inputs and results generally stay in memory or temporary browser
+          storage while you work. Downloads and anything you copy to your
+          clipboard may remain on your device after you leave.
+        </p>
+      </>
     ),
   },
   {
     id: "privacy-storage",
-    title: "Cookies and Browser Storage",
+    title: "Preferences and search",
     content: (
-      <p>
-        SpiffyTool uses browser local storage (localStorage) for your theme and favorite tool
-        IDs. You can change your theme, remove favorites, or clear the site’s
-        stored data in your browser. Preferences can persist between visits
-        until cleared. Hosting and security features may use cookies or other
-        browser storage depending on their configuration.
-      </p>
-    ),
-  },
-  {
-    id: "privacy-recent",
-    title: "Optional Recently Used Tools",
-    content: (
-      <p>
-        History is off by default. You can turn it on in the{" "}
-        <Link href="/tools#recent-tool-history">Tools directory</Link> to
-        remember up to eight tools in this browser. It saves tool IDs only.
-        Clear history to empty the list while keeping the feature on. Turning it
-        off clears the list and stops recording. Older history saved before this
-        choice was introduced is discarded when browser storage is available.
-      </p>
-    ),
-  },
-  {
-    id: "privacy-requests",
-    title: "Website Requests and Site Search",
-    content: (
-      <p>
-        Search terms, filters, and some contact links can appear in URL
-        parameters. These URLs can be included in requests to the site and can
-        remain in browser history or links you share. Avoid putting personal or
-        sensitive information into search queries.
-      </p>
-    ),
-  },
-  {
-    id: "privacy-contact",
-    title: "Contact Form Information",
-    content: (
-      <p>
-        The form asks for your name, email address, inquiry type, subject, and
-        message. You can also select a related tool for some inquiries. Your
-        name and email help us identify the correspondence and reply. The
-        inquiry type and subject help us triage it. Your message and any related
-        tool give us context. Leave out passwords, payment information, medical
-        information, and other unnecessary sensitive personal data.
-      </p>
-    ),
-  },
-  {
-    id: "privacy-hosting",
-    title: "Hosting and Security",
-    content: (
-      <p>
-        Cloudflare provides Pages hosting, DNS, and a content delivery network
-        (CDN). Serving and protecting the site involves processing request
-        information such as IP addresses and requested URLs. Cloudflare offers
-        HTTP request logging for troubleshooting and security. Network Error
-        Logging can report connection failures and related request details from
-        supported browsers. Persistent Worker logging is enabled for
-        operational and security diagnostics. The contact Worker uses the
-        connecting IP address to limit repeated submissions.
-      </p>
-    ),
-  },
-  {
-    id: "privacy-performance",
-    title: "Cloudflare Performance Monitoring",
-    content: (
-      <p>
-        Cloudflare Web Analytics performance monitoring is configured to be
-        disabled on spiffytool.com. Before it was disabled, the performance
-        beacon collected browser measurements such as page-load timings.
-        Historical measurements may remain subject to Cloudflare&rsquo;s
-        retention practices. We have not verified the exact retention period
-        for those measurements.
-      </p>
-    ),
-  },
-  {
-    id: "privacy-verification",
-    title: "Turnstile and Email Delivery",
-    content: (
-      <p>
-        Cloudflare Turnstile checks your browser and connection for automated
-        activity. When you submit the form, a Cloudflare Worker receives the
-        form details and sends the verification token and your IP address to
-        Turnstile for verification. Cloudflare Email Sending delivers accepted
-        inquiries to a monitored mailbox using your email address as the reply
-        address. Cloudflare Email Routing forwards mail sent to our public
-        address. Email service providers process correspondence for delivery,
-        storage, and replies.
-      </p>
-    ),
-  },
-  {
-    id: "privacy-retention",
-    title: "Data Retention and Deletion",
-    content: (
-      <p>
-        Tool inputs and results generally stay in browser memory or temporary
-        browser state while you work. Preferences, downloads, and clipboard
-        history can persist separately. We keep contact records only as long as
-        reasonably necessary to handle inquiries, follow up, and meet applicable
-        obligations. Infrastructure and email providers retain records according
-        to the service, settings, and applicable obligations. Exact retention
-        periods for some diagnostic records remain unverified. Email Preview is
-        currently disabled.
-      </p>
-    ),
-  },
-  {
-    id: "privacy-international",
-    title: "International Processing",
-    content: (
-      <p>
-        SpiffyTool is available worldwide. The operator is in Pakistan, and
-        hosting, security, and mail providers may process information in other
-        countries. Privacy rights and protections depend on the laws that
-        apply to your request.
-      </p>
-    ),
-  },
-  {
-    id: "privacy-children",
-    title: "Children’s Privacy",
-    content: (
-      <p>
-        SpiffyTool is intended for a general audience and is not specifically
-        directed at children. The tools are available without a general age
-        gate. Children should avoid sending personal details through the contact
-        form or entering them in site search. A parent or guardian can use the
-        privacy contact option to raise a concern about a child’s information.
-      </p>
-    ),
-  },
-  {
-    id: "privacy-rights",
-    title: "Privacy Choices and Applicable Rights",
-    content: (
-      <p>
-        You can manage stored preferences, downloads, and clipboard contents
-        on your device. You can also ask for access to your contact information,
-        request a correction or deletion, or exercise another privacy right
-        that applies to you. We may request information reasonably needed to
-        verify your identity or authority to act for someone else. Applicable
-        law determines the rights, exceptions, and obligations for each request.
-      </p>
+      <>
+        {" "}
+        <p>
+          Your browser stores your theme and favorites until you change them or
+          clear site data. Hosting and security services may also use cookies or
+          browser storage.
+        </p>
+        <p id="privacy-recent">
+          Recent tool history is off by default. You can enable it in the{" "}
+          <Link href="/tools#recent-tool-history">Tools directory</Link> to
+          remember up to eight tools in this browser. Clearing the list leaves
+          history on. Turning it off clears the list and stops recording. When
+          storage is accessible, we discard history saved before this option was
+          introduced.
+        </p>
+        <p id="privacy-requests">
+          Search terms, filters and some contact options can appear in web
+          addresses. They may reach our hosting providers or remain in browser
+          history and shared links. Please keep personal details out of
+          searches.
+        </p>
+      </>
     ),
   },
   {
     id: "privacy-third-parties",
-    title: "Third-Party Services and Links",
+    title: "Optional Google Analytics",
     content: (
-      <p>
-        Cloudflare provides the hosting and contact services described above.
-        Fonts are bundled when the site is built, and bundled libraries support
-        local processing. External websites have their own privacy practices.
-        SpiffyTool currently uses neither Google Analytics nor Google AdSense.
-        Before enabling analytics or advertising, we will review privacy and
-        consent requirements and update this policy as needed.
-      </p>
+      <>
+        {" "}
+        <p>
+          <strong>
+            Google Analytics and Google AdSense are currently off.
+          </strong>{" "}
+          If we enable Google Analytics 4, visitors worldwide will have the
+          choice to <strong>Reject analytics</strong> or{" "}
+          <strong>Allow analytics</strong>. All tools and the contact form will
+          work either way. Google’s tag will load only after you agree and visit
+          a page we measure.
+        </p>
+        <p>
+          We’ll use page views to understand how visitors move through the site
+          and improve it. Opening a tool page can reveal an interest in its
+          subject, but doesn’t tell us whether you completed a task.
+        </p>
+        <h3>Pages and information measured</h3>
+        <p>
+          We’ll measure the homepage, tools directory, active categories,
+          available tools, published articles, About and legal pages. We’ll
+          exclude Contact, Search, errors and unrecognized addresses.
+        </p>
+        <p>
+          With your permission, we’ll send Google a standard page title and
+          address without query strings or fragments. We may include the
+          previous measured page or the site address of a recognized search or
+          referral service, without its detailed path or search terms.
+        </p>
+        <p>
+          Google’s tag may collect cookie and session identifiers, visit times,
+          first visits, session activity, engagement time, browser and device
+          details, language and screen size. Google receives your IP address and
+          browser headers, which may identify the referring site. It may
+          estimate your general location from your IP address. These details can
+          distinguish your browser across visits.
+        </p>
+        <p>
+          Our events exclude tool inputs and results, file names and contents,
+          clipboard data, contact fields, names, email addresses, search terms,
+          raw errors and our own user IDs. We’ve disabled advertising storage,
+          advertising use and personalization, Google Signals, Enhanced
+          Measurement, user-provided data collection and detailed location and
+          device collection.
+        </p>
+        <h3>Cookies and consent</h3>
+        <p>
+          Your browser will save your choice locally for{" "}
+          <strong>six calendar months</strong> from acceptance, rejection or
+          withdrawal. Visits and opening Privacy Preferences won’t extend that
+          period. After expiry, we’ll ask again and keep Analytics off until you
+          agree. An expired choice may remain stored until replaced or cleared.
+        </p>
+        <p>
+          With consent, Google’s tag can set two first-party cookies on
+          spiffytool.com.
+        </p>
+        <ul>
+          <li>
+            <code>spiffytool_analytics_ga</code> distinguishes browsers across
+            visits. Initial lifetime is 180 days.
+          </li>
+          <li>
+            <code>spiffytool_analytics_ga_HMPYSCWGQ2</code> tracks session
+            information for this Analytics stream. Initial lifetime is 180 days.
+          </li>
+        </ul>
+        <p>
+          The stream cookie’s expiry may move forward as you use the site. Your
+          browser may remove cookies sooner. Cookie renewal never extends
+          consent.
+        </p>
+        <h3>Changing your choice</h3>
+        <p>
+          Once Analytics is available, open <strong>Privacy Preferences</strong>{" "}
+          in the footer or on this page to{" "}
+          <strong>Withdraw analytics consent</strong> or allow Analytics after
+          rejecting it. Your choice applies to tabs sharing site storage in the
+          same browser profile. Other profiles and devices have separate
+          choices.
+        </p>
+        <PrivacyPreferencesButton />
+        <p>
+          When we detect rejection, withdrawal or expiry, we’ll stop sending new
+          events, disable measurement and try to delete accessible Analytics
+          cookies. Closed pages can’t remove cookies, and suspended tabs may
+          catch up only when they resume. We’ll check again on your next
+          eligible visit.
+        </p>
+        <p>
+          If storage is blocked, Analytics stops in the affected tab, but your
+          change may not be saved or reach other tabs. An earlier choice may
+          still apply elsewhere. Browser restrictions may prevent cookie
+          removal. Clearing cookies and site data for spiffytool.com also
+          removes saved preferences.
+        </p>
+        <p>
+          Withdrawal can’t recall data already sent or erase Google’s existing
+          records. Requests started before withdrawal may finish afterward or be
+          retried following a connection problem.
+        </p>
+        <h3>Analytics retention</h3>
+        <p>
+          Google Analytics will retain individual events for{" "}
+          <strong>two months</strong> and user-level data for{" "}
+          <strong>14 months</strong>. New activity won’t restart the user
+          retention period. Aggregate reports may remain available longer.
+        </p>
+        <p>
+          Read{" "}
+          <a href="https://policies.google.com/technologies/partner-sites">
+            how Google uses information from partner sites
+          </a>
+          ,{" "}
+          <a href="https://policies.google.com/privacy">
+            Google’s Privacy Policy
+          </a>{" "}
+          and{" "}
+          <a href="https://support.google.com/analytics/answer/7667196">
+            Google’s Analytics retention guidance
+          </a>
+          .
+        </p>
+      </>
     ),
   },
   {
-    id: "privacy-changes",
-    title: "Policy Changes",
+    id: "privacy-contact",
+    title: "Contact and email",
     content: (
-      <p>
-        SpiffyTool may update this policy when its tools, services, or data
-        practices change.
-      </p>
+      <>
+        {" "}
+        <p>
+          We use your name, email, inquiry type, subject, message and any
+          selected tool to route and answer your inquiry. Please omit passwords,
+          payment details and other sensitive information.
+        </p>
+        <p id="privacy-verification">
+          Cloudflare Turnstile checks your browser and connection for automated
+          activity. Our contact service sends your verification token and IP
+          address to Turnstile and uses your IP address to limit repeated
+          submissions.
+        </p>
+        <p>
+          Cloudflare delivers form submissions to a monitored mailbox with your
+          email as the reply address and forwards messages sent to our public
+          address. Email providers process messages for delivery, storage and
+          replies. We keep correspondence as long as reasonably necessary for
+          responses, follow-up and applicable obligations.
+        </p>
+      </>
     ),
   },
   {
-    id: "privacy-contact-us",
-    title: "Privacy Inquiries",
+    id: "privacy-hosting",
+    title: "Hosting and security",
     content: (
-      <p>
-        Use the{" "}
-        <Link href="/contact?inquiry=privacy-concern">Privacy Concern form</Link>
-        {" "}or email <a href="mailto:contact@spiffytool.com">contact@spiffytool.com</a> to send a
-        question or request. Include enough detail for the operator to identify
-        your inquiry.
-      </p>
+      <>
+        {" "}
+        <p>
+          Cloudflare hosts, delivers and protects the site, processing IP
+          addresses, requested addresses and related request details. Cloudflare
+          may log requests, and logging is enabled for our contact service.
+          Supported browsers may report connection failures to Cloudflare.
+        </p>
+        <p id="privacy-performance">
+          Cloudflare Web Analytics is configured to be off. It previously
+          collected performance data such as page-load times. Historical
+          measurements may remain. We haven’t verified how long Cloudflare keeps
+          these measurements or some diagnostic records.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "privacy-international",
+    title: "International processing",
+    content: (
+      <>
+        {" "}
+        <p>
+          Our hosting, security and email providers, and Google if you allow
+          Analytics, may process information outside your country. Privacy
+          protections vary by country. External sites have their own privacy
+          practices.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "privacy-children",
+    title: "Children’s privacy",
+    content: (
+      <>
+        {" "}
+        <p>
+          SpiffyTool is for a general audience and has no general age check. We
+          don’t specifically target children. Children should avoid entering
+          personal details in searches or the contact form. Parents and
+          guardians can contact us with concerns.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "privacy-rights",
+    title: "Your rights and privacy inquiries",
+    content: (
+      <>
+        {" "}
+        <p>
+          Depending on applicable law, you may request access, correction or
+          deletion of personal information, including contact records, or
+          exercise other privacy rights. We may need to verify your identity or
+          authority to act. We may be unable to link browser-based Analytics
+          records to your name or email.
+        </p>
+        <p id="privacy-contact-us">
+          Use the{" "}
+          <Link href="/contact?inquiry=privacy-concern">
+            Privacy Concern form
+          </Link>{" "}
+          or email{" "}
+          <a href="mailto:contact@spiffytool.com">contact@spiffytool.com</a>.
+        </p>
+        <p id="privacy-changes">
+          We may update this policy as our services or data practices change.
+        </p>
+      </>
     ),
   },
 ];

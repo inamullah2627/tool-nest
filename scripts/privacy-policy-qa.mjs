@@ -4,7 +4,8 @@ import { mkdir } from "node:fs/promises";
 
 const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3100";
 await mkdir("qa/privacy-policy", { recursive: true });
-const browser = await chromium.launch();
+const release = process.env.TOOLNEST_ENV === "release";
+const browser = await chromium.launch({ channel: process.env.QA_BROWSER_CHANNEL });
 
 try {
   for (const [name, width, height] of [
@@ -22,7 +23,7 @@ try {
     );
     if (overflow > 1)
       throw new Error(`${name}: ${overflow}px horizontal overflow`);
-    if ((await page.locator(".legal-section").count()) !== 17)
+    if ((await page.locator(".legal-section").count()) !== 9)
       throw new Error(`${name}: legal section count mismatch`);
     await page.screenshot({
       path: `qa/privacy-policy/${name}.png`,
@@ -36,19 +37,17 @@ try {
   });
   const page = await context.newPage();
   await page.goto(`${baseUrl}/privacy-policy`, { waitUntil: "networkidle" });
-  const robots = await page
-    .locator('meta[name="robots"]')
-    .getAttribute("content");
-  if (!robots?.includes("noindex") || !robots.includes("nofollow"))
-    throw new Error(`Unexpected robots metadata: ${robots}`);
+  const robots = await page.evaluate(() => document.querySelector('meta[name="robots"]')?.content ?? "");
+  if (release ? /noindex|nofollow/.test(robots) : !/noindex, nofollow/.test(robots)) throw new Error("Unexpected robots metadata " + robots);
+  await page.getByText("Google Analytics and Google AdSense are currently off.", {exact:true}).waitFor();
   await page
-    .getByRole("button", { name: /Cookies and Browser Storage/ })
+    .getByRole("button", { name: /Preferences and search/ })
     .click();
   await page.waitForFunction(() => location.hash === "#privacy-storage");
   await page.waitForFunction(() =>
     document
       .querySelector('[aria-current="true"]')
-      ?.textContent?.includes("Cookies and Browser Storage"),
+      ?.textContent?.includes("Preferences and search"),
   );
   if (
     (await page.locator(".legal-contact-card a").getAttribute("href")) !==
@@ -86,10 +85,10 @@ try {
   await mobileContext.close();
 
   const sitemap = await (await fetch(`${baseUrl}/sitemap.xml`)).text();
-  if (sitemap.includes("/privacy-policy"))
-    throw new Error("Draft Privacy Policy must remain outside sitemap");
+  if (sitemap.includes("/privacy-policy") !== release)
+    throw new Error("Unexpected Privacy Policy sitemap status");
   console.log(
-    "Privacy Policy QA passed: draft indexing, sitemap exclusion, TOC navigation, mobile accordion, responsive overflow, dark mode and axe audit.",
+    "Privacy Policy QA passed: indexing and sitemap status, TOC navigation, mobile accordion, responsive overflow, dark mode and axe audit.",
   );
 } finally {
   await browser.close();

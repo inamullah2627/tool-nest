@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { AppProviders } from "@/components/providers/app-providers";
 import { siteConfig, siteEnvironment } from "@/config/site";
+import { isAnalyticsEligible, analyticsOrigin } from "@/config/analytics";
+import { AnalyticsProvider } from "@/features/analytics/analytics-provider";
+import { analyticsRoutes } from "@/lib/analytics/routes";
 import "./globals.css";
 import "./reference.css";
 const inter = Inter({
@@ -48,6 +51,12 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const analyticsEnabled = process.env.NEXT_PUBLIC_ANALYTICS_ENABLED;
+  const eligibleBuild = isAnalyticsEligible(
+    siteEnvironment.mode,
+    analyticsEnabled,
+    analyticsOrigin,
+  );
   return (
     <html
       lang="en"
@@ -58,7 +67,19 @@ export default function RootLayout({
         <a className="skip-link" href="#main-content">
           Skip to main content
         </a>
-        <AppProviders>{children}</AppProviders>
+        <AppProviders>
+          {eligibleBuild ? (
+            <AnalyticsProvider
+              mode={siteEnvironment.mode}
+              enabled={analyticsEnabled}
+              catalog={analyticsRoutes()}
+            >
+              {children}
+            </AnalyticsProvider>
+          ) : (
+            children
+          )}
+        </AppProviders>
       </body>
     </html>
   );
