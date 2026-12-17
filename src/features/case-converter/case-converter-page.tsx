@@ -110,7 +110,7 @@ const faqs = [
   ],
   [
     "Does the case converter support Unicode and different languages?",
-    "It uses default-locale JavaScript case mapping and Unicode-aware matching. Many scripts work, while scripts without letter case remain unchanged. Locale-specific rules and grapheme clusters can differ.",
+    "It uses JavaScript’s locale-aware casing methods with the browser’s default locale, plus Unicode-aware matching. There is no locale selector. Results can differ from standard Unicode case mapping for languages such as Turkish; scripts without letter case remain unchanged.",
   ],
   [
     "Does the title case converter follow official style guides?",
@@ -253,12 +253,15 @@ export function CaseConverterPage() {
             </p>
             <h3>Uppercase vs Lowercase</h3>
             <p>
-              UPPERCASE and lowercase use native JavaScript default-locale case
-              mapping. They generally preserve spaces, repeated whitespace,
-              tabs, punctuation, numbers and newline separators. This makes
-              them practical for an uppercase-to-lowercase correction or a
-              lowercase-to-uppercase heading without rebuilding the surrounding
-              plain text.
+              UPPERCASE and lowercase use JavaScript’s locale-aware
+              toLocaleUpperCase() and toLocaleLowerCase() methods without an
+              explicit locale. Unlike toUpperCase() and toLowerCase(), which use
+              standard Unicode case mapping, these methods use the browser’s
+              default locale. They generally preserve spaces, repeated
+              whitespace, tabs, punctuation, numbers and newline separators.
+              This makes them practical for an uppercase-to-lowercase correction
+              or a lowercase-to-uppercase heading without rebuilding the
+              surrounding plain text.
             </p>
             <p>
               Not every writing system has uppercase and lowercase characters.

@@ -187,11 +187,14 @@ export function JsonFormatterPage() {
             <h3>What Is a JSON Formatter?</h3>
             <p>
               A JSON formatter parses JavaScript Object Notation and serializes
-              it into a consistent, readable layout. This JSON formatter online
+              it into a consistent, readable layout. This online JSON formatter
               can pretty print compact API responses with two spaces, four
               spaces or tabs. The read-only result includes line numbers and
               syntax highlighting, while the original input stays available for
-              correction if processing fails.
+              correction if processing fails. If you work in VS Code, see how to{" "}
+              <Link href="/blog/how-to-format-json-in-vscode">
+                format JSON in the editor
+              </Link>.
             </p>
             <h3>What Is JSON?</h3>
             <p>

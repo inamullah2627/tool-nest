@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 
-const base = process.env.BASE_URL ?? "http://localhost:3000";
+const base = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
 const slugs = ["developer", "text", "seo", "image", "pdf", "calculators"];
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({

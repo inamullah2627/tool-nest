@@ -2,11 +2,15 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 
-const base = process.env.QA_BASE_URL ?? "http://127.0.0.1:3100";
+const base = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
 const key = "spiffytool:recent-tools";
 const legacy = "toolnest:recent";
 const release = process.env.TOOLNEST_ENV === "release";
-const browser = await chromium.launch({ channel: process.env.QA_BROWSER_CHANNEL });
+const browser = await chromium.launch(
+  process.env.QA_BROWSER_EXECUTABLE
+    ? { executablePath: process.env.QA_BROWSER_EXECUTABLE }
+    : { channel: process.env.QA_BROWSER_CHANNEL },
+);
 
 try {
   const context = await browser.newContext({ colorScheme: "light" });
@@ -148,8 +152,8 @@ try {
     (match) => new URL(match[1]).pathname,
   );
   assert.equal(new Set(paths).size, paths.length);
-  assert.equal(paths.length, release ? 32 : 29);
-  assert.equal(paths.filter(path => /^\/tools\/(?!category\/)/.test(path)).length, 13);
+  assert.equal(paths.length, 30);
+  assert.equal(paths.filter(path => /^\/tools\/(?!category\/)/.test(path)).length, 14);
   assert.equal(paths.filter(path => path.startsWith("/blog/")).length, 5);
   for (const path of ["/privacy-policy", "/terms-and-conditions", "/disclaimer"]) {
     assert.equal(paths.includes(path), release);

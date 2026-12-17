@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 
-const baseUrl = process.env.BASE_URL ?? "http://127.0.0.1:3000";
+const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
 const browser = await chromium.launch();
 let failed = false;
 

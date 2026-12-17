@@ -371,7 +371,10 @@ export function WordCounterPage() {
               length to review pacing. SEO professionals can inspect repeated
               terminology without turning density into a target. General users
               can also check application forms, emails, notes and prepared
-              remarks before sharing them.
+              remarks before sharing them. When planning an essay, compare{" "}
+              <Link href="/blog/how-many-pages-is-1000-words">
+                page estimates for 1,000 words at different line spacings
+              </Link>.
             </p>
 
             <h3>Counting Accuracy and Limitations</h3>

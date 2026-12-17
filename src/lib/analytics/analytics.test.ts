@@ -97,7 +97,7 @@ describe("analytics event contract", () => {
     ])
       expect(resolvePage(catalog, path)).toBeUndefined();
     expect(Object.values(catalog).filter(({ toolId }) => toolId)).toHaveLength(
-      13,
+      14,
     );
     expect(
       Object.keys(catalog).filter((path) => path.startsWith("/blog/")),
