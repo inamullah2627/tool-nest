@@ -335,7 +335,7 @@ export const tools: Tool[] = [
                                   title:
                                     "Free Robots.txt Generator – Create Robots.txt Online",
                                   description:
-                                    "Create a free robots.txt file online. Configure crawler access, allow and disallow rules, add sitemap URLs, and download your custom robots.txt file.",
+                                    "Create a robots.txt file online for free. Customize crawler rules, add sitemap URLs, and copy or download your robots.txt file in seconds.",
                                 }
                               : { title: name, description: shortDescription },
     }),

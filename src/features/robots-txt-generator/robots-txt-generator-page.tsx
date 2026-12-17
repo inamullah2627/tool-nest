@@ -163,8 +163,8 @@ export function RobotsGeneratorPage() {
     <ToolPageLayout
       tool={tool}
       icon="bot"
-      heading={tool.name}
-      description="Create a custom robots.txt file for your website. Configure search engine crawlers, manage allowed and restricted paths, and add sitemap URLs in seconds."
+      heading="Free Robots.txt Generator"
+      description="Create a robots.txt file online for free. Customize crawler rules, add sitemap URLs, and copy or download your robots.txt file in seconds."
       trustItems={[
         "Free to Use",
         "No Signup Required",
