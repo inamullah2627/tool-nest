@@ -491,7 +491,7 @@ function ContextualToolCta({ toolId }: { toolId: string }) {
             isWordCounter
               ? "type"
               : isRobotsGenerator
-                ? "search"
+                ? "bot"
                 : isDuplicateRemover
                   ? "copy"
                   : isImageCompressor
@@ -517,7 +517,7 @@ function ContextualToolCta({ toolId }: { toolId: string }) {
           {isWordCounter
             ? "Check words, characters, sentences and reading time in your browser."
             : isRobotsGenerator
-              ? "This catalog tool is planned, but its processing interface is not available yet."
+              ? "Configure crawler access and download your robots.txt file."
               : isDuplicateRemover
                 ? tool.shortDescription
                 : isImageCompressor
@@ -549,7 +549,7 @@ function SidebarTool({ tool }: { tool: (typeof tools)[number] }) {
             tool.id === "word-counter"
               ? "type"
               : tool.id === "robots-txt-generator"
-                ? "search"
+                ? "bot"
                 : tool.id === "remove-duplicate-lines"
                   ? "copy"
                   : tool.id === "image-compressor"

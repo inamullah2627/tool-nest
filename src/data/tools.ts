@@ -194,7 +194,16 @@ const entries: Array<
     "Robots.txt Generator",
     "seo",
     "Generate website crawler instructions.",
-    ["robots", "crawler", "indexing"],
+    [
+      "robots",
+      "robots.txt",
+      "crawler",
+      "indexing",
+      "sitemap",
+      "wordpress",
+      "blogger",
+      "disallow",
+    ],
     false,
     "Technical SEO",
   ],
@@ -246,6 +255,7 @@ export const tools: Tool[] = [
         slug === "remove-duplicate-lines" ||
         slug === "meta-tag-generator" ||
         slug === "url-slug-generator" ||
+        slug === "robots-txt-generator" ||
         slug === "open-graph-generator" ||
         slug === "text-cleaner" ||
         slug === "date-difference-calculator"
@@ -320,7 +330,14 @@ export const tools: Tool[] = [
                                 description:
                                   "Generate Open Graph and Twitter card meta tags for free. Preview Facebook, LinkedIn, X and WhatsApp cards, then copy or download HTML code.",
                               }
-                            : { title: name, description: shortDescription },
+                            : slug === "robots-txt-generator"
+                              ? {
+                                  title:
+                                    "Free Robots.txt Generator – Create Robots.txt Online",
+                                  description:
+                                    "Create a robots.txt file online for free. Customize crawler rules, add sitemap URLs, and copy or download your robots.txt file in seconds.",
+                                }
+                              : { title: name, description: shortDescription },
     }),
   ),
   {
