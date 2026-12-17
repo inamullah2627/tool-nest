@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 
-const baseUrl = process.env.QA_BASE_URL ?? "http://localhost:3000";
+const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
 const route = `${baseUrl}/tools/meta-tag-generator`;
 const expectedLabels = [
   "Page Title",

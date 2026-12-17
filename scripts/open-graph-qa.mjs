@@ -5,7 +5,7 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { PNG } from "pngjs";
 
-const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3102";
+const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
 await mkdir("qa/open-graph-generator", { recursive: true });
 const browser = await chromium.launch();
 

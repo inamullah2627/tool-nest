@@ -5,8 +5,8 @@ import { chromium } from "playwright";
 import { articles } from "../src/data/articles.ts";
 import { categories, tools, plannedCategoryTools } from "../src/data/tools.ts";
 
-const base = process.env.BASE_URL ?? "http://127.0.0.1:3000";
-const origin = process.env.QA_SITE_ORIGIN ?? "http://localhost:3000";
+const base = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
+const origin = process.env.QA_SITE_ORIGIN ?? base;
 const preview = process.env.QA_PREVIEW === "1";
 const operational = tools.filter(
   (tool) => tool.implementationStatus === "operational",
@@ -30,9 +30,11 @@ const guides = [
 const title = "Free Online Tools for Everyday Tasks";
 const description =
   "Use free online tools to format code, edit text, generate SEO tags, compress images, merge PDFs and calculate date differences. No signup required.";
-const browser = await chromium.launch({
-  channel: process.env.QA_BROWSER_CHANNEL,
-});
+const browser = await chromium.launch(
+  process.env.QA_BROWSER_EXECUTABLE
+    ? { executablePath: process.env.QA_BROWSER_EXECUTABLE }
+    : { channel: process.env.QA_BROWSER_CHANNEL },
+);
 const evidence = {
   base,
   origin,
@@ -388,7 +390,7 @@ try {
     };
     assert.equal(sitemap.status(), 200);
     assert.equal(robots.status(), 200);
-    assert.equal(urls.length, 29);
+    assert.equal(urls.length, 30);
     assert(urls.some((url) => new URL(url).href === evidence.home.canonical));
     assert(urls.every((url) => new URL(url).origin === origin));
     assert.match(directives, /Allow: \//);
@@ -526,7 +528,15 @@ try {
       const outline = await skip.evaluate(
         (element) => getComputedStyle(element).outline,
       );
-      assert.match(outline, /solid.*2px/);
+      const focusStyle = await skip.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          width: style.outlineWidth,
+          style: style.outlineStyle,
+        };
+      });
+      assert.equal(focusStyle.style, "solid");
+      assert.ok(parseFloat(focusStyle.width) >= 2);
       await page.keyboard.press("Enter");
       assert(
         await page

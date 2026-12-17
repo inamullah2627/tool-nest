@@ -5,8 +5,8 @@ import { chromium } from "playwright";
 import { articles } from "../src/data/articles.ts";
 import { categories, plannedCategoryTools, tools } from "../src/data/tools.ts";
 
-const base = process.env.BASE_URL ?? "http://127.0.0.1:3000";
-const origin = process.env.QA_SITE_ORIGIN ?? "http://localhost:3000";
+const base = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
+const origin = process.env.QA_SITE_ORIGIN ?? base;
 const preview = process.env.QA_PREVIEW === "1";
 const widths = [1440, 1024, 768, 390, 375, 320];
 const operational = tools.filter(
@@ -73,9 +73,11 @@ function checkSchemaOrigin(node, route) {
   }
 }
 
-const browser = await chromium.launch({
-  channel: process.env.QA_BROWSER_CHANNEL,
-});
+const browser = await chromium.launch(
+  process.env.QA_BROWSER_EXECUTABLE
+    ? { executablePath: process.env.QA_BROWSER_EXECUTABLE }
+    : { channel: process.env.QA_BROWSER_CHANNEL },
+);
 
 try {
   check(
@@ -98,7 +100,7 @@ try {
   report.sitemap = sitemap;
   report.robots = robots;
   const absolute = (path) => new URL(path, origin).href;
-  check(sitemapResponse.ok && sitemap.length === 29, "29 sitemap entries");
+  check(sitemapResponse.ok && sitemap.length === 30, "30 sitemap entries");
   check(
     sitemap.every((url) => new URL(url).origin === origin),
     "sitemap origin",

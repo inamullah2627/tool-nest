@@ -694,7 +694,9 @@ const robotsTxtArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "A generator can help assemble common directives and reduce typing mistakes. Use the SpiffyTool Robots.txt Generator to edit crawler groups, review the output and download your file.",
+      "A generator can help assemble common directives and reduce typing mistakes. Use the ",
+      { type: "tool-link", text: "SpiffyTool Robots.txt Generator", toolId: "robots-txt-generator" },
+      " to edit crawler groups, review the output and download your file.",
     ],
   },
   { type: "heading", level: 2, text: "Common Robots.txt Mistakes" },
@@ -1239,7 +1241,7 @@ export const articles: Article[] = [
     publishedAt: "2026-11-24",
     readingMinutes: 8,
     featured: false,
-    relatedToolIds: ["meta-tag-generator"],
+    relatedToolIds: ["robots-txt-generator"],
     status: "published",
     updatedAt: "2026-12-17",
     tags: [

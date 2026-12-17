@@ -2,9 +2,11 @@
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
-const browser = await chromium.launch({
-  channel: process.env.QA_BROWSER ?? "chrome",
-});
+const browser = await chromium.launch(
+  process.env.QA_BROWSER_EXECUTABLE
+    ? { executablePath: process.env.QA_BROWSER_EXECUTABLE }
+    : { channel: process.env.QA_BROWSER ?? "chrome" },
+);
 try {
   for (const width of [1440, 375]) {
     const context = await browser.newContext({

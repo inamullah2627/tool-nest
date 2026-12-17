@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdir } from "node:fs/promises";
 
-const baseUrl = process.env.QA_BASE_URL ?? "http://localhost:3000";
+const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
 await mkdir("qa/search", { recursive: true });
 const browser = await chromium.launch();
 

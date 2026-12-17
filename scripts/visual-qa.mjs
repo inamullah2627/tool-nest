@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import path from "node:path";
 
 const browser = await chromium.launch();
-const baseUrl = process.env.BASE_URL ?? "http://127.0.0.1:3000";
+const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
 const reference = `file:///${path.resolve("C:/Users/dell/Downloads/ToolNest — All your tools. One place.html").replaceAll("\\", "/")}`;
 const cases = [
   ["desktop", 1440, 1000],

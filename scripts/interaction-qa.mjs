@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import { plannedCategoryTools, tools } from "../src/data/tools.ts";
 
 const browser = await chromium.launch();
-const baseUrl = process.env.BASE_URL ?? "http://127.0.0.1:3000";
+const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 const checks = [];
 const check = (name, passed) => {

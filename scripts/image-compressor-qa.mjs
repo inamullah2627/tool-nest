@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { unzipSync } from "fflate";
 import { readFile } from "node:fs/promises";
 
-const baseUrl = process.env.QA_BASE_URL ?? "http://localhost:3000";
+const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
 const browser = await chromium.launch();
 
 function assert(condition, message) {
