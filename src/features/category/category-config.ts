@@ -312,7 +312,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       "Technical SEO",
     ],
     exploreText:
-      "Find the right utility to prepare page metadata, social sharing tags or URL slugs. Additional tools for keyword analysis and crawler instructions are planned.",
+      "Find the right utility to prepare page metadata, social sharing tags or URL slugs. You can also generate robots.txt crawler instructions.",
     cardDescriptions: {
       "meta-tag-generator":
         "Generate HTML title tags, meta descriptions, canonical tags and robots meta directives.",
@@ -428,7 +428,12 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
             " provides basic single-word frequency statistics.",
           ],
           [
-            "A robots.txt file provides crawling instructions to compliant search engine crawlers. Our Robots.txt Generator is also planned. If you need help understanding crawler rules today, read our guide on ",
+            "A robots.txt file provides crawling instructions to compliant search engine crawlers. Use the ",
+            {
+              href: "/tools/robots-txt-generator",
+              label: "Robots.txt Generator",
+            },
+            " to configure access or read our guide on ",
             {
               href: "/blog/how-to-create-robots-txt-file",
               label: "how to create a robots.txt file",
@@ -447,7 +452,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     faqs: [
       [
         "What are free online SEO tools?",
-        "Free online SEO tools are utilities that help with specific search optimization and website publishing tasks. SpiffyTool currently offers tools for generating HTML metadata, social sharing tags and URL slugs.",
+        "Free online SEO tools are utilities that help with specific search optimization and website publishing tasks. SpiffyTool currently offers tools for generating HTML metadata, social sharing tags, crawler instructions and URL slugs.",
       ],
       [
         "Are SpiffyTool SEO tools free to use?",
@@ -467,7 +472,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       ],
       [
         "Are Keyword Density Checker and Robots.txt Generator available?",
-        "Not yet. Both tools are planned additions to the SEO Tools category and are currently marked as coming soon.",
+        "Robots.txt Generator is available now. Keyword Density Checker is coming soon.",
       ],
     ],
     ctaHeading: "Find More Tools for Your Website",

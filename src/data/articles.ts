@@ -667,7 +667,7 @@ const robotsTxtArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "A generator can help assemble common directives and reduce typing mistakes. SpiffyTool lists a Robots.txt Generator in its SEO catalog, but its processing interface is still coming soon. Until it is operational, create and review the plain-text file manually using the examples above.",
+      "A generator can help assemble common directives and reduce typing mistakes. Use the SpiffyTool Robots.txt Generator to edit crawler groups, review the output and download your file.",
     ],
   },
   { type: "tool-cta", toolId: "robots-txt-generator" },
