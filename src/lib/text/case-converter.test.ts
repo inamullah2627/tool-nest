@@ -7,6 +7,18 @@ import {
 } from "./case-converter";
 
 describe("case converter", () => {
+  it("preserves accents and follows the runtime default locale for Turkish I", () => {
+    expect(convertCase("café élève über", "upper")).toBe("CAFÉ ÉLÈVE ÜBER");
+    expect(convertCase("CAFÉ ÉLÈVE ÜBER", "lower")).toBe("café élève über");
+    const turkishDefault = "I".toLocaleLowerCase() === "ı";
+    expect(convertCase("I İ i ı", "lower")).toBe(
+      turkishDefault ? "ı i i ı" : "i i\u0307 i ı",
+    );
+    expect(convertCase("I İ i ı", "upper")).toBe(
+      turkishDefault ? "I İ İ I" : "I İ I I",
+    );
+  });
+
   it("exposes and processes all twelve modes", () => {
     expect(CASE_MODES).toHaveLength(12);
     for (const mode of CASE_MODES)

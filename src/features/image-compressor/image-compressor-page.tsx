@@ -344,7 +344,10 @@ export function ImageCompressorPage() {
             <p>
               Quality mode sends the chosen quality to the browser JPG or WebP
               encoder. Target mode searches a safe quality range and returns the
-              best result it can find; it cannot guarantee an exact byte count.
+              best result it can find; it cannot guarantee an exact byte count. For a file upload limit, see how to{" "}
+              <Link href="/blog/how-to-reduce-image-size-in-kb">
+                choose compression settings for a target size in KB
+              </Link>.
             </p>
             <h3>PNG behavior</h3>
             <p>

@@ -33,6 +33,7 @@ export function ArticleLayout({ article }: { article: Article }) {
   const relatedTools = tools.filter((tool) =>
     article.relatedToolIds.includes(tool.id),
   );
+  const toolCategory = relatedTools[0] && categoryMap[relatedTools[0].category];
   const relatedArticles = (article.relatedArticleIds ?? [])
     .map((id) => articles.find((item) => item.id === id))
     .filter((item): item is Article => Boolean(item));
@@ -237,36 +238,42 @@ export function ArticleLayout({ article }: { article: Article }) {
             </div>
           </div>
         </section>
-        <section className="article-related-section">
-          <div className="wrap">
-            <div className="article-section-heading">
-              <div className="sh">
-                <h2>You Might Also Like</h2>
+        {relatedArticles.length > 0 && (
+          <section className="article-related-section">
+            <div className="wrap">
+              <div className="article-section-heading">
+                <div className="sh">
+                  <h2>You Might Also Like</h2>
+                </div>
+                <Link href="/blog" className="btn">
+                  View All Articles
+                </Link>
               </div>
-              <Link href="/blog" className="btn">
-                View All Articles
-              </Link>
+              <div className="bg3 blog-grid">
+                {relatedArticles.map((item) => (
+                  <ArticleCard article={item} key={item.id} />
+                ))}
+              </div>
             </div>
-            <div className="bg3 blog-grid">
-              {relatedArticles.map((item) => (
-                <ArticleCard article={item} key={item.id} />
-              ))}
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
         <section className="tool-cta article-cta">
           <div className="wrap">
             <div className="cta">
               <span className="mono-d category-mono-left">{"{ }"}</span>
               <span className="mono-d category-mono-right">{"</>"}</span>
-              <h2>Make Development Easier with SpiffyTool</h2>
-              <p>
-                Explore free tools designed to simplify everyday development
-                work.
-              </p>
-              <Link href="/tools/category/developer" className="btn w">
-                Explore Developer Tools
-              </Link>
+              {toolCategory && (
+                <>
+                  <h2>{toolCategory.name}</h2>
+                  <p>{toolCategory.description}</p>
+                  <Link
+                    href={`/tools/category/${toolCategory.id}`}
+                    className="btn w"
+                  >
+                    Explore {toolCategory.name}
+                  </Link>
+                </>
+              )}
               <Link href="/tools" className="sl">
                 View All Tools
               </Link>
@@ -397,6 +404,12 @@ function ArticleContent({
 function InlineContent({ content }: { content: ArticleInline[] }) {
   return content.map((part, index) => {
     if (typeof part === "string") return part;
+    if (part.type === "link")
+      return (
+        <a key={index} href={part.href}>
+          {part.text}
+        </a>
+      );
     if (part.type === "strong") return <strong key={index}>{part.text}</strong>;
     if (part.type === "code") return <code key={index}>{part.text}</code>;
     return (
@@ -506,9 +519,9 @@ function ContextualToolCta({ toolId }: { toolId: string }) {
             : isRobotsGenerator
               ? "This catalog tool is planned, but its processing interface is not available yet."
               : isDuplicateRemover
-                ? "This catalog tool is planned, but its text-cleaning interface is not available yet."
+                ? tool.shortDescription
                 : isImageCompressor
-                  ? "This catalog tool is planned, but its image-processing interface is not available yet."
+                  ? tool.shortDescription
                   : "Beautify, validate and minify JSON directly in your browser."}
         </p>
       </div>

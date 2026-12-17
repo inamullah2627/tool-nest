@@ -23,6 +23,7 @@ export type ArticleInline =
   | string
   | { type: "strong"; text: string }
   | { type: "code"; text: string }
+  | { type: "link"; text: string; href: string }
   | { type: "tool-link"; text: string; toolId: string };
 
 export type ArticleBlock =
@@ -76,11 +77,11 @@ const formattedJson = `{
 }`;
 
 const jsonArticleContent: ArticleBlock[] = [
-  { type: "heading", level: 2, text: "Introduction" },
+  { type: "heading", level: 2, text: "Format a compact JSON file" },
   {
     type: "paragraph",
     content: [
-      "If a JSON file opens as one long line in Visual Studio Code, you do not need to re-indent it by hand. VS Code can beautify the document in seconds with its built-in formatter. This beginner-friendly guide shows you how to format JSON in VS Code, use the JSON formatting shortcut, troubleshoot common issues, and validate the result.",
+      "Here’s how to format JSON in VS Code when a file opens on one long line. Check that the language mode says JSON, then run Format Document from the Command Palette. Review the indentation before saving.",
     ],
   },
   { type: "heading", level: 2, text: "What Is JSON?" },
@@ -98,7 +99,7 @@ const jsonArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "Formatting adds indentation and line breaks. It changes whitespace only, so the represented data stays the same. The practical benefits include:",
+      "For valid JSON, the built-in formatter normally adjusts indentation and line breaks. If you use a formatting extension or run other actions on save, review the diff before accepting the changes.",
     ],
   },
   {
@@ -117,10 +118,6 @@ const jsonArticleContent: ArticleBlock[] = [
         "consistent formatting produces cleaner code-review diffs.",
       ],
     ],
-  },
-  {
-    type: "quote",
-    text: "In VS Code, Format Document turns compact JSON into readable, consistently indented code without changing the data.",
   },
   { type: "heading", level: 2, text: "How to Format JSON in VS Code" },
   {
@@ -151,7 +148,13 @@ const jsonArticleContent: ArticleBlock[] = [
       { type: "code", text: "Shift+Option+F" },
       " on macOS, or ",
       { type: "code", text: "Ctrl+Shift+I" },
-      " on Linux. You can also open the Command Palette and run Format Document.",
+      " on Linux. If you customized your shortcuts or installed a keymap, search Keyboard Shortcuts for Format Document to see the active binding. See ",
+      {
+        type: "link",
+        text: "VS Code’s formatting documentation",
+        href: "https://code.visualstudio.com/docs/editing/codebasics#_formatting",
+      },
+      " for the defaults.",
     ],
   },
   { type: "heading", level: 2, text: "Format JSON Automatically on Save" },
@@ -296,7 +299,7 @@ const jsonArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "Formatting and minification produce JSON representing the same data. Their whitespace and intended use differ.",
+      "In the example above, both versions represent the same data. Their whitespace and intended use differ.",
     ],
   },
   {
@@ -363,12 +366,12 @@ const wordsToPagesArticleContent: ArticleBlock[] = [
   {
     type: "heading",
     level: 2,
-    text: "Quick Answer: How Many Pages Is 1000 Words?",
+    text: "How many words per page?",
   },
   {
     type: "paragraph",
     content: [
-      "A 1,000-word document is usually about two pages single spaced or four pages double spaced. This estimate assumes a standard 12-point font, one-inch margins, and a common typeface such as Arial or Times New Roman. Your actual page count can change when you adjust any of those settings.",
+      "How many pages is 1,000 words? Estimate two single-spaced pages, three with 1.5 spacing, or four double-spaced pages. That’s roughly 500, 330, or 250 words per page, respectively. This estimate assumes a standard 12-point font, one-inch margins, and a common typeface such as Arial or Times New Roman. Your actual page count can change when you adjust any of those settings.",
     ],
   },
   {
@@ -459,7 +462,7 @@ const wordsToPagesArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "Reading 1,000 words takes approximately four to five minutes at an average adult reading speed. Writing the first draft can take one to three hours, while research, outlining, citations, and editing may extend the full task to several hours.",
+      "At 200 words per minute, reading 1,000 words takes five minutes. At a speaking pace of 125 words per minute, the same script lasts eight minutes. Changing the margins affects the printed length, but neither timing estimate depends on the number of pages.",
     ],
   },
   { type: "heading", level: 2, text: "How to Check Your Exact Word Count" },
@@ -521,7 +524,7 @@ const robotsTxtArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "A robots.txt file is a plain-text file that gives web crawlers instructions about which parts of a website they may request. Search engines normally check this file before crawling pages. It helps you manage crawl activity, but it does not remove pages from search results and it must never be treated as a security feature.",
+      "Here’s how to create a robots.txt file for your site. Save your crawler rules in a plain-text file named robots.txt and publish it at the root of the host you want to manage. Start with a rule for a single path and check that important pages remain accessible.",
     ],
   },
   {
@@ -566,7 +569,7 @@ const robotsTxtArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "A robots.txt group begins with User-agent and is followed by one or more rules. A blank line separates groups. Directive names are not case-sensitive, but paths can be case-sensitive depending on your server, so copy URL paths exactly.",
+      "A robots.txt group begins with User-agent and is followed by one or more rules. Use blank lines for readability. Google matches paths case-sensitively, so copy the capitalization from the URL.",
     ],
   },
   {
@@ -663,14 +666,31 @@ const robotsTxtArticleContent: ArticleBlock[] = [
       "Do not block CSS, JavaScript, or image resources that search engines need to render important pages. Also remember that blocking crawling is different from preventing indexing: a blocked URL can still appear in results if other pages link to it. Use a noindex directive in page HTML or an X-Robots-Tag response header when you need supported search engines to exclude a page from their index.",
     ],
   },
-  { type: "heading", level: 2, text: "How to Generate Robots.txt" },
+  { type: "heading", level: 2, text: "When to use a robots meta tag" },
   {
     type: "paragraph",
     content: [
-      "A generator can help assemble common directives and reduce typing mistakes. SpiffyTool lists a Robots.txt Generator in its SEO catalog, but its processing interface is still coming soon. Until it is operational, create and review the plain-text file manually using the examples above.",
+      "Leave the page accessible so Google can read its noindex tag or response header. If robots.txt blocks the request, Google may still list the URL. For an HTML page, the ",
+      {
+        type: "tool-link",
+        text: "Meta Tag Generator",
+        toolId: "meta-tag-generator",
+      },
+      " helps write a page-level robots meta tag. The host’s robots.txt file is a separate plain-text document. See Google’s ",
+      {
+        type: "link",
+        text: "robots.txt overview",
+        href: "https://developers.google.com/search/docs/crawling-indexing/robots/intro",
+      },
+      " and ",
+      {
+        type: "link",
+        text: "noindex instructions",
+        href: "https://developers.google.com/search/docs/crawling-indexing/block-indexing",
+      },
+      ".",
     ],
   },
-  { type: "tool-cta", toolId: "robots-txt-generator" },
   { type: "heading", level: 2, text: "Common Robots.txt Mistakes" },
   {
     type: "list",
@@ -719,7 +739,7 @@ const removeDuplicateLinesArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "Duplicate lines are repeated rows that contain the same text. They often appear after combining email lists, copying spreadsheet columns, merging exports, collecting keywords, or pasting log data. Removing repeated lines makes the result shorter, easier to review, and safer to import into another system.",
+      "To remove duplicate lines, compare whole rows and keep the first occurrence of each match. A line containing “very very good” stays intact unless that entire line appears again. Choose exact matching when spaces or capitalization carry meaning.",
     ],
   },
   {
@@ -818,7 +838,7 @@ const removeDuplicateLinesArticleContent: ArticleBlock[] = [
   {
     type: "paragraph",
     content: [
-      "VS Code can remove duplicate lines with a suitable extension, or you can sort the lines and inspect repeated neighbors. If you sort first, remember that the original order changes. Always work on a copy when sequence matters.",
+      "VS Code includes a Delete Duplicate Lines command. It keeps the first copy of each distinct line in the selected text and preserves their order.",
     ],
   },
   {
@@ -827,7 +847,7 @@ const removeDuplicateLinesArticleContent: ArticleBlock[] = [
     items: [
       ["Select the lines you want to clean."],
       ["Open the Command Palette."],
-      ["Run a trusted extension command for unique or duplicate lines."],
+      ["Run Delete Duplicate Lines."],
       [
         "Review the diff and undo the operation if meaningful variants were removed.",
       ],
@@ -836,12 +856,12 @@ const removeDuplicateLinesArticleContent: ArticleBlock[] = [
   {
     type: "heading",
     level: 2,
-    text: "Remove Duplicate Entries in Excel or Google Sheets",
+    text: "Keep the first occurrence in Google Sheets",
   },
   {
     type: "paragraph",
     content: [
-      "For spreadsheet data, place the values in one column and use the built-in duplicate-removal feature. In Excel, select the range and choose Data, then Remove Duplicates. In Google Sheets, select the range and choose Data, Data cleanup, then Remove duplicates. Confirm whether the first row is a header before applying the change.",
+      "Paste one value per row in column A. If your list runs from A2 through A20, enter =UNIQUE(A2:A20) in an empty column. The results follow the order of first appearance. Check trailing spaces if two cells look identical but both survive.",
     ],
   },
   { type: "heading", level: 2, text: "Remove Duplicate Lines with JavaScript" },
@@ -914,12 +934,12 @@ const reduceImageSizeArticleContent: ArticleBlock[] = [
   {
     type: "heading",
     level: 2,
-    text: "Can You Reduce Image Size Without Losing Quality?",
+    text: "Start with the dimensions you need",
   },
   {
     type: "paragraph",
     content: [
-      "Yes—up to a point. Lossless compression can reduce file size without changing image data, while carefully chosen lossy compression removes detail that most viewers will not notice. The practical goal is usually to preserve visible quality at the image's intended display size, not to guarantee that every pixel remains identical.",
+      "To reduce image size in KB, resize a copy to its intended display dimensions, then export it in a suitable format. For a photo, try JPEG or WebP and lower quality gradually. Compare the measured file size and inspect fine detail before you replace the original.",
     ],
   },
   {
@@ -943,7 +963,7 @@ const reduceImageSizeArticleContent: ArticleBlock[] = [
     rows: [
       [
         "Resize dimensions",
-        "None at the intended display size",
+        "Fewer pixels and less detail when enlarged",
         "Images larger than their layout",
       ],
       [
@@ -985,7 +1005,7 @@ const reduceImageSizeArticleContent: ArticleBlock[] = [
       ["Start with a high quality setting and compress the copy."],
       ["Compare the result at 100% zoom and at its real display size."],
       [
-        "Lower the quality gradually until the file reaches the target size without visible artifacts.",
+        "If the copy is still too large, try a smaller width or another supported format. Stop if text or fine detail becomes hard to see.",
       ],
     ],
   },
@@ -1034,11 +1054,15 @@ const reduceImageSizeArticleContent: ArticleBlock[] = [
       ["Keep a lossless original outside the website's public assets."],
     ],
   },
-  { type: "heading", level: 2, text: "Reduce Image Size to 100KB" },
+  {
+    type: "heading",
+    level: 2,
+    text: "What happens when you request a 100 KB file?",
+  },
   {
     type: "paragraph",
     content: [
-      "A 100KB target is achievable for many profile photos, thumbnails, and small web images. Resize first—often to approximately 800 to 1,200 pixels on the longest edge, depending on detail—then export as WebP or JPEG. Begin around a high quality level and reduce it in small steps while watching hair, text, gradients, and high-contrast edges for artifacts.",
+      "In one SpiffyTool test, a 1920 × 1080 JPEG started at 125,570 bytes. With a 100 KB limit (102,400 bytes), the output was 56,410 bytes at the same dimensions. The compressor left it below the limit without adding padding.",
     ],
   },
   {
@@ -1052,11 +1076,15 @@ const reduceImageSizeArticleContent: ArticleBlock[] = [
       "A simple portrait may compress cleanly to 100KB, while a detailed landscape at the same dimensions may need more data.",
     ],
   },
-  { type: "heading", level: 2, text: "Reduce Image Size to 200KB" },
+  {
+    type: "heading",
+    level: 2,
+    text: "Why a smaller target can be out of reach",
+  },
   {
     type: "paragraph",
     content: [
-      "A 200KB limit gives more room for larger dimensions or complex detail. It is a practical target for many article images, application uploads, and medium-sized web photos. Use the same resize-first workflow, then adjust compression until the result falls below the limit with a small safety margin.",
+      "With the same JPEG and a 1 KB target, the output was 20,412 bytes and the compressor displayed a target-unreached warning. At a fixed resolution, even the lowest available quality setting may leave too much detail and format overhead to fit the limit.",
     ],
   },
   { type: "heading", level: 2, text: "How to Reduce JPG File Size" },
@@ -1138,9 +1166,9 @@ export const articles: Article[] = [
     id: "article-json-formatting",
     slug: "how-to-format-json-in-vscode",
     title: "How to Format JSON in VS Code: A Complete Beginner's Guide",
-    seoTitle: "How to Format JSON in VS Code: Beginner's Guide",
+    seoTitle: "How to Format JSON in VS Code — Shortcuts and Format on Save",
     excerpt:
-      "Learn how to format JSON in VS Code using Format Document, keyboard shortcuts, format on save, and a free online JSON formatter.",
+      "Learn how to format JSON in VS Code on Windows, Mac, or Linux, enable formatting on save, and spot syntax errors that keep a file from formatting.",
     category: "developer",
     cover: "json",
     featuredImage: "/blog/how-to-format-json-in-vscode.png",
@@ -1152,7 +1180,7 @@ export const articles: Article[] = [
     featured: true,
     relatedToolIds: ["json-formatter"],
     status: "published",
-    updatedAt: "2026-11-26",
+    updatedAt: "2026-12-17",
     tags: [
       "JSON",
       "VS Code",
@@ -1167,7 +1195,8 @@ export const articles: Article[] = [
     slug: "how-many-pages-is-1000-words",
     title: "How Many Pages Is 1000 Words? A Complete Guide",
     excerpt:
-      "Find out how many pages 1,000 words is when single or double spaced, what changes the page count, and how long a 1,000-word essay takes.",
+      "Estimate how many pages 1,000 words will fill with single, 1.5, or double spacing. Compare words per page and adjust for your font and margins.",
+    seoTitle: "How Many Pages Is 1000 Words? Single and Double Spaced",
     category: "writing",
     cover: "count",
     featuredImage: "/blog/how-many-pages-is-1000-words.png",
@@ -1179,7 +1208,7 @@ export const articles: Article[] = [
     featured: false,
     relatedToolIds: ["word-counter"],
     status: "published",
-    updatedAt: "2026-11-25",
+    updatedAt: "2026-12-17",
     tags: [
       "1000 Words",
       "Words to Pages",
@@ -1194,7 +1223,7 @@ export const articles: Article[] = [
     slug: "how-to-create-robots-txt-file",
     title: "How to Create a Robots.txt File for Your Website",
     excerpt:
-      "Learn how to create a robots.txt file, understand its syntax, avoid common SEO mistakes, and publish it in the correct location.",
+      "Learn how to create a robots.txt file with examples for blocking paths and allowing exceptions. Check where it belongs and when a page needs noindex.",
     category: "seo",
     cover: "seo",
     featuredImage: "/blog/how-to-create-robots-txt-file.png",
@@ -1204,9 +1233,9 @@ export const articles: Article[] = [
     publishedAt: "2026-11-24",
     readingMinutes: 8,
     featured: false,
-    relatedToolIds: ["robots-txt-generator"],
+    relatedToolIds: ["meta-tag-generator"],
     status: "published",
-    updatedAt: "2026-11-24",
+    updatedAt: "2026-12-17",
     tags: [
       "Robots.txt",
       "Technical SEO",
@@ -1219,22 +1248,22 @@ export const articles: Article[] = [
   {
     id: "article-reduce-image-size",
     slug: "how-to-reduce-image-size-in-kb",
-    title: "How to Reduce Image Size in KB Without Losing Quality",
-    seoTitle: "Reduce Image Size in KB Without Losing Quality",
+    title: "How to Reduce Image Size in KB",
+    seoTitle: "How to Reduce Image Size in KB — Practical Guide",
     excerpt:
-      "Learn how to compress an image, reduce JPG file size, and reach 100KB or 200KB targets while preserving visible quality.",
+      "Learn how to reduce image size in KB with resizing, format choice, and quality settings. Compare measured results and see why some file-size limits are out of reach.",
     category: "tutorials",
     cover: "slug",
     featuredImage: "/blog/how-to-reduce-image-size-in-kb.png",
     featuredImageAlt:
-      "A large 2.4 MB landscape image compressed into a visually identical 200 KB image",
+      "Landscape thumbnails labeled 2.4 MB and 200 KB beside a compression slider",
     author: "SpiffyTool Editorial",
     publishedAt: "2026-11-22",
     readingMinutes: 8,
     featured: false,
     relatedToolIds: ["image-compressor"],
     status: "published",
-    updatedAt: "2026-11-22",
+    updatedAt: "2026-12-17",
     tags: [
       "Image Compression",
       "Reduce Image Size",
@@ -1249,7 +1278,7 @@ export const articles: Article[] = [
     slug: "how-to-remove-duplicate-lines",
     title: "How to Remove Duplicate Lines From Text Quickly",
     excerpt:
-      "Learn how to remove repeated lines, delete duplicate entries safely, preserve list order, and clean duplicate text efficiently.",
+      "Remove repeated lines while keeping the first copy. Compare exact and normalized matches with examples for plain text, VS Code, Google Sheets, and JavaScript.",
     category: "productivity",
     cover: "workflow",
     featuredImage: "/blog/how-to-remove-duplicate-lines.png",
@@ -1261,7 +1290,7 @@ export const articles: Article[] = [
     featured: false,
     relatedToolIds: ["remove-duplicate-lines"],
     status: "published",
-    updatedAt: "2026-11-23",
+    updatedAt: "2026-12-17",
     tags: [
       "Remove Duplicate Lines",
       "Text Cleanup",

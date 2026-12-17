@@ -254,7 +254,10 @@ export function DuplicateLinesPage() {
               surrounding whitespace trims only comparison keys: retained lines
               keep their original spaces, while internal spaces and tabs remain
               significant. Empty and whitespace-only lines can be filtered
-              independently before grouping.
+              independently before grouping. For a worked example, see how to{" "}
+              <Link href="/blog/how-to-remove-duplicate-lines">
+                remove repeated lines while preserving their order
+              </Link>.
             </p>
             <h3>How Line Sorting Works</h3>
             <p>
