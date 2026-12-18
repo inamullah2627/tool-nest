@@ -353,8 +353,8 @@ export const tools: Tool[] = [
     implementationStatus: "operational",
     featured: true,
     seo: {
-      title: "Matrix Density Calculator – Density & Sparsity",
-      description: "Calculate matrix density, sparsity, and zero and nonzero element counts online in your browser.",
+      title: "Matrix Density Calculator – Calculate Matrix Sparsity",
+      description: "Use this free matrix density calculator to count zero and nonzero elements and see density and sparsity as ratios and percentages.",
     },
   },
   {
