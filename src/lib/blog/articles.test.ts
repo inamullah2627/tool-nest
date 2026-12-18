@@ -5,7 +5,7 @@ import { filterAndSortArticles, paginateArticles } from "./articles";
 
 describe("blog article listing", () => {
   it("keeps draft records and their IDs out of the published catalog", () => {
-    expect(articles).toHaveLength(5);
+    expect(articles).toHaveLength(6);
     const published = JSON.stringify(articles);
     for (const draft of articleDrafts) {
       for (const value of [draft.id, draft.slug, draft.title, draft.excerpt]) {
@@ -47,6 +47,6 @@ describe("blog article listing", () => {
     expect(paginateArticles(articles, 1, 3).items).toHaveLength(3);
     const last = paginateArticles(articles, 99, 3);
     expect(last.currentPage).toBe(2);
-    expect(last.items).toHaveLength(2);
+    expect(last.items).toEqual(articles.slice(3));
   });
 });

@@ -1,3 +1,5 @@
+import { sparseMatrixArticle } from "./sparse-matrix-article";
+
 export const articleCategories = {
   developer: { name: "Developer Guides", color: "#4F46E5" },
   writing: { name: "Text & Writing", color: "#9333EA" },
@@ -43,6 +45,7 @@ export interface Article {
   slug: string;
   title: string;
   seoTitle?: string;
+  omitTitleSuffix?: boolean;
   excerpt: string;
   category: ArticleCategoryId;
   cover: ArticleCover;
@@ -1170,6 +1173,7 @@ const reduceImageSizeArticleContent: ArticleBlock[] = [
 ];
 
 export const articles: Article[] = [
+  sparseMatrixArticle,
   {
     id: "article-json-formatting",
     slug: "how-to-format-json-in-vscode",

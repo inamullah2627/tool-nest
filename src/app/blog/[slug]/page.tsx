@@ -26,7 +26,9 @@ export async function generateMetadata({
   const article = availableArticles.find((item) => item.slug === slug);
   if (!article) return {};
   return {
-    title: article.seoTitle ?? article.title,
+    title: article.omitTitleSuffix && article.seoTitle
+      ? { absolute: article.seoTitle }
+      : article.seoTitle ?? article.title,
     description: article.excerpt,
     alternates: { canonical: `/blog/${article.slug}` },
     robots: { index: siteEnvironment.mode !== "preview", follow: true },

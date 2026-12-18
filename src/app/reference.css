@@ -6682,6 +6682,18 @@ footer .tag {
 .blog-page .blog-article-link:hover {
   color: var(--c);
 }
+.blog-cover-link {
+  display: block;
+}
+.blog-cover-link:focus-visible {
+  outline: 3px solid var(--p);
+  outline-offset: -3px;
+}
+a.blog-coming:hover,
+a.blog-coming:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
 .blog-page .bth {
   display: block;
   width: 100%;
