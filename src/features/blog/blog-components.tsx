@@ -10,18 +10,34 @@ import { getArticleReadingTime } from "@/lib/blog/article-content";
 
 export function ArticleCard({ article }: { article: Article }) {
   const category = articleCategories[article.category];
+  const href = article.content?.length ? `/blog/${article.slug}` : null;
+  const action =
+    article.status === "published" ? "Read article" : "Read sample article";
+  const cover = (
+    <ArticleCoverArt
+      cover={article.cover}
+      color={category.color}
+      label={category.name}
+      imageSrc={article.featuredImage}
+      imageAlt={article.featuredImageAlt}
+    />
+  );
   return (
     <article
       className="post bpost"
       style={{ "--c": category.color } as React.CSSProperties}
     >
-      <ArticleCoverArt
-        cover={article.cover}
-        color={category.color}
-        label={category.name}
-        imageSrc={article.featuredImage}
-        imageAlt={article.featuredImageAlt}
-      />
+      {href ? (
+        <Link
+          className="blog-cover-link"
+          href={href}
+          aria-label={article.title}
+        >
+          {cover}
+        </Link>
+      ) : (
+        cover
+      )}
       <div className="bd">
         <div className="blog-card-labels">
           <span className="cat">{category.name}</span>
@@ -30,8 +46,8 @@ export function ArticleCard({ article }: { article: Article }) {
           </span>
         </div>
         <h3>
-          {article.content ? (
-            <Link className="blog-article-link" href={`/blog/${article.slug}`}>
+          {href ? (
+            <Link className="blog-article-link" href={href}>
               {article.title}
             </Link>
           ) : (
@@ -41,13 +57,17 @@ export function ArticleCard({ article }: { article: Article }) {
         <p className="bex">{article.excerpt}</p>
         <div className="bfoot">
           <ArticleMetadata article={article} />
-          <span className="blog-coming">
-            {article.status === "published"
-              ? "Read article"
-              : article.content
-                ? "Read sample article"
-                : "Article coming soon"}
-          </span>
+          {href ? (
+            <Link
+              className="blog-coming"
+              href={href}
+              aria-label={`${action}: ${article.title}`}
+            >
+              {action}
+            </Link>
+          ) : (
+            <span className="blog-coming">Article coming soon</span>
+          )}
         </div>
       </div>
     </article>
@@ -61,7 +81,11 @@ export function FeaturedArticle({ article }: { article: Article }) {
       className="post bpost fa"
       style={{ "--c": category.color } as React.CSSProperties}
     >
-      <div className="facv">
+      <Link
+        className="facv blog-cover-link"
+        href={`/blog/${article.slug}`}
+        aria-label={article.title}
+      >
         <ArticleCoverArt
           cover={article.cover}
           color={category.color}
@@ -70,7 +94,7 @@ export function FeaturedArticle({ article }: { article: Article }) {
           imageAlt={article.featuredImageAlt}
           preload
         />
-      </div>
+      </Link>
       <div className="bd">
         <div className="top">
           <span className="eyebrow">
