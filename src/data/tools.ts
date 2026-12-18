@@ -341,6 +341,23 @@ export const tools: Tool[] = [
     }),
   ),
   {
+    id: "matrix-density-calculator",
+    slug: "matrix-density-calculator",
+    name: "Matrix Density Calculator",
+    shortDescription: "Calculate matrix density, sparsity and zero and nonzero counts.",
+    category: "calculators",
+    iconKey: "grid",
+    keywords: ["matrix density", "matrix sparsity", "zero elements", "nonzero elements", "matrix calculator"],
+    group: "General Calculators",
+    availability: "catalog",
+    implementationStatus: "operational",
+    featured: true,
+    seo: {
+      title: "Matrix Density Calculator – Density & Sparsity",
+      description: "Calculate matrix density, sparsity, and zero and nonzero element counts online in your browser.",
+    },
+  },
+  {
     id: "date-difference-calculator",
     slug: "date-difference-calculator",
     name: "Date Difference Calculator",
