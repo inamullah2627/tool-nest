@@ -5,7 +5,7 @@ import { filterAndSortArticles, paginateArticles } from "./articles";
 
 describe("blog article listing", () => {
   it("keeps draft records and their IDs out of the published catalog", () => {
-    expect(articles).toHaveLength(7);
+    expect(articles).toHaveLength(8);
     const published = JSON.stringify(articles);
     for (const draft of articleDrafts) {
       for (const value of [draft.id, draft.slug, draft.title, draft.excerpt]) {

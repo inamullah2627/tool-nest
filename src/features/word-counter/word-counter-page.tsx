@@ -385,7 +385,11 @@ export function WordCounterPage() {
               PDF layout. Results may not match Microsoft Word, Google Docs or
               another runtime exactly. For an important limit, use the same
               counter from drafting through submission and review its stated
-              convention.
+              convention. If your instructor uses Google Docs, see{" "}
+              <Link href="/blog/how-to-check-word-count-in-google-docs">
+                how to check word count in Google Docs
+              </Link>{" "}
+              for just the sections that count toward your limit.
             </p>
             <div className="callout">
               <Icon name="shieldCheck" size={20} />
