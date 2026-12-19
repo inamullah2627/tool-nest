@@ -23,7 +23,8 @@ import {
 
 export function ArticleLayout({ article }: { article: Article }) {
   const content = article.content ?? [];
-  const toc = getArticleTableOfContents(content);
+  const headings = getArticleTableOfContents(content);
+  const toc = headings.filter((heading) => heading.level === 2);
   const [activeHeading, setActiveHeading] = useState("");
   const [progress, setProgress] = useState(0);
   const [mobileToc, setMobileToc] = useState(false);
@@ -47,7 +48,7 @@ export function ArticleLayout({ article }: { article: Article }) {
       const distance = Math.max(1, rect.height - window.innerHeight * 0.6);
       setProgress(Math.min(1, Math.max(0, -rect.top / distance)));
       const headings = Array.from(
-        element.querySelectorAll<HTMLElement>("h2[id], h3[id]"),
+        element.querySelectorAll<HTMLElement>("h2[id]"),
       );
       let current = "";
       headings.forEach((heading) => {
@@ -187,7 +188,7 @@ export function ArticleLayout({ article }: { article: Article }) {
                 </div>
               </div>
               <article className="ac" ref={contentRef}>
-                <ArticleContent blocks={content} toc={toc} onMessage={notify} />
+                <ArticleContent blocks={content} toc={headings} onMessage={notify} />
               </article>
               <div className="aft">
                 <div className="article-tags">
@@ -463,7 +464,7 @@ function TableOfContents({
       <b>In This Article</b>
       {items.map((item) => (
         <a
-          className={`${item.level === 3 ? "s3" : ""} ${active === item.id ? "on" : ""}`}
+          className={active === item.id ? "on" : ""}
           aria-current={active === item.id ? "location" : undefined}
           href={`#${item.id}`}
           key={item.id}
