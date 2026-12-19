@@ -190,6 +190,13 @@ export function PdfMergerPage() {
               <li>Select Merge PDFs and wait for the result.</li>
               <li>Preview the merged PDF or download it to your device.</li>
             </ol>
+            <p>
+              On a Mac, you can also{" "}
+              <Link href="/blog/how-to-combine-pdf-files-on-mac">
+                combine PDFs in Preview
+              </Link>{" "}
+              by dragging individual pages into place.
+            </p>
           </div>
         </div>
       </section>

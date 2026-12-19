@@ -1,3 +1,4 @@
+import { combinePdfMacArticle } from "./combine-pdf-mac-article";
 import { sparseMatrixArticle } from "./sparse-matrix-article";
 
 export const articleCategories = {
@@ -1173,6 +1174,7 @@ const reduceImageSizeArticleContent: ArticleBlock[] = [
 ];
 
 export const articles: Article[] = [
+  combinePdfMacArticle,
   sparseMatrixArticle,
   {
     id: "article-json-formatting",
