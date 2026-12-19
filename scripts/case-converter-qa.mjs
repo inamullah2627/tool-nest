@@ -53,7 +53,7 @@ try {
     throw new Error("Case Converter H1 is incorrect");
   if (
     (await page.title()) !==
-    "Free Online Case Converter – Uppercase & Lowercase — SpiffyTool"
+    "Free Online Case Converter – Uppercase & Lowercase | SpiffyTool"
   )
     throw new Error("Case Converter metadata title is incorrect");
   if (

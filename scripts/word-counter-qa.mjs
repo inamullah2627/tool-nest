@@ -23,7 +23,7 @@ check("route responds", response?.status() === 200);
 check(
   "meta title",
   (await page.title()) ===
-    "Free Online Word Counter – Count Words & Characters — SpiffyTool",
+    "Free Online Word Counter – Count Words & Characters | SpiffyTool",
 );
 check(
   "meta description",

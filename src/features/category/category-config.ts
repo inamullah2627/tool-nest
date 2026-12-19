@@ -44,7 +44,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     heading: "Free Online Developer Tools",
     lead: "Format and validate JSON, beautify HTML, or minify CSS directly in your browser. These free developer tools work without an account, so you can open the utility you need and get back to your code.",
     seo: {
-      title: "Free Online Developer Tools – Code Utilities — SpiffyTool",
+      title: "Free Online Developer Tools – Code Utilities | SpiffyTool",
       description:
         "Use free online developer tools to format and validate JSON, beautify HTML and minify CSS. Browser-based code utilities with no signup required.",
     },
@@ -149,7 +149,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     heading: "Free Online Text Tools",
     lead: "Check your word count, fix capitalization, remove repeated lines or clean up copied text. Choose the right utility for your task and work directly in your browser.",
     seo: {
-      title: "Free Online Text Tools – Count, Format & Clean — SpiffyTool",
+      title: "Free Online Text Tools – Count, Format & Clean | SpiffyTool",
       socialTitle: "Free Online Text Tools – Count, Format & Clean",
       description:
         "Count words, convert letter case, remove duplicate lines and clean messy text with free online text tools. No downloads or signup required.",
@@ -298,7 +298,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     heading: "Free Online SEO Tools",
     lead: "Generate search metadata, prepare social sharing tags and create clean URL slugs for your website. Choose the right utility for your publishing task and work directly in your browser.",
     seo: {
-      title: "Free Online SEO Tools – Tags & URL Slugs — SpiffyTool",
+      title: "Free Online SEO Tools – Tags & URL Slugs | SpiffyTool",
       description:
         "Generate meta tags, Open Graph tags and clean URL slugs with free online SEO tools. Prepare website metadata without downloads or signup.",
       socialTitle: "Free Online SEO Tools – Tags & URL Slugs",
@@ -485,7 +485,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     heading: "Free Online Image Tools",
     lead: "Compress image files, adjust pixel dimensions and convert between JPG, PNG and WebP. Get started with Image Compressor, our browser-based tool for all three tasks.",
     seo: {
-      title: "Free Online Image Tools – Compress, Resize & Convert — SpiffyTool",
+      title: "Free Online Image Tools – Compress, Resize & Convert | SpiffyTool",
       description:
         "Compress, resize and convert JPG, PNG and WebP images with SpiffyTool's free online image tools. Process files in your browser without registration.",
       socialTitle: "Free Online Image Tools – Compress, Resize & Convert",
@@ -807,7 +807,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     heading: "Free Online Calculators",
     lead: "Calculate the time between dates, find future or past dates, and count business days with SpiffyTool's browser-based Date Difference Calculator. More everyday calculators are planned.",
     seo: {
-      title: "Free Online Calculators – Date & Business Days — SpiffyTool",
+      title: "Free Online Calculators – Date & Business Days | SpiffyTool",
       description:
         "Explore free online calculators at SpiffyTool. Count days between dates, add or subtract calendar periods, and calculate business days in your browser.",
       socialTitle: "Free Online Calculators – Date & Business Days",

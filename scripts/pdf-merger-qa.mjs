@@ -313,7 +313,7 @@ async function run() {
   });
   assert.equal(
     seo.title,
-    "Free PDF Merger – Combine PDF Files Online — SpiffyTool",
+    "Free PDF Merger – Combine PDF Files Online | SpiffyTool",
   );
   assert.equal(
     seo.description,
