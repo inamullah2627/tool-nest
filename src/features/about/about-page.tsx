@@ -76,7 +76,7 @@ const audiences: Array<[string, IconName, string, string]> = [
     "#9333EA",
     "penline",
     "Writers and Content Creators",
-    "Check a draft?s word count or clean up a copied list.",
+    "Check a draft’s word count or clean up a copied list.",
   ],
   [
     "#059669",
@@ -166,8 +166,19 @@ export function AboutPage() {
   const activeCategories = categories.filter((category) =>
     operationalTools.some((tool) => tool.category === category.id),
   );
-  const plannedTools = tools.filter(
-    (tool) => tool.implementationStatus === "planned",
+  const featuredSlugs: Record<CategoryId, string> = {
+    developer: "json-formatter",
+    text: "word-counter",
+    seo: "meta-tag-generator",
+    image: "image-compressor",
+    pdf: "pdf-merger",
+    calculators: "date-difference-calculator",
+  };
+  const featuredTools = activeCategories.flatMap((category) =>
+    operationalTools.filter(
+      (tool) =>
+        tool.category === category.id && tool.slug === featuredSlugs[category.id],
+    ),
   );
 
   return (
@@ -291,7 +302,7 @@ export function AboutPage() {
                     <div className="about-workflow-tags">
                       {[
                         "Read structured data",
-                        "Check a draft?s length",
+                        "Check a draft’s length",
                         "Prepare search metadata",
                       ].map((item) => (
                         <span className="tag about-dashed-tag" key={item}>
@@ -437,7 +448,7 @@ export function AboutPage() {
                     device.
                   </p>
                   <Link href="/privacy-policy" className="about-text-link">
-                    Read our Privacy Policy draft{" "}
+                    Read our Privacy Policy{" "}
                     <Icon name="arrow" size={16} />
                   </Link>
                 </div>
@@ -460,8 +471,8 @@ export function AboutPage() {
         <section id="about-roadmap" className="about-condensed-section">
           <div className="wrap">
             <SectionHeading
-              eyebrow="ALWAYS IMPROVING"
-              title="What?s Available and What?s Planned"
+              eyebrow="EXPLORE SPIFFYTOOL"
+              title="Tools and Guides"
             />
             <div className="about-roadmap-grid">
               <article className="tc">
@@ -482,15 +493,15 @@ export function AboutPage() {
                 </ul>
               </article>
               <article className="tc">
-                <h3 className="soon">Planned Tools</h3>
+                <h3 className="about-status">Featured Tools</h3>
                 <p className="about-roadmap-summary">
-                  The catalog lists {plannedTools.length} planned tools.
+                  Try one tool from each category.
                 </p>
                 <ul>
-                  {plannedTools.map((tool) => (
+                  {featuredTools.map((tool) => (
                     <li key={tool.slug}>
                       <Icon name="chev" size={16} />
-                      {tool.name}
+                      <Link href={`/tools/${tool.slug}`}>{tool.name}</Link>
                     </li>
                   ))}
                 </ul>
@@ -516,13 +527,13 @@ export function AboutPage() {
               <div>
                 <h2>Contact and Feedback</h2>
                 <p>
-                  The Contact form validates entries in your browser. Message
-                  delivery is currently unavailable.
+                  Use our contact form to ask a question, report a problem, or
+                  suggest a tool.
                 </p>
               </div>
               <div className="about-actions">
                 <Link className="btn" href="/contact">
-                  View the Contact Page
+                  Contact Us
                 </Link>
               </div>
             </div>

@@ -4,7 +4,7 @@ import { siteConfig } from "@/config/site";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildBreadcrumbSchema } from "@/lib/seo/structured-data";
 
-const title = `Online Tools Directory – Browse All Tools — ${siteConfig.name}`;
+const title = `Online Tools Directory – Browse All Tools | ${siteConfig.name}`;
 const description =
   "Browse the SpiffyTool online tools directory. Search and filter developer, text, SEO, image, PDF and calculator tools. Save favorites for quick access.";
 

@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/site";
 import { JsonLd } from "@/components/seo/json-ld";
 
 const title = "Free Online Tools for Everyday Tasks";
-const socialTitle = `${title} — ${siteConfig.name}`;
+const socialTitle = `${title} | ${siteConfig.name}`;
 const description =
   "Use free online tools to format code, edit text, generate SEO tags, compress images, merge PDFs and calculate date differences. No signup required.";
 

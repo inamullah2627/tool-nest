@@ -193,7 +193,7 @@ try {
           0,
         ),
     };
-    assert.equal(home.title, title + " — SpiffyTool");
+    assert.equal(home.title, title + " | SpiffyTool");
     assert.equal(home.rawH1.replace(/\s+/g, " ").trim(), title);
     assert.equal(home.headings.filter(([tag]) => tag === "H1").length, 1);
     assert.deepEqual(

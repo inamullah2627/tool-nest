@@ -48,7 +48,7 @@ try {
   await page.getByRole("switch", { name: "Remove HTML Tags" }).click();
   await page.getByRole("button", { name: "Clean Text", exact: true }).click();
   if (await page.getByLabel("Cleaned text").inputValue() !== "D") throw new Error("Quoted HTML attribute extraction failed");
-  if ((await page.title()) !== "Free Online Text Cleaner – Clean & Format Text — SpiffyTool") throw new Error("Text Cleaner title metadata is incorrect");
+  if ((await page.title()) !== "Free Online Text Cleaner – Clean & Format Text | SpiffyTool") throw new Error("Text Cleaner title metadata is incorrect");
   const relatedNames = await page.locator(".related-heading + .fcg h3").allTextContents();
   if (relatedNames.includes("Lorem Ipsum Generator")) throw new Error("Planned tool appears in related recommendations");
   if (!["Word Counter", "Case Converter", "Remove Duplicate Lines"].every((name) => relatedNames.includes(name))) throw new Error("Operational related tools are incomplete");

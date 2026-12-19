@@ -175,7 +175,7 @@ try {
   await assertAxe(page, "dark completed");
 
   const expectedTitle =
-    "Free Image Compressor – Compress JPG, PNG & WebP — SpiffyTool";
+    "Free Image Compressor – Compress JPG, PNG & WebP | SpiffyTool";
   assert(
     (await page.title()) === expectedTitle,
     `Unexpected title: ${await page.title()}`,

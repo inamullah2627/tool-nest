@@ -419,7 +419,7 @@ export const tools: Tool[] = [
     implementationStatus: "operational",
     featured: true,
     seo: {
-      title: "Free Image Compressor – Compress JPG, PNG & WebP — SpiffyTool",
+      title: "Free Image Compressor – Compress JPG, PNG & WebP | SpiffyTool",
       description:
         "Compress JPG, PNG and WebP images online for free. Adjust quality, target file size, resize images and download up to 20 images privately in your browser.",
     },
