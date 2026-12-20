@@ -1,6 +1,7 @@
 import { combinePdfMacArticle } from "./combine-pdf-mac-article";
 import { googleDocsWordCountArticle } from "./google-docs-word-count-article";
 import { sparseMatrixArticle } from "./sparse-matrix-article";
+import { writingTimeArticle } from "./writing-time-article";
 
 export const articleCategories = {
   developer: { name: "Developer Guides", color: "#4F46E5" },
@@ -1176,6 +1177,7 @@ const reduceImageSizeArticleContent: ArticleBlock[] = [
 
 export const articles: Article[] = [
   googleDocsWordCountArticle,
+  writingTimeArticle,
   combinePdfMacArticle,
   sparseMatrixArticle,
   {

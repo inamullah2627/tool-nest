@@ -374,6 +374,9 @@ export function WordCounterPage() {
               remarks before sharing them. When planning an essay, compare{" "}
               <Link href="/blog/how-many-pages-is-1000-words">
                 page estimates for 1,000 words at different line spacings
+              </Link>. To set a deadline, use your drafting pace to estimate{" "}
+              <Link href="/blog/how-long-does-it-take-to-write-1000-words">
+                how long it will take to write 1,000 words
               </Link>.
             </p>
 
