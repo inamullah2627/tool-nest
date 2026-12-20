@@ -297,8 +297,7 @@ export const tools: Tool[] = [
                     }
                   : slug === "remove-duplicate-lines"
                     ? {
-                        title:
-                          "Remove Duplicate Lines Online",
+                        title: "Remove Duplicate Lines Online",
                         description:
                           "Remove duplicate lines from text online for free. Keep first or last occurrences, ignore case, sort lines and extract unique or repeated entries privately.",
                       }
@@ -344,17 +343,25 @@ export const tools: Tool[] = [
     id: "matrix-density-calculator",
     slug: "matrix-density-calculator",
     name: "Matrix Density Calculator",
-    shortDescription: "Calculate matrix density, sparsity and zero and nonzero counts.",
+    shortDescription:
+      "Calculate matrix density, sparsity and zero and nonzero counts.",
     category: "calculators",
     iconKey: "grid",
-    keywords: ["matrix density", "matrix sparsity", "zero elements", "nonzero elements", "matrix calculator"],
+    keywords: [
+      "matrix density",
+      "matrix sparsity",
+      "zero elements",
+      "nonzero elements",
+      "matrix calculator",
+    ],
     group: "General Calculators",
     availability: "catalog",
     implementationStatus: "operational",
     featured: true,
     seo: {
       title: "Matrix Density Calculator – Calculate Matrix Sparsity",
-      description: "Use this free matrix density calculator to count zero and nonzero elements and see density and sparsity as ratios and percentages.",
+      description:
+        "Use this free matrix density calculator to count zero and nonzero elements and see density and sparsity as ratios and percentages.",
     },
   },
   {
@@ -594,3 +601,7 @@ export const plannedCategoryTools: PlannedTool[] = [
   iconKey,
   group,
 }));
+
+export const liveTools = tools.filter(
+  (tool) => tool.implementationStatus === "operational",
+);

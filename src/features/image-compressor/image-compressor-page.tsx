@@ -385,40 +385,6 @@ export function ImageCompressorPage() {
       </section>
       <section className="tool-section">
         <div className="wrap">
-          <div className="related-heading">
-            <div className="sh">
-              <h2>Related Image Tools</h2>
-            </div>
-            <Link className="btn" href="/tools/category/image">
-              View Image Tools
-            </Link>
-          </div>
-          <div className="fcg">
-            {[
-              "Image Resizer",
-              "Image Cropper",
-              "WebP Converter",
-              "PNG to JPG",
-              "JPG to PNG",
-            ].map((name) => (
-              <article className="tc" key={name}>
-                <div className="top">
-                  <span className="cico">
-                    <Icon name="image" />
-                  </span>
-                  <span className="soon">Coming Soon</span>
-                </div>
-                <h3>{name}</h3>
-                <p>This image tool is planned for a future release.</p>
-                <span className="cat">Image Tools</span>
-                <span className="use unavailable">Coming Soon</span>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="tool-section">
-        <div className="wrap">
           <div className="sh c">
             <JsonLd data={buildFaqPageSchema(faqs)} />
             <h2>Image Compressor FAQs</h2>

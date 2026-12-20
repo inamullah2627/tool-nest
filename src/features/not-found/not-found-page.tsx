@@ -5,12 +5,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { DesignFooter, DesignHeader } from "@/components/design/site-shell";
 import { Icon } from "@/components/design/icon";
-import {
-  categories,
-  categoryMap,
-  plannedCategoryTools,
-  tools,
-} from "@/data/tools";
+import { categories, categoryMap, liveTools as tools } from "@/data/tools";
 import { categoryIcons, ExactToolCard } from "@/features/home/react-home-page";
 
 const recommendedIds = ["json-formatter", "word-counter", "meta-tag-generator"];
@@ -214,7 +209,7 @@ export function NotFoundPage() {
             </div>
             <div className="nfg">
               {categories.map((category) => {
-                const count = [...tools, ...plannedCategoryTools].filter(
+                const count = tools.filter(
                   (tool) => tool.category === category.id,
                 ).length;
                 return (

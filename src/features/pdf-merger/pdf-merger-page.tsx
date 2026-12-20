@@ -2,7 +2,7 @@
 import { Icon } from "@/components/design/icon";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ToolPageLayout } from "@/components/tools/tool-page-layout";
-import { plannedCategoryTools, tools } from "@/data/tools";
+import { tools } from "@/data/tools";
 import { buildFaqPageSchema } from "@/lib/seo/structured-data";
 import { PdfMergerWorkspace } from "./pdf-merger-workspace";
 
@@ -58,15 +58,6 @@ const features = [
   ],
 ] as const;
 
-const planned = plannedCategoryTools.filter(
-  (item) =>
-    item.category === "pdf" &&
-    !tools.some(
-      (entry) =>
-        entry.slug === item.slug &&
-        entry.implementationStatus === "operational",
-    ),
-);
 
 export const pdfMergerFaq = [
   [
@@ -348,40 +339,11 @@ export function PdfMergerPage() {
           </div>
         </div>
       </section>
-      {planned.length > 0 && (
-        <section className="tool-section">
-          <div className="wrap">
-            <div className="related-heading">
-              <div className="sh">
-                <h2>Related PDF Tools</h2>
-              </div>
-              <Link className="btn" href="/tools/category/pdf">
-                View PDF Tools
-              </Link>
-            </div>
-            <div className="pdf-related-grid">
-              {planned.map((item) => (
-                <article className="tc" key={item.id}>
-                  <div className="top">
-                    <span className="cico">
-                      <Icon name="file" />
-                    </span>
-                    <span className="soon">Coming Soon</span>
-                  </div>
-                  <h3>{item.name}</h3>
-                  <p>{item.shortDescription}</p>
-                  <span className="cat">{item.group}</span>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
       <section className="tool-cta">
         <div className="wrap">
           <div className="cta">
             <h2>Explore SpiffyTool</h2>
-            <p>Find the PDF Merger and see which PDF utilities are planned.</p>
+            <p>Combine PDF files in your browser or explore more tools.</p>
             <Link className="btn w" href="/tools/category/pdf">
               Explore PDF Tools
             </Link>

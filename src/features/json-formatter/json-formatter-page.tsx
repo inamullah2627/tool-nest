@@ -113,7 +113,7 @@ export function JsonFormatterPage() {
       tool={tool}
       icon="braces"
       heading="JSON Formatter & Validator"
-      description="Format, beautify, validate and minify JSON online with our free JSON formatter. Customize indentation, sort keys and explore nested data in an interactive tree view. All JSON processing takes place directly in your browser."
+      description="Paste your JSON to make it easier to read and spot mistakes. To protect your data, the formatter rejects repeated keys in the same object and whole numbers too large to store safely. Put long IDs in quotes to keep every digit."
     >
       <JsonWorkspace />
       <section className="tool-section">

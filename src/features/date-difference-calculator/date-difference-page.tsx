@@ -168,14 +168,6 @@ const features: Array<[IconName, string, string]> = [
     "Calculate in browser memory, then copy either the result or its structured summary.",
   ],
 ];
-const planned = [
-  "Age Calculator",
-  "Percentage Calculator",
-  "Loan Calculator",
-  "Discount Calculator",
-  "BMI Calculator",
-];
-
 const faqs = [
   [
     "What is a date difference calculator?",
@@ -506,40 +498,6 @@ export function DateDifferenceCalculatorPage() {
               arithmetic reaches a shorter month, the result clamps to that
               month’s final valid day.
             </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="tool-section">
-        <div className="wrap">
-          <div className="related-heading">
-            <div className="sh">
-              <h2>Related Online Tools</h2>
-            </div>
-            <Link className="btn" href="/tools/category/calculators">
-              View All Calculators
-            </Link>
-          </div>
-          <p className="examples-note">
-            The calculator directory is the current published destination for
-            related tools. The specialized calculators below are planned and are
-            not available as working routes.
-          </p>
-          <div className="fcg">
-            {planned.map((name) => (
-              <article className="tc" key={name}>
-                <div className="top">
-                  <span className="cico">
-                    <Icon name="calc" />
-                  </span>
-                  <span className="soon">Coming Soon</span>
-                </div>
-                <h3>{name}</h3>
-                <p>Additional calculator planned for a future release.</p>
-                <span className="cat">Calculators</span>
-                <span className="use unavailable">Coming Soon</span>
-              </article>
-            ))}
           </div>
         </div>
       </section>

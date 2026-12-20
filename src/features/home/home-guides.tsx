@@ -3,11 +3,8 @@ import Link from "next/link";
 import { Icon } from "@/components/design/icon";
 import { articleCategories, articles } from "@/data/articles";
 
-const guideSlugs = [
-  "how-to-format-json-in-vscode",
-  "how-to-reduce-image-size-in-kb",
-  "how-to-remove-duplicate-lines",
-];
+import { getArticleReadingTime } from "@/lib/blog/article-content";
+import { filterAndSortArticles } from "@/lib/blog/articles";
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
@@ -15,14 +12,12 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 });
 
 export function HomeGuides() {
-  const guides = guideSlugs.flatMap((slug) =>
+  const guides = filterAndSortArticles(
     articles.filter(
-      (article) =>
-        article.slug === slug &&
-        article.status === "published" &&
-        article.content?.length,
+      (article) => article.status === "published" && article.content?.length,
     ),
-  );
+    { search: "", category: "all", sort: "newest" },
+  ).slice(0, 3);
 
   return (
     <section id="blog">
@@ -57,7 +52,7 @@ export function HomeGuides() {
                 <div className="bd">
                   <div className="meta">
                     <b>{category.name}</b>
-                    <span>{article.readingMinutes} min read</span>
+                    <span>{getArticleReadingTime(article)} min read</span>
                     <time dateTime={article.publishedAt}>
                       {dateFormatter.format(new Date(article.publishedAt))}
                     </time>

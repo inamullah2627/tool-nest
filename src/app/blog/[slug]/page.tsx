@@ -84,7 +84,7 @@ export default async function ArticleRoute({
     datePublished: article.publishedAt,
     dateModified: article.updatedAt ?? article.publishedAt,
     author: {
-      "@type": "Organization",
+      "@type": "Person",
       name: article.author,
       url: `${baseUrl}/about`,
     },

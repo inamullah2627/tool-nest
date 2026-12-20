@@ -12,7 +12,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { categories, tools } from "@/data/tools";
+import { categories, liveTools } from "@/data/tools";
 import { BrandLogo } from "./brand-logo";
 import { Icon } from "./icon";
 
@@ -196,13 +196,8 @@ export function DesignHeader() {
                 </span>
                 <p>{category.description}</p>
                 <span className="l">
-                  {tools
-                    .filter(
-                      (tool) =>
-                        tool.category === category.id &&
-                        (pathname !== "/" ||
-                          tool.implementationStatus === "operational"),
-                    )
+                  {liveTools
+                    .filter((tool) => tool.category === category.id)
                     .slice(0, 3)
                     .map((tool) => (
                       <span key={tool.id}>{tool.name}</span>

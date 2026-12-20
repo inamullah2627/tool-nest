@@ -10,7 +10,7 @@ import { DesignFooter, DesignHeader } from "@/components/design/site-shell";
 import { Icon, type IconName } from "@/components/design/icon";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildFaqPageSchema } from "@/lib/seo/structured-data";
-import { tools } from "@/data/tools";
+import { liveTools as tools } from "@/data/tools";
 import {
   inquiryLabels,
   inquiryTypes,

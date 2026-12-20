@@ -28,7 +28,7 @@ export const combinePdfMacArticle: Article = {
   featuredImage: "/blog/how-to-combine-pdf-files-on-mac.webp",
   featuredImageAlt:
     "Dragging a PDF into the thumbnail sidebar in Preview to combine PDF files on Mac",
-  author: "SpiffyTool Editorial",
+  author: "Inam Ullah",
   publishedAt: "2026-12-20",
   readingMinutes: 4,
   featured: false,

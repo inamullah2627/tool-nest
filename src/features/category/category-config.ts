@@ -52,7 +52,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     comingSoon: false,
     groups: ["Formatter", "Minifier", "Encoder & Decoder"],
     exploreText:
-      "Browse the developer toolkit by task or search by tool name. Coming Soon cards show which utilities are still planned.",
+      "Browse the developer toolkit by task or search by tool name.",
     preview: "code",
     featuresHeading: "What You Can Do With These Tools",
     featuresText:
@@ -120,7 +120,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     faqs: [
       [
         "What developer tools are available on SpiffyTool?",
-        "You can format and validate JSON, beautify HTML, and minify CSS. The directory marks planned utilities as Coming Soon.",
+        "You can format and validate JSON, beautify HTML, and minify CSS.",
       ],
       [
         "Are SpiffyTool developer tools free to use?",
@@ -163,7 +163,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       "Text Generators",
     ],
     exploreText:
-      "Find the right tool to count, format or clean your text. A placeholder text generator is coming soon.",
+      "Find the right tool to count, format or clean your text.",
     cardDescriptions: {
       "word-counter":
         "Count words, characters, sentences and paragraphs, and estimate reading time.",
@@ -258,10 +258,6 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
           ],
         ],
       ],
-      [
-        "Prepare Placeholder Text for Design Projects",
-        "Placeholder text helps designers evaluate layouts before final content is ready. A Lorem Ipsum Generator is planned for SpiffyTool and will appear in this category when it becomes available.",
-      ],
     ],
     callout:
       "Review the output before using it, especially when your original formatting or line order matters.",
@@ -282,10 +278,6 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       [
         "Do SpiffyTool text tools process text in the browser?",
         "Yes. The four available text utilities perform their text processing directly in your browser.",
-      ],
-      [
-        "Is the Lorem Ipsum Generator available?",
-        "Not yet. It is a planned addition to the Text Tools category and is currently marked as coming soon.",
       ],
     ],
     ctaHeading: "Find More Tools for Your Next Task",
@@ -423,7 +415,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
             "Keyword frequency can help you identify repeated words in your content, but it does not determine content quality or guarantee higher rankings.",
           ],
           [
-            "The dedicated Keyword Density Checker is planned for SpiffyTool. In the meantime, the ",
+            "The meantime, the ",
             { href: "/tools/word-counter", label: "Word Counter" },
             " provides basic single-word frequency statistics.",
           ],
@@ -471,8 +463,8 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Yes. Review the generated metadata and add it to the appropriate HTML head or SEO settings on your website. Generated URL slugs should be applied through your website's URL or slug settings.",
       ],
       [
-        "Are Keyword Density Checker and Robots.txt Generator available?",
-        "Robots.txt Generator is available now. Keyword Density Checker is coming soon.",
+        "How can I check word frequency?",
+        "Paste your text into Word Counter to see how often each word appears.",
       ],
     ],
     ctaHeading: "Find More Tools for Your Website",
@@ -495,7 +487,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     groups: ["Compression"],
     exploreHeading: "Explore Image Tools",
     exploreText:
-      "Choose Image Compressor to reduce file size, change image dimensions or export images in another supported format. Additional standalone image utilities are planned.",
+      "Choose Image Compressor to reduce file size, change image dimensions or export images in another supported format.",
     cardDescriptions: {
       "image-compressor":
         "Compress file size, resize pixel dimensions and convert JPG (JPEG), PNG and WebP images. Adjust quality or target KB for JPG/WebP, set width and height, and process up to 20 images in a batch.",
@@ -651,7 +643,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     heading: "Free Online PDF Tools",
     lead: "Working with several PDF documents shouldn't require complicated software. SpiffyTool offers a free, browser-based PDF Merger that lets you combine files, choose the pages you need, and arrange documents before downloading a single PDF.",
     leadDetail:
-      "PDF Merger is currently available, with more PDF utilities planned for future releases.",
+      "PDF Merger is currently available.",
     browserLabel: "Browser-Based Processing",
     seo: {
       title: "Free Online PDF Tools – Merge PDFs | SpiffyTool",
@@ -735,7 +727,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
             "A page organizer focuses on arranging pages within a document. PDF compression, on the other hand, aims to reduce file size. Choosing the right utility depends on what you want your final document to look like.",
           ],
           [
-            "PDF Merger is currently available on SpiffyTool. Dedicated splitting, compression, conversion, and page organization tools are planned.",
+            "PDF Merger is currently available on SpiffyTool.",
           ],
         ],
       ],
@@ -790,7 +782,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       ],
       [
         "Which PDF tools are currently available?",
-        "PDF Merger is currently available. PDF Splitter, PDF Compressor, PDF to JPG, JPG to PDF, and PDF Page Organizer are planned for future releases.",
+        "PDF Merger is currently available.",
       ],
       [
         "Are there any PDF file size limits?",
@@ -805,7 +797,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     slug: "calculators",
     label: "EVERYDAY CALCULATION TOOLKIT",
     heading: "Free Online Calculators",
-    lead: "Calculate the time between dates, find future or past dates, and count business days with SpiffyTool's browser-based Date Difference Calculator. More everyday calculators are planned.",
+    lead: "Calculate the time between dates, find future or past dates, and count business days with SpiffyTool's browser-based Date Difference Calculator.",
     seo: {
       title: "Free Online Calculators – Date & Business Days | SpiffyTool",
       description:
@@ -822,7 +814,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     ],
     exploreHeading: "Explore Calculator Tools",
     exploreText:
-      "Choose Date Difference Calculator to measure calendar intervals, calculate future or past dates, or count working days. Additional calculators will become available as they are released.",
+      "Choose Date Difference Calculator to measure calendar intervals, calculate future or past dates, or count working days.",
     searchPlaceholder: "Search calculators...",
     cardDescriptions: {
       "date-difference-calculator":
@@ -872,7 +864,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     ],
     educationHeading: "Choose the Right Calculator for Your Task",
     educationIntro:
-      "Online calculators can simplify everyday tasks that would otherwise require manual calculations. SpiffyTool currently focuses on calendar-based calculations through its Date Difference Calculator, with additional calculator tools planned for future releases.",
+      "Online calculators can simplify everyday tasks that would otherwise require manual calculations. Use Date Difference Calculator for calendar intervals or Matrix Density Calculator for the percentage of nonzero entries.",
     education: [
       [
         "Calculate the Number of Days Between Two Dates",
@@ -951,7 +943,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       ],
       [
         "Which calculators are currently available on SpiffyTool?",
-        "Date Difference Calculator is currently available. It includes three modes for measuring date differences, adding or subtracting calendar periods, and counting business days. Additional calculators are planned.",
+        "Matrix Density Calculator measures how many entries are nonzero. Date Difference Calculator includes three modes for measuring date differences, adding or subtracting calendar periods, and counting business days.",
       ],
       [
         "How do I calculate the number of days between two dates?",

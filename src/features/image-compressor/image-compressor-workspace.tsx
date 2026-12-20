@@ -271,9 +271,14 @@ export function ImageCompressorWorkspace() {
             header.error ?? "Animated PNG and WebP images are not supported.",
           );
         const dimensions = await inspectImageDimensions(file, header.format);
-        if (dimensions && (dimensions.width * dimensions.height > MAX_IMAGE_PIXELS ||
-          Math.max(dimensions.width, dimensions.height) > MAX_IMAGE_SIDE))
-          throw new Error("Image exceeds the 50 megapixel or 16,384 px safety limit.");
+        if (
+          dimensions &&
+          (dimensions.width * dimensions.height > MAX_IMAGE_PIXELS ||
+            Math.max(dimensions.width, dimensions.height) > MAX_IMAGE_SIDE)
+        )
+          throw new Error(
+            "Image exceeds the 50 megapixel or 16,384 px safety limit.",
+          );
         if (operation !== operationRef.current) break;
         const decoded = await decode(file);
         const unsafe =
@@ -1181,180 +1186,157 @@ export function ImageCompressorWorkspace() {
                 </div>
               </div>
             </ImageWorkspacePanel>
-            <ImageWorkspacePanel
-              title="Compression Statistics"
-              action={
-                <span
-                  className={`image-panel-tag ${selected ? "" : "is-draft"}`}
-                >
-                  {selected?.result && !stale
-                    ? "Actual result"
-                    : selected
-                      ? "Pending"
-                      : "Illustrative"}
-                </span>
-              }
-            >
-              <ImageStatGrid
-                items={[
-                  [
-                    "Original Size",
-                    selected ? formatBytes(selected.file.size) : "2.40 MB",
-                  ],
-                  [
-                    "Compressed Size",
-                    selected?.result && !stale
-                      ? formatBytes(selected.result.blob.size)
-                      : selected
-                        ? "—"
-                        : "720 KB",
-                  ],
-                  [
-                    "Output Dimensions",
-                    selected?.result && !stale
-                      ? `${selected.result.width}×${selected.result.height}`
-                      : selected
-                        ? "—"
-                        : "1920×1080",
-                  ],
-                  [
-                    "Space Saved",
-                    selected?.result && !stale
-                      ? formatBytes(
-                          selected.file.size - selected.result.blob.size,
-                        )
-                      : selected
-                        ? "—"
-                        : "1.68 MB",
-                    selectedReduction >= 0 ? "good" : "warn",
-                  ],
-                  [
-                    "Size Reduction",
-                    selected?.result && !stale
-                      ? `${selectedReduction.toFixed(1)}%`
-                      : selected
-                        ? "—"
-                        : "70%",
-                    selectedReduction >= 0 ? "good" : "warn",
-                  ],
-                ]}
-              />
-              <div className="image-size-bars">
-                <div>
-                  <span>Original</span>
-                  <i>
-                    <b style={{ width: "100%" }} />
-                  </i>
-                  <em>
-                    {selected ? formatBytes(selected.file.size) : "2.40 MB"}
-                  </em>
-                </div>
-                <div>
-                  <span>Compressed</span>
-                  <i>
-                    <b
-                      style={{
-                        width:
-                          selected?.result && !stale
-                            ? `${Math.min(100, (selected.result.blob.size / Math.max(selected.file.size, selected.result.blob.size)) * 100)}%`
-                            : selected
-                              ? "0%"
-                              : "29%",
-                      }}
-                    />
-                  </i>
-                  <em>
-                    {selected?.result && !stale
-                      ? formatBytes(selected.result.blob.size)
-                      : selected
-                        ? "—"
-                        : "720 KB"}
-                  </em>
-                </div>
-              </div>
-              {!selected && (
-                <p className="image-result-note">
-                  Illustrative example only, not a result from your images. Real
-                  values appear after compression.
-                </p>
-              )}
-              {selected && !selected.result && !stale && (
-                <div className="image-result-placeholder">
-                  <Icon name="info" size={24} />
-                  <b>No results yet</b>
-                  <span>Select Compress Image to see real file sizes.</span>
-                </div>
-              )}
-              {selected && stale && (
-                <div className="image-result-placeholder">
-                  <Icon name="alert" size={24} />
-                  <b>Results are outdated</b>
-                  <span>
-                    Settings changed. Select Compress Images to update the
-                    result.
+            {selected && (
+              <ImageWorkspacePanel
+                title="Compression Statistics"
+                action={
+                  <span className="image-panel-tag">
+                    {selected?.result && !stale ? "Actual result" : "Pending"}
                   </span>
+                }
+              >
+                <ImageStatGrid
+                  items={[
+                    ["Original Size", formatBytes(selected.file.size)],
+                    [
+                      "Compressed Size",
+                      selected?.result && !stale
+                        ? formatBytes(selected.result.blob.size)
+                        : "—",
+                    ],
+                    [
+                      "Output Dimensions",
+                      selected?.result && !stale
+                        ? `${selected.result.width}×${selected.result.height}`
+                        : "—",
+                    ],
+                    [
+                      "Space Saved",
+                      selected?.result && !stale
+                        ? formatBytes(
+                            selected.file.size - selected.result.blob.size,
+                          )
+                        : "—",
+                      selectedReduction >= 0 ? "good" : "warn",
+                    ],
+                    [
+                      "Size Reduction",
+                      selected?.result && !stale
+                        ? `${selectedReduction.toFixed(1)}%`
+                        : "—",
+                      selectedReduction >= 0 ? "good" : "warn",
+                    ],
+                  ]}
+                />
+                <div className="image-size-bars">
+                  <div>
+                    <span>Original</span>
+                    <i>
+                      <b style={{ width: "100%" }} />
+                    </i>
+                    <em>{formatBytes(selected.file.size)}</em>
+                  </div>
+                  <div>
+                    <span>Compressed</span>
+                    <i>
+                      <b
+                        style={{
+                          width:
+                            selected?.result && !stale
+                              ? `${Math.min(100, (selected.result.blob.size / Math.max(selected.file.size, selected.result.blob.size)) * 100)}%`
+                              : "0%",
+                        }}
+                      />
+                    </i>
+                    <em>
+                      {selected?.result && !stale
+                        ? formatBytes(selected.result.blob.size)
+                        : "—"}
+                    </em>
+                  </div>
                 </div>
-              )}
-              {selected?.result?.retainedOriginal && !stale && (
-                <p className="image-result-note">
-                  <Icon name="info" size={15} /> Already optimized: the encoded
-                  file was larger, so the original was retained unchanged.
-                </p>
-              )}
-              {selected?.result &&
-                !stale &&
-                !selected.result.retainedOriginal &&
-                selected.result.blob.size < selected.file.size && (
-                  <p className="image-result-note is-success">
-                    <Icon name="check" size={15} />
-                    Compression reduced this image by{" "}
-                    {formatBytes(
-                      selected.file.size - selected.result.blob.size,
-                    )}{" "}
-                    ({selectedReduction.toFixed(1)}%).
-                  </p>
+
+                {selected && !selected.result && !stale && (
+                  <div className="image-result-placeholder">
+                    <Icon name="info" size={24} />
+                    <b>No results yet</b>
+                    <span>Select Compress Image to see real file sizes.</span>
+                  </div>
                 )}
-              {selected?.result &&
-                !stale &&
-                selected.result.format !== selected.format && (
+                {selected && stale && (
+                  <div className="image-result-placeholder">
+                    <Icon name="alert" size={24} />
+                    <b>Results are outdated</b>
+                    <span>
+                      Settings changed. Select Compress Images to update the
+                      result.
+                    </span>
+                  </div>
+                )}
+                {selected?.result?.retainedOriginal && !stale && (
                   <p className="image-result-note">
-                    <Icon name="info" size={15} />
-                    Converted from {selected.format.toUpperCase()} to{" "}
-                    {selected.result.format.toUpperCase()}.
+                    <Icon name="info" size={15} /> Already optimized: the
+                    encoded file was larger, so the original was retained
+                    unchanged.
                   </p>
                 )}
-              {selected?.result &&
-                !stale &&
-                !selected.result.retainedOriginal && (
-                  <p className="image-result-note">
-                    <Icon name="info" size={15} />
-                    Browser re-encoding generally does not retain original EXIF,
-                    GPS or embedded color-profile metadata.
+                {selected?.result &&
+                  !stale &&
+                  !selected.result.retainedOriginal &&
+                  selected.result.blob.size < selected.file.size && (
+                    <p className="image-result-note is-success">
+                      <Icon name="check" size={15} />
+                      Compression reduced this image by{" "}
+                      {formatBytes(
+                        selected.file.size - selected.result.blob.size,
+                      )}{" "}
+                      ({selectedReduction.toFixed(1)}%).
+                    </p>
+                  )}
+                {selected?.result &&
+                  !stale &&
+                  selected.result.format !== selected.format && (
+                    <p className="image-result-note">
+                      <Icon name="info" size={15} />
+                      Converted from {selected.format.toUpperCase()} to{" "}
+                      {selected.result.format.toUpperCase()}.
+                    </p>
+                  )}
+                {selected?.result &&
+                  !stale &&
+                  !selected.result.retainedOriginal && (
+                    <p className="image-result-note">
+                      <Icon name="info" size={15} />
+                      Browser re-encoding generally does not retain original
+                      EXIF, GPS or embedded color-profile metadata.
+                    </p>
+                  )}
+                {selected?.result &&
+                  !selected.result.targetReached &&
+                  !stale && (
+                    <p className="image-result-note">
+                      The target size could not be reached at the safe minimum
+                      quality. The actual output is shown above; reducing
+                      dimensions or changing format may help.
+                    </p>
+                  )}
+                {completed.length > 1 && (
+                  <p className="image-batch-total">
+                    Batch: {formatBytes(totals.original)} →{" "}
+                    {formatBytes(totals.output)} ({totals.percent.toFixed(1)}%
+                    weighted reduction)
                   </p>
                 )}
-              {selected?.result && !selected.result.targetReached && !stale && (
-                <p className="image-result-note">
-                  The target size could not be reached at the safe minimum
-                  quality. The actual output is shown above; reducing dimensions
-                  or changing format may help.
-                </p>
-              )}
-              {completed.length > 1 && (
-                <p className="image-batch-total">
-                  Batch: {formatBytes(totals.original)} →{" "}
-                  {formatBytes(totals.output)} ({totals.percent.toFixed(1)}%
-                  weighted reduction)
-                </p>
-              )}
-              {selected?.status === "error" && (
-                <button className="btn" onClick={() => compress(selected.id)}>
-                  Retry
-                </button>
-              )}
-              {selected?.error && (
-                <p className="image-error">{selected.error}</p>
-              )}
-            </ImageWorkspacePanel>
+                {selected?.status === "error" && (
+                  <button className="btn" onClick={() => compress(selected.id)}>
+                    Retry
+                  </button>
+                )}
+                {selected?.error && (
+                  <p className="image-error">{selected.error}</p>
+                )}
+              </ImageWorkspacePanel>
+            )}
             {items.length > 1 && (
               <ImageWorkspacePanel title="Batch Summary">
                 <ImageStatGrid
