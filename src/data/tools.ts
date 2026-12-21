@@ -432,6 +432,23 @@ export const tools: Tool[] = [
     },
   },
   {
+    id: "jpg-to-pdf",
+    slug: "jpg-to-pdf",
+    name: "JPG to PDF",
+    shortDescription: "Combine JPG and JPEG images into one PDF, reorder pages and adjust print settings.",
+    category: "pdf",
+    iconKey: "FileText",
+    keywords: ["jpg to pdf", "jpg to pdf converter", "convert jpg to pdf", "convert jpg to pdf free", "jpg to pdf free", "jpg to pdf online", "image to pdf", "image to pdf converter", "jpg to pdf merge", "combine images into pdf", "how to convert jpg to pdf", "jpeg to pdf"],
+    group: "Conversion",
+    availability: "catalog",
+    implementationStatus: "operational",
+    featured: false,
+    seo: {
+      title: "JPG to PDF – Convert JPG to PDF Online Free | SpiffyTool",
+      description: "Convert JPG and JPEG images to a PDF online for free. Combine multiple images, reorder pages, adjust PDF settings, and download your file in the browser.",
+    },
+  },
+  {
     id: "pdf-merger",
     slug: "pdf-merger",
     name: "PDF Merger",
@@ -536,14 +553,7 @@ export const plannedCategoryTools: PlannedTool[] = [
     "Image",
     "Conversion",
   ],
-  [
-    "jpg-to-pdf",
-    "JPG to PDF",
-    "pdf",
-    "Convert JPG images into a PDF document.",
-    "FileText",
-    "Conversion",
-  ],
+
   [
     "pdf-page-organizer",
     "PDF Page Organizer",

@@ -18,7 +18,7 @@ export function defineToolRoute(slug: string, ToolPage: ComponentType) {
     if (!tool) return {};
     return {
       title:
-        slug === "image-compressor"
+        slug === "image-compressor" || slug === "jpg-to-pdf"
           ? { absolute: tool.seo.title }
           : tool.seo.title,
       description: tool.seo.description,

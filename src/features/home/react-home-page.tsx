@@ -81,6 +81,7 @@ const faqs = [
 ] as const;
 
 const detailedToolIcons: Partial<Record<Tool["iconKey"], IconName>> = {
+  Layers: "layers",
   Braces: "braces",
   CodeXml: "html",
   Minimize2: "min",
@@ -102,10 +103,12 @@ export function ExactToolCard({
   tool,
   detailedIcon = false,
   contextualLinkName = false,
+  showGroup = false,
 }: {
   tool: Tool;
   detailedIcon?: boolean;
   contextualLinkName?: boolean;
+  showGroup?: boolean;
 }) {
   const { favorites, toggleFavorite } = usePreferences();
   const category = categoryMap[tool.category];
@@ -148,7 +151,7 @@ export function ExactToolCard({
         )}
       </h3>
       <p>{tool.shortDescription}</p>
-      <span className="cat">{category.shortName} Tools</span>
+      <span className="cat">{showGroup && tool.group ? tool.group : category.shortName + " Tools"}</span>
       {tool.implementationStatus === "operational" ? (
         <Link
           className="use"

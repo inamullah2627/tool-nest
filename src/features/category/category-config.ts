@@ -643,7 +643,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     heading: "Free Online PDF Tools",
     lead: "Working with several PDF documents shouldn't require complicated software. SpiffyTool offers a free, browser-based PDF Merger that lets you combine files, choose the pages you need, and arrange documents before downloading a single PDF.",
     leadDetail:
-      "PDF Merger is currently available.",
+      "PDF Merger and JPG to PDF are currently available.",
     browserLabel: "Browser-Based Processing",
     seo: {
       title: "Free Online PDF Tools – Merge PDFs | SpiffyTool",
@@ -652,7 +652,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     },
     button: "Browse PDF Tools",
     comingSoon: false,
-    groups: ["PDF Management"],
+    groups: ["PDF Management", "Conversion"],
     preview: "pdf",
     exploreHeading: "Explore PDF Tools",
     exploreText:
@@ -727,7 +727,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
             "A page organizer focuses on arranging pages within a document. PDF compression, on the other hand, aims to reduce file size. Choosing the right utility depends on what you want your final document to look like.",
           ],
           [
-            "PDF Merger is currently available on SpiffyTool.",
+            "For photos and scans, use the ", { href: "/tools/jpg-to-pdf", label: "JPG to PDF converter" }, ".",
           ],
         ],
       ],
@@ -782,7 +782,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       ],
       [
         "Which PDF tools are currently available?",
-        "PDF Merger is currently available.",
+        "PDF Merger and JPG to PDF are currently available.",
       ],
       [
         "Are there any PDF file size limits?",

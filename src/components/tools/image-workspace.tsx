@@ -5,12 +5,14 @@ import { Icon } from "@/components/design/icon";
 
 export function ImageDropZone({
   active,
+  jpegOnly = false,
   disabled,
   compact = false,
   count = 0,
   onFiles,
 }: {
   active: boolean;
+  jpegOnly?: boolean;
   disabled?: boolean;
   compact?: boolean;
   count?: number;
@@ -27,7 +29,11 @@ export function ImageDropZone({
     >
       <input
         type="file"
-        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+        accept={
+          jpegOnly
+            ? "image/jpeg,.jpg,.jpeg"
+            : "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+        }
         multiple
         disabled={disabled}
         onChange={(event) => {
@@ -53,7 +59,7 @@ export function ImageDropZone({
           <strong>Drag &amp; Drop Your Images Here</strong>
           <span>
             Choose images from your device or drag and drop them here to start
-            compressing.
+            {jpegOnly ? "building your PDF" : "compressing"}.
           </span>
           <span className="btn primary">
             <Icon name="image" size={16} />
@@ -62,8 +68,12 @@ export function ImageDropZone({
           <div className="image-format-chips">
             <i>JPG</i>
             <i>JPEG</i>
-            <i>PNG</i>
-            <i>WebP</i>
+            {!jpegOnly && (
+              <>
+                <i>PNG</i>
+                <i>WebP</i>
+              </>
+            )}
           </div>
           <small>
             Up to 20 images per batch, 20 MB per image. Your images stay on your

@@ -1,3 +1,5 @@
+import { liveTools } from "../../data/tools";
+import { articles } from "../../data/articles";
 import { describe, expect, it } from "vitest";
 import { isAnalyticsEligible } from "../../config/analytics";
 import {
@@ -97,11 +99,17 @@ describe("analytics event contract", () => {
     ])
       expect(resolvePage(catalog, path)).toBeUndefined();
     expect(Object.values(catalog).filter(({ toolId }) => toolId)).toHaveLength(
-      14,
+      liveTools.length,
     );
     expect(
       Object.keys(catalog).filter((path) => path.startsWith("/blog/")),
-    ).toHaveLength(5);
+    ).toHaveLength(
+      articles.filter((a) => a.status === "published" && a.content?.length)
+        .length,
+    );
+    expect(resolvePage(catalog, "/tools/jpg-to-pdf")?.toolId).toBe(
+      "jpg-to-pdf",
+    );
   });
 
   it("allows known source origins without raw referrer components", () => {
