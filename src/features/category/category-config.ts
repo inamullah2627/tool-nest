@@ -643,7 +643,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     heading: "Free Online PDF Tools",
     lead: "Working with several PDF documents shouldn't require complicated software. SpiffyTool offers a free, browser-based PDF Merger that lets you combine files, choose the pages you need, and arrange documents before downloading a single PDF.",
     leadDetail:
-      "PDF Merger and JPG to PDF are currently available.",
+      "PDF Merger, JPG to PDF and PDF to JPG are currently available.",
     browserLabel: "Browser-Based Processing",
     seo: {
       title: "Free Online PDF Tools – Merge PDFs | SpiffyTool",
@@ -735,7 +735,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Understand PDF and Image Conversion",
         [
           [
-            "Converting a PDF to JPG turns document pages into images. Converting JPG images to PDF combines images into a document that is easier to distribute or print.",
+            "Use ", { href: "/tools/pdf-to-jpg", label: "PDF to JPG" }, " to save selected pages as images. JPG to PDF combines photos into a document for sharing or printing.",
           ],
           [
             "These conversion workflows are different from merging existing PDFs. If you need to resize or compress standalone images, explore our ",
@@ -782,7 +782,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       ],
       [
         "Which PDF tools are currently available?",
-        "PDF Merger and JPG to PDF are currently available.",
+        "PDF Merger, JPG to PDF and PDF to JPG are currently available.",
       ],
       [
         "Are there any PDF file size limits?",

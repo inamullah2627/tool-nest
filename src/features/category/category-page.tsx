@@ -1,5 +1,6 @@
 "use client";
 
+import { FaqSection } from "@/components/shared/faq-section";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { DesignFooter, DesignHeader } from "@/components/design/site-shell";
@@ -89,7 +90,6 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
   const [group, setGroup] = useState("all");
   const [sort, setSort] = useState("recommended");
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [openFaq, setOpenFaq] = useState(0);
   const source: CategoryTool[] = tools.filter((tool) => tool.category === slug);
   const cardDescription = (tool: CategoryTool) =>
     config.cardDescriptions?.[tool.slug] ?? tool.shortDescription;
@@ -445,23 +445,7 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
               <JsonLd data={buildFaqPageSchema(config.faqs)} />
               <h2>{config.faqHeading}</h2>
             </div>
-            <div className="faq">
-              {config.faqs.map(([question, answer], index) => (
-                <div
-                  className={`qi ${openFaq === index ? "open" : ""}`}
-                  key={question}
-                >
-                  <button
-                    aria-expanded={openFaq === index}
-                    onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
-                  >
-                    {question}
-                    <Icon name="plus" size={20} />
-                  </button>
-                  <p className="qa">{answer}</p>
-                </div>
-              ))}
-            </div>
+            <FaqSection items={config.faqs} />
           </div>
         </section>
         <section className="category-cta">

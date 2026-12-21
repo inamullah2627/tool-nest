@@ -33,19 +33,27 @@ export function PdfWorkspacePanel({
 export function PdfDropZone({
   onFiles,
   compact = false,
+  single = false,
   disabled = false,
   inputRef,
 }: {
   onFiles: (files: File[]) => void;
   compact?: boolean;
+  single?: boolean;
   disabled?: boolean;
   inputRef?: Ref<HTMLInputElement>;
 }) {
   const description = useId();
   const limits = (
     <p id={description} className="pdf-upload-limits">
-      PDF only. Add 2–20 files, up to 25 MiB and 1,000 pages each. The batch
-      limit is 100 MiB and 3,000 pages.
+      {single ? (
+        "One PDF up to 50 MiB and 200 pages."
+      ) : (
+        <>
+          PDF only. Add 2–20 files, up to 25 MiB and 1,000 pages each. The batch
+          limit is 100 MiB and 3,000 pages.
+        </>
+      )}
     </p>
   );
   const accept = (event: DragEvent<HTMLDivElement>) => {
@@ -70,20 +78,30 @@ export function PdfDropZone({
       ) : (
         <div className="pdf-drop-info">
           <Icon name="file" size={30} />
-          <span>Select PDF documents from your device.</span>
+          <span>
+            {single
+              ? "Choose a PDF from your device."
+              : "Select PDF documents from your device."}
+          </span>
           {limits}
         </div>
       )}
       <div className="pdf-drop-action">
-        {!compact && <strong>Drag &amp; Drop Your PDF Files Here</strong>}
+        {!compact && (
+          <strong>
+            {single
+              ? "Drag and drop your PDF here"
+              : "Drag & Drop Your PDF Files Here"}
+          </strong>
+        )}
         <label className="btn primary">
           <Icon name="plus" size={16} />
-          Select PDF Files
+          {single ? "Browse PDF" : "Select PDF Files"}
           <input
             ref={inputRef}
             type="file"
             accept="application/pdf,.pdf"
-            multiple
+            multiple={!single}
             disabled={disabled}
             aria-describedby={description}
             onChange={(event) => {

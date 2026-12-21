@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { FaqSection } from "@/components/shared/faq-section";
 import type { CSSProperties, Dispatch, FormEvent, SetStateAction } from "react";
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -146,7 +147,6 @@ export function ContactPage() {
   const [token, setToken] = useState("");
   const [widgetVersion, setWidgetVersion] = useState(0);
   const inFlight = useRef(false);
-  const [openFaq, setOpenFaq] = useState(0);
   const formCard = useRef<HTMLDivElement>(null);
   const firstField = useRef<HTMLInputElement>(null);
 
@@ -515,27 +515,7 @@ export function ContactPage() {
               <JsonLd data={buildFaqPageSchema(faqs)} />
               <h2>Frequently Asked Questions</h2>
             </div>
-            <div className="faq">
-              {faqs.map(([question, answer], index) => (
-                <div
-                  className={`qi ${openFaq === index ? "open" : ""}`}
-                  key={question}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={openFaq === index}
-                    aria-controls={`contact-faq-${index}`}
-                    onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
-                  >
-                    {question}
-                    <Icon name="plus" size={20} />
-                  </button>
-                  <p className="qa" id={`contact-faq-${index}`}>
-                    {answer}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <FaqSection items={faqs} idPrefix="contact-faq" />
           </div>
         </section>
 

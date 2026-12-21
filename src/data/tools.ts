@@ -432,6 +432,23 @@ export const tools: Tool[] = [
     },
   },
   {
+    id: "pdf-to-jpg",
+    slug: "pdf-to-jpg",
+    name: "PDF to JPG",
+    shortDescription: "Convert PDF pages into JPG images.",
+    category: "pdf",
+    iconKey: "Image",
+    keywords: ["pdf to jpg", "pdf to jpeg", "pdf to image", "convert pdf to jpg", "pdf to jpg converter", "save pdf pages as images", "pdf to jpg online free"],
+    group: "Conversion",
+    availability: "catalog",
+    implementationStatus: "operational",
+    featured: false,
+    seo: {
+      title: "PDF to JPG – Convert PDF to JPG Online Free | SpiffyTool",
+      description: "Convert PDF to JPG online for free. Preview and select pages, adjust resolution and JPEG quality, then download individual images or a ZIP in your browser.",
+    },
+  },
+  {
     id: "jpg-to-pdf",
     slug: "jpg-to-pdf",
     name: "JPG to PDF",
@@ -545,14 +562,7 @@ export const plannedCategoryTools: PlannedTool[] = [
     "Minimize2",
     "Compression",
   ],
-  [
-    "pdf-to-jpg",
-    "PDF to JPG",
-    "pdf",
-    "Convert PDF pages into images.",
-    "Image",
-    "Conversion",
-  ],
+
 
   [
     "pdf-page-organizer",

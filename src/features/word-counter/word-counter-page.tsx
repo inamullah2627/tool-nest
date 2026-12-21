@@ -1,7 +1,7 @@
 "use client";
 
+import { FaqSection } from "@/components/shared/faq-section";
 import Link from "next/link";
-import { useState } from "react";
 import { Icon, type IconName } from "@/components/design/icon";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ScrollableTable } from "@/components/tools/scrollable-table";
@@ -133,7 +133,6 @@ const faqs = [
 ] as const;
 
 export function WordCounterPage() {
-  const [openFaq, setOpenFaq] = useState(0);
   const related = tools.filter(
     (item) =>
       item.category === "text" &&
@@ -431,26 +430,7 @@ export function WordCounterPage() {
             <JsonLd data={buildFaqPageSchema(faqs)} />
             <h2>Word Counter FAQs</h2>
           </div>
-          <div className="faq">
-            {faqs.map(([question, answer], index) => (
-              <div
-                className={`qi ${openFaq === index ? "open" : ""}`}
-                key={question}
-              >
-                <button
-                  aria-expanded={openFaq === index}
-                  aria-controls={`word-counter-faq-${index}`}
-                  onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
-                >
-                  {question}
-                  <Icon name="plus" size={20} />
-                </button>
-                <p className="qa" id={`word-counter-faq-${index}`}>
-                  {answer}
-                </p>
-              </div>
-            ))}
-          </div>
+          <FaqSection items={faqs} idPrefix="word-counter-faq" />
         </div>
       </section>
 

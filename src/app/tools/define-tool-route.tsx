@@ -17,10 +17,9 @@ export function defineToolRoute(slug: string, ToolPage: ComponentType) {
   function generateMetadata(): Metadata {
     if (!tool) return {};
     return {
-      title:
-        slug === "image-compressor" || slug === "jpg-to-pdf"
-          ? { absolute: tool.seo.title }
-          : tool.seo.title,
+      title: tool.seo.title.endsWith(" | SpiffyTool")
+        ? { absolute: tool.seo.title }
+        : tool.seo.title,
       description: tool.seo.description,
       alternates: { canonical: `/tools/${tool.slug}` },
       openGraph: {

@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import { FaqSection } from "@/components/shared/faq-section";
 import { Icon } from "@/components/design/icon";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ToolPageLayout } from "@/components/tools/tool-page-layout";
@@ -326,17 +327,7 @@ export function PdfMergerPage() {
           <div className="sh c">
             <h2>Frequently Asked Questions</h2>
           </div>
-          <div className="faq pdf-faq">
-            {pdfMergerFaq.map(([question, answer], index) => (
-              <details className="qi" key={question} open={index === 0}>
-                <summary>
-                  {question}
-                  <Icon name="plus" size={20} />
-                </summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
+          <FaqSection items={pdfMergerFaq} variant="pdf" />
         </div>
       </section>
       <section className="tool-cta">

@@ -1,8 +1,7 @@
 "use client";
 
+import { FaqSection } from "@/components/shared/faq-section";
 import Link from "next/link";
-import { useState } from "react";
-import { Icon } from "@/components/design/icon";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ToolPageLayout } from "@/components/tools/tool-page-layout";
 import { tools } from "@/data/tools";
@@ -144,7 +143,6 @@ const faqs = [
 ] as const;
 
 export function UrlSlugGeneratorPage() {
-  const [openFaq, setOpenFaq] = useState(0);
   const related = relatedSlugs
     .map((slug) => tools.find((item) => item.slug === slug))
     .filter(
@@ -388,23 +386,7 @@ export function UrlSlugGeneratorPage() {
             <JsonLd data={buildFaqPageSchema(faqs)} />
             <h2>URL Slug Generator FAQs</h2>
           </div>
-          <div className="faq">
-            {faqs.map(([question, answer], index) => (
-              <div
-                className={`qi ${openFaq === index ? "open" : ""}`}
-                key={question}
-              >
-                <button
-                  aria-expanded={openFaq === index}
-                  onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
-                >
-                  {question}
-                  <Icon name="plus" size={20} />
-                </button>
-                <p className="qa">{answer}</p>
-              </div>
-            ))}
-          </div>
+          <FaqSection items={faqs} />
         </div>
       </section>
       <section className="tool-cta">

@@ -1,5 +1,6 @@
 "use client";
 
+import { FaqSection } from "@/components/shared/faq-section";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -81,6 +82,7 @@ const faqs = [
 ] as const;
 
 const detailedToolIcons: Partial<Record<Tool["iconKey"], IconName>> = {
+  Image: "image",
   Layers: "layers",
   Braces: "braces",
   CodeXml: "html",
@@ -273,7 +275,6 @@ export function ReactHomePage({ guides }: { guides: ReactNode }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | CategoryId>("all");
-  const [openFaq, setOpenFaq] = useState(0);
   const searchRef = useRef<HTMLInputElement>(null);
   const shown =
     filter === "all"
@@ -600,26 +601,7 @@ export function ReactHomePage({ guides }: { guides: ReactNode }) {
               <JsonLd data={buildFaqPageSchema(faqs)} />
               <h2>Frequently Asked Questions</h2>
             </div>
-            <div className="faq">
-              {faqs.map(([question, answer], index) => (
-                <div
-                  className={`qi ${openFaq === index ? "open" : ""}`}
-                  key={question}
-                >
-                  <button
-                    aria-expanded={openFaq === index}
-                    aria-controls={`home-faq-answer-${index}`}
-                    onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
-                  >
-                    {question}
-                    <Icon name="plus" size={20} />
-                  </button>
-                  <p className="qa" id={`home-faq-answer-${index}`}>
-                    {answer}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <FaqSection items={faqs} idPrefix="home-faq-answer" />
           </div>
         </section>
         <section style={{ padding: 0 }}>

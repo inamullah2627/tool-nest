@@ -1,7 +1,7 @@
 "use client";
 
+import { FaqSection } from "@/components/shared/faq-section";
 import Link from "next/link";
-import { useState } from "react";
 import { Icon, type IconName } from "@/components/design/icon";
 import { ToolPageLayout } from "@/components/tools/tool-page-layout";
 import { tools } from "@/data/tools";
@@ -147,7 +147,6 @@ const mistakes = [
   ],
 ] as const;
 export function RobotsGeneratorPage() {
-  const [openFaq, setOpenFaq] = useState(0);
   const relatedIds = [
     "meta-tag-generator",
     "url-slug-generator",
@@ -311,23 +310,7 @@ export function RobotsGeneratorPage() {
             <JsonLd data={buildFaqPageSchema(faqs)} />
             <h2>Robots.txt Generator FAQs</h2>
           </div>
-          <div className="faq">
-            {faqs.map(([question, answer], index) => (
-              <div
-                className={`qi ${openFaq === index ? "open" : ""}`}
-                key={question}
-              >
-                <button
-                  aria-expanded={openFaq === index}
-                  onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
-                >
-                  {question}
-                  <Icon name="plus" size={20} />
-                </button>
-                <p className="qa">{answer}</p>
-              </div>
-            ))}
-          </div>
+          <FaqSection items={faqs} />
         </div>
       </section>
       <section className="tool-cta">

@@ -1,10 +1,11 @@
 ﻿import Link from "next/link";
+import { FaqSection } from "@/components/shared/faq-section";
 import { Icon } from "@/components/design/icon";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ToolPageLayout } from "@/components/tools/tool-page-layout";
-import { liveTools, plannedCategoryTools, tools } from "@/data/tools";
+import { tools } from "@/data/tools";
 import { buildFaqPageSchema } from "@/lib/seo/structured-data";
-import { ExactToolCard } from "@/features/home/react-home-page";
+import { RelatedPdfTools } from "@/components/tools/related-pdf-tools";
 import { Workspace } from "./workspace";
 
 const tool = tools.find((t) => t.slug === "jpg-to-pdf")!;
@@ -72,12 +73,6 @@ const faq = [
     "Add up to 20 images per PDF, up to 20 MB each. Each image must be 50 megapixels or smaller, with neither side longer than 16,384 pixels. If memory runs low, try a smaller batch.",
   ],
 ] as const;
-const related = ["pdf-to-jpg", "pdf-merger", "pdf-compressor", "pdf-splitter"];
-const plannedIcons = {
-  Image: "image",
-  Minimize2: "min",
-  Scissors: "scissors",
-} as const;
 export function JpgToPdfPage() {
   return (
     <ToolPageLayout
@@ -246,68 +241,15 @@ export function JpgToPdfPage() {
           </div>
         </div>
       </section>
-      <section className="tool-section">
-        <div className="wrap">
-          <div className="sh jpg-related-heading">
-            <h2>Related PDF Tools</h2>
-            <Link className="btn" href="/tools/category/pdf">
-              View All PDF Tools
-            </Link>
-          </div>
-          <div className="tg jpg-related-grid">
-            {related.map((slug) => {
-              const live = liveTools.find((item) => item.slug === slug);
-              if (live)
-                return (
-                  <ExactToolCard
-                    key={slug}
-                    tool={live}
-                    detailedIcon
-                    contextualLinkName
-                    showGroup
-                  />
-                );
-              const planned = plannedCategoryTools.find(
-                (item) => item.slug === slug,
-              );
-              if (!planned) return null;
-              const icon =
-                plannedIcons[planned.iconKey as keyof typeof plannedIcons] ??
-                "file";
-              return (
-                <article className="tc" key={slug}>
-                  <div className="top">
-                    <span className="cico">
-                      <Icon name={icon} />
-                    </span>
-                    <span className="soon">Coming Soon</span>
-                  </div>
-                  <h3>{planned.name}</h3>
-                  <p>{planned.shortDescription}</p>
-                  <span className="cat">{planned.group}</span>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <RelatedPdfTools converter="pdf-to-jpg" />
+
       <section className="tool-section">
         <div className="wrap">
           <JsonLd data={buildFaqPageSchema(faq)} />
           <div className="sh c">
             <h2>JPG to PDF FAQs</h2>
           </div>
-          <div className="faq pdf-faq">
-            {faq.map(([q, a]) => (
-              <details className="qi" key={q}>
-                <summary>
-                  {q}
-                  <Icon name="plus" size={20} />
-                </summary>
-                <p>{a}</p>
-              </details>
-            ))}
-          </div>
+          <FaqSection items={faq} variant="pdf" />
         </div>
       </section>
       <section className="tool-cta">

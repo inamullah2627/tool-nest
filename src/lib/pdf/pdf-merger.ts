@@ -26,10 +26,10 @@ export interface PdfMetadata {
   keywords?: string;
 }
 
-export function validatePdfFile(file: Pick<File, "name" | "size">) {
+export function validatePdfFile(file: Pick<File, "name" | "size">, maxBytes = MAX_PDF_FILE_BYTES) {
   if (!file.size) return "The file is empty.";
-  if (file.size > MAX_PDF_FILE_BYTES)
-    return "Each PDF must be 25 MiB or smaller.";
+  if (file.size > maxBytes)
+    return `Each PDF must be ${maxBytes / 1048576} MiB or smaller.`;
   if (!/\.pdf$/i.test(file.name)) return "Choose a PDF file.";
 }
 
