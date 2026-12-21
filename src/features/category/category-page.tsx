@@ -1,16 +1,12 @@
 "use client";
 
+import { FaqSection } from "@/components/shared/faq-section";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { DesignFooter, DesignHeader } from "@/components/design/site-shell";
 import { Icon, type IconName } from "@/components/design/icon";
 import { usePreferences } from "@/components/providers/app-providers";
-import {
-  categories,
-  categoryMap,
-  plannedCategoryTools,
-  tools,
-} from "@/data/tools";
+import { categories, categoryMap, liveTools as tools } from "@/data/tools";
 import type { Tool } from "@/types/tool";
 import { categoryConfigs } from "./category-config";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -94,10 +90,7 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
   const [group, setGroup] = useState("all");
   const [sort, setSort] = useState("recommended");
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [openFaq, setOpenFaq] = useState(0);
-  const source: CategoryTool[] = config.comingSoon
-    ? plannedCategoryTools.filter((tool) => tool.category === slug)
-    : tools.filter((tool) => tool.category === slug);
+  const source: CategoryTool[] = tools.filter((tool) => tool.category === slug);
   const cardDescription = (tool: CategoryTool) =>
     config.cardDescriptions?.[tool.slug] ?? tool.shortDescription;
   const available = config.comingSoon ? 0 : source.filter(isOperational).length;
@@ -270,7 +263,12 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
                 role="group"
                 aria-label="Filter by tool type"
               >
-                {["all", ...config.groups].map((item) => (
+                {[
+                  "all",
+                  ...config.groups.filter((group) =>
+                    source.some((tool) => tool.group === group),
+                  ),
+                ].map((item) => (
                   <button
                     key={item}
                     type="button"
@@ -447,23 +445,7 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
               <JsonLd data={buildFaqPageSchema(config.faqs)} />
               <h2>{config.faqHeading}</h2>
             </div>
-            <div className="faq">
-              {config.faqs.map(([question, answer], index) => (
-                <div
-                  className={`qi ${openFaq === index ? "open" : ""}`}
-                  key={question}
-                >
-                  <button
-                    aria-expanded={openFaq === index}
-                    onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
-                  >
-                    {question}
-                    <Icon name="plus" size={20} />
-                  </button>
-                  <p className="qa">{answer}</p>
-                </div>
-              ))}
-            </div>
+            <FaqSection items={config.faqs} />
           </div>
         </section>
         <section className="category-cta">

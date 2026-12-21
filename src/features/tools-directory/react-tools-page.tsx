@@ -1,5 +1,6 @@
 "use client";
 
+import { FaqSection } from "@/components/shared/faq-section";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -106,7 +107,6 @@ export function ReactToolsPage() {
   const [sort, setSort] = useState("rec");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [openFaq, setOpenFaq] = useState(0);
   const [announcement, setAnnouncement] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLHeadingElement>(null);
@@ -602,23 +602,7 @@ export function ReactToolsPage() {
               <JsonLd data={buildFaqPageSchema(faqs)} />
               <h2>Frequently Asked Questions</h2>
             </div>
-            <div className="faq">
-              {faqs.map(([question, answer], index) => (
-                <div
-                  className={`qi ${openFaq === index ? "open" : ""}`}
-                  key={question}
-                >
-                  <button
-                    aria-expanded={openFaq === index}
-                    onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
-                  >
-                    {question}
-                    <Icon name="plus" size={20} />
-                  </button>
-                  <p className="qa">{answer}</p>
-                </div>
-              ))}
-            </div>
+            <FaqSection items={faqs} />
           </div>
         </section>
         <section style={{ padding: 0 }}>

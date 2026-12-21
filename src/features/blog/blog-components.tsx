@@ -113,13 +113,13 @@ export function FeaturedArticle({ article }: { article: Article }) {
         <p className="bex">{article.excerpt}</p>
         <div className="au">
           <span className="av" aria-hidden="true">
-            TN
+            IU
           </span>
           <div>
             <b>{article.author}</b>
             <small>
               {article.status === "published"
-                ? "Editorial team"
+                ? "Author"
                 : "Unpublished sample article"}
             </small>
           </div>

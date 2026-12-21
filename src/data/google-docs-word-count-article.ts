@@ -23,10 +23,10 @@ export const googleDocsWordCountArticle: Article = {
   featuredImage: "/blog/how-to-check-word-count-in-google-docs.webp",
   featuredImageAlt:
     "Google Docs word count showing 482 words beside a highlighted passage",
-  author: "SpiffyTool Editorial",
+  author: "Inam Ullah",
   publishedAt: "2026-12-20",
   readingMinutes: 3,
-  featured: false,
+  featured: true,
   relatedToolIds: ["word-counter"],
   status: "published",
   tags: ["Google Docs", "Word count", "Writing"],

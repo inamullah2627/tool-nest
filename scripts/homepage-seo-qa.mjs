@@ -307,12 +307,14 @@ try {
         );
         assert.deepEqual(
           await page
-            .locator(`#mega a[href="/tools/category/${category.id}"] .l > span`)
-            .allTextContents(),
+            .locator(`#mega a.t[href="/tools/category/${category.id}"] ~ .l > a`)
+            .evaluateAll((links) =>
+              links.map((link) => [link.textContent, link.getAttribute("href")]),
+            ),
           operational
             .filter((tool) => tool.category === category.id)
             .slice(0, 3)
-            .map((tool) => tool.name),
+            .map((tool) => [tool.name, `/tools/${tool.slug}`]),
         );
         counts[category.id] = label;
       }

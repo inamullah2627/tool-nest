@@ -12,7 +12,7 @@ import {
   type ArticleBlock,
   type ArticleInline,
 } from "@/data/articles";
-import { categoryMap, tools } from "@/data/tools";
+import { categoryMap, liveTools as tools } from "@/data/tools";
 import { ExactToolCard } from "@/features/home/react-home-page";
 import { getArticleTableOfContents } from "@/lib/blog/article-content";
 import {
@@ -136,13 +136,13 @@ export function ArticleLayout({ article }: { article: Article }) {
             <div className="adm">
               <div className="au">
                 <span className="av" aria-hidden="true">
-                  TN
+                  IU
                 </span>
                 <div>
                   <b>{article.author}</b>
                   <small>
                     {article.status === "published"
-                      ? "Editorial team"
+                      ? "Author"
                       : "Sample author"}
                   </small>
                 </div>
@@ -188,7 +188,11 @@ export function ArticleLayout({ article }: { article: Article }) {
                 </div>
               </div>
               <article className="ac" ref={contentRef}>
-                <ArticleContent blocks={content} toc={headings} onMessage={notify} />
+                <ArticleContent
+                  blocks={content}
+                  toc={headings}
+                  onMessage={notify}
+                />
               </article>
               <div className="aft">
                 <div className="article-tags">
@@ -200,14 +204,13 @@ export function ArticleLayout({ article }: { article: Article }) {
                 </div>
                 <div className="acd">
                   <span className="av" aria-hidden="true">
-                    TN
+                    IU
                   </span>
                   <div>
                     <b>{article.author}</b>
                     <p>
-                      The SpiffyTool Editorial Team prepares practical guides
-                      about browser-based tools, development workflows, and
-                      everyday productivity.
+                      Inam Ullah writes practical guides about browser-based
+                      tools, development workflows, and everyday productivity.
                     </p>
                   </div>
                 </div>

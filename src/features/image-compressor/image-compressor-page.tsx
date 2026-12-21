@@ -1,7 +1,7 @@
 "use client";
 
+import { FaqSection } from "@/components/shared/faq-section";
 import Link from "next/link";
-import { useState } from "react";
 import { Icon, type IconName } from "@/components/design/icon";
 import { ToolPageLayout } from "@/components/tools/tool-page-layout";
 import { tools } from "@/data/tools";
@@ -110,7 +110,6 @@ const faqs = [
 ] as const;
 
 export function ImageCompressorPage() {
-  const [openFaq, setOpenFaq] = useState(0);
   return (
     <ToolPageLayout
       tool={tool}
@@ -385,61 +384,11 @@ export function ImageCompressorPage() {
       </section>
       <section className="tool-section">
         <div className="wrap">
-          <div className="related-heading">
-            <div className="sh">
-              <h2>Related Image Tools</h2>
-            </div>
-            <Link className="btn" href="/tools/category/image">
-              View Image Tools
-            </Link>
-          </div>
-          <div className="fcg">
-            {[
-              "Image Resizer",
-              "Image Cropper",
-              "WebP Converter",
-              "PNG to JPG",
-              "JPG to PNG",
-            ].map((name) => (
-              <article className="tc" key={name}>
-                <div className="top">
-                  <span className="cico">
-                    <Icon name="image" />
-                  </span>
-                  <span className="soon">Coming Soon</span>
-                </div>
-                <h3>{name}</h3>
-                <p>This image tool is planned for a future release.</p>
-                <span className="cat">Image Tools</span>
-                <span className="use unavailable">Coming Soon</span>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="tool-section">
-        <div className="wrap">
           <div className="sh c">
             <JsonLd data={buildFaqPageSchema(faqs)} />
             <h2>Image Compressor FAQs</h2>
           </div>
-          <div className="faq">
-            {faqs.map(([question, answer], index) => (
-              <div
-                className={`qi ${openFaq === index ? "open" : ""}`}
-                key={question}
-              >
-                <button
-                  aria-expanded={openFaq === index}
-                  onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
-                >
-                  {question}
-                  <Icon name="plus" size={20} />
-                </button>
-                <p className="qa">{answer}</p>
-              </div>
-            ))}
-          </div>
+          <FaqSection items={faqs} />
         </div>
       </section>
       <section className="tool-cta">

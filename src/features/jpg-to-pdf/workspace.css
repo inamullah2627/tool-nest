@@ -1,0 +1,238 @@
+﻿.jpg-workspace.pdf-workspace {
+  grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+  align-items: stretch;
+  gap: 0;
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  background: var(--card);
+  overflow: hidden;
+  isolation: isolate;
+}
+.jpg-workspace .pdf-panel {
+  padding: 0;
+  min-width: 0;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.jpg-workspace .pdf-panel > header {
+  position: static;
+  z-index: auto;
+  height: auto;
+  min-height: 0;
+  padding: 20px 20px 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+.jpg-workspace .pdf-panel-body {
+  padding: 14px 20px 20px;
+  overflow-wrap: anywhere;
+}
+.jpg-workspace aside {
+  min-width: 0;
+  border-left: 1px solid var(--bd);
+}
+.jpg-workspace .pdf-config-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 20px;
+}
+.jpg-workspace .pdf-config-card > label:last-child {
+  margin-bottom: 0;
+}
+.jpg-workspace .jpg-convert {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  border-top: 1px solid var(--bd);
+}
+.jpg-workspace .jpg-convert h2 {
+  margin: 0;
+}
+.jpg-workspace .jpg-convert .btn,
+.jpg-orientation .btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 8px;
+}
+.jpg-workspace button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.jpg-orientation {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.jpg-orientation > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--bg);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  padding: 3px;
+}
+.jpg-orientation .btn {
+  min-height: 36px;
+  font-size: 13px;
+  padding: 6px;
+  border-color: transparent;
+  background: transparent;
+}
+.jpg-orientation .btn[aria-pressed="true"] {
+  background: var(--card);
+  border-color: var(--bd);
+  color: var(--p);
+  box-shadow: var(--shadow-sm);
+}
+.jpg-workspace .image-drop-zone:focus-within {
+  outline: 2px solid var(--p);
+  outline-offset: 2px;
+}
+.jpg-workspace .pdf-doc-list:not(:empty),
+.jpg-workspace .pdf-errors,
+.jpg-workspace .pdf-hint {
+  margin-top: 14px;
+}
+.jpg-row {
+  display: grid;
+  grid-template-columns: 26px 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--bd);
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  cursor: grab;
+}
+.jpg-row img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+.jpg-row .pdf-doc-main > span {
+  margin-bottom: 0;
+}
+.jpg-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+@media (max-width: 1050px) {
+  .jpg-row {
+    grid-template-columns: 26px 56px minmax(0, 1fr);
+  }
+  .jpg-actions {
+    grid-column: 1/-1;
+    justify-content: center;
+  }
+}
+@media (max-width: 860px) {
+  .jpg-workspace.pdf-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jpg-workspace aside {
+    border-left: 0;
+    border-top: 1px solid var(--bd);
+  }
+}
+@media (max-width: 480px) {
+  .jpg-workspace .pdf-panel-body,
+  .jpg-workspace .pdf-config-card {
+    padding: 14px;
+  }
+  .jpg-workspace .pdf-panel > header {
+    padding: 16px 14px 0;
+  }
+  .jpg-actions .btn.sm {
+    padding: 6px;
+  }
+  .jpg-row {
+    padding: 8px;
+    gap: 7px;
+  }
+}
+
+.jpg-workspace .pdf-doc-list:empty {
+  display: none;
+}
+.jpg-workspace .pdf-panel > header .btn {
+  flex-shrink: 0;
+}
+.jpg-workspace .pdf-errors {
+  margin-bottom: 14px;
+}
+.sh.jpg-related-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  max-width: none;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+.jpg-related-heading h2 {
+  margin: 0;
+}
+.jpg-related-heading .btn {
+  white-space: nowrap;
+  justify-content: center;
+}
+.jpg-related-grid .tc {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .sh.jpg-related-heading {
+    margin-bottom: 24px;
+    gap: 12px;
+  }
+  .jpg-related-heading h2 {
+    font-size: clamp(22px, 5vw, 28px);
+  }
+  .jpg-related-heading .btn {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+}
+.jpg-workspace .pdf-panel > header {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.jpg-workspace .pdf-doc-list:not(:empty) {
+  margin-bottom: 14px;
+}
+.jpg-row .pdf-doc-index {
+  display: grid;
+}
+.jpg-workspace .pdf-panel > header h2,
+.jpg-workspace .pdf-config-card h2 {
+  font-weight: 700;
+}
+@media (max-width: 400px) {
+  .jpg-workspace .pdf-panel > header h2 {
+    font-size: 15px;
+    gap: 5px;
+  }
+  .jpg-related-heading .btn {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  .sh.jpg-related-heading {
+    gap: 8px;
+  }
+  .sh.jpg-related-heading h2 {
+    font-size: 20px;
+  }
+}

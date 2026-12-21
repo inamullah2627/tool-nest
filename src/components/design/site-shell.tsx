@@ -12,7 +12,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { categories, tools } from "@/data/tools";
+import { categories, liveTools } from "@/data/tools";
 import { BrandLogo } from "./brand-logo";
 import { Icon } from "./icon";
 
@@ -180,35 +180,38 @@ export function DesignHeader() {
             onMouseLeave={closeOnMouseLeave}
           >
             {categories.map((category) => (
-              <Link
+              <div
                 key={category.id}
-                href={`/tools/category/${category.id}`}
                 className="mi"
                 style={{ "--c": category.color } as React.CSSProperties}
-                onClick={() => setMega(false)}
               >
-                <span className="t">
+                <Link
+                  className="t"
+                  href={`/tools/category/${category.id}`}
+                  onClick={() => setMega(false)}
+                >
                   <span className="cico">
                     <Icon name={categoryIcon[category.id]} />
                   </span>
                   {category.name}
                   {!category.active && <span className="soon">Soon</span>}
-                </span>
+                </Link>
                 <p>{category.description}</p>
                 <span className="l">
-                  {tools
-                    .filter(
-                      (tool) =>
-                        tool.category === category.id &&
-                        (pathname !== "/" ||
-                          tool.implementationStatus === "operational"),
-                    )
+                  {liveTools
+                    .filter((tool) => tool.category === category.id)
                     .slice(0, 3)
                     .map((tool) => (
-                      <span key={tool.id}>{tool.name}</span>
+                      <Link
+                        key={tool.id}
+                        href={`/tools/${tool.slug}`}
+                        onClick={() => setMega(false)}
+                      >
+                        {tool.name}
+                      </Link>
                     ))}
                 </span>
-              </Link>
+              </div>
             ))}
           </div>
         </div>

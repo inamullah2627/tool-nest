@@ -297,8 +297,7 @@ export const tools: Tool[] = [
                     }
                   : slug === "remove-duplicate-lines"
                     ? {
-                        title:
-                          "Remove Duplicate Lines Online",
+                        title: "Remove Duplicate Lines Online",
                         description:
                           "Remove duplicate lines from text online for free. Keep first or last occurrences, ignore case, sort lines and extract unique or repeated entries privately.",
                       }
@@ -344,17 +343,25 @@ export const tools: Tool[] = [
     id: "matrix-density-calculator",
     slug: "matrix-density-calculator",
     name: "Matrix Density Calculator",
-    shortDescription: "Calculate matrix density, sparsity and zero and nonzero counts.",
+    shortDescription:
+      "Calculate matrix density, sparsity and zero and nonzero counts.",
     category: "calculators",
     iconKey: "grid",
-    keywords: ["matrix density", "matrix sparsity", "zero elements", "nonzero elements", "matrix calculator"],
+    keywords: [
+      "matrix density",
+      "matrix sparsity",
+      "zero elements",
+      "nonzero elements",
+      "matrix calculator",
+    ],
     group: "General Calculators",
     availability: "catalog",
     implementationStatus: "operational",
     featured: true,
     seo: {
       title: "Matrix Density Calculator – Calculate Matrix Sparsity",
-      description: "Use this free matrix density calculator to count zero and nonzero elements and see density and sparsity as ratios and percentages.",
+      description:
+        "Use this free matrix density calculator to count zero and nonzero elements and see density and sparsity as ratios and percentages.",
     },
   },
   {
@@ -422,6 +429,40 @@ export const tools: Tool[] = [
       title: "Free Image Compressor – Compress JPG, PNG & WebP | SpiffyTool",
       description:
         "Compress JPG, PNG and WebP images online for free. Adjust quality, target file size, resize images and download up to 20 images privately in your browser.",
+    },
+  },
+  {
+    id: "pdf-to-jpg",
+    slug: "pdf-to-jpg",
+    name: "PDF to JPG",
+    shortDescription: "Convert PDF pages into JPG images.",
+    category: "pdf",
+    iconKey: "Image",
+    keywords: ["pdf to jpg", "pdf to jpeg", "pdf to image", "convert pdf to jpg", "pdf to jpg converter", "save pdf pages as images", "pdf to jpg online free"],
+    group: "Conversion",
+    availability: "catalog",
+    implementationStatus: "operational",
+    featured: false,
+    seo: {
+      title: "PDF to JPG – Convert PDF to JPG Online Free | SpiffyTool",
+      description: "Convert PDF to JPG online for free. Preview and select pages, adjust resolution and JPEG quality, then download individual images or a ZIP in your browser.",
+    },
+  },
+  {
+    id: "jpg-to-pdf",
+    slug: "jpg-to-pdf",
+    name: "JPG to PDF",
+    shortDescription: "Combine JPG and JPEG images into one PDF, reorder pages and adjust print settings.",
+    category: "pdf",
+    iconKey: "FileText",
+    keywords: ["jpg to pdf", "jpg to pdf converter", "convert jpg to pdf", "convert jpg to pdf free", "jpg to pdf free", "jpg to pdf online", "image to pdf", "image to pdf converter", "jpg to pdf merge", "combine images into pdf", "how to convert jpg to pdf", "jpeg to pdf"],
+    group: "Conversion",
+    availability: "catalog",
+    implementationStatus: "operational",
+    featured: false,
+    seo: {
+      title: "JPG to PDF – Convert JPG to PDF Online Free | SpiffyTool",
+      description: "Convert JPG and JPEG images to a PDF online for free. Combine multiple images, reorder pages, adjust PDF settings, and download your file in the browser.",
     },
   },
   {
@@ -521,22 +562,8 @@ export const plannedCategoryTools: PlannedTool[] = [
     "Minimize2",
     "Compression",
   ],
-  [
-    "pdf-to-jpg",
-    "PDF to JPG",
-    "pdf",
-    "Convert PDF pages into images.",
-    "Image",
-    "Conversion",
-  ],
-  [
-    "jpg-to-pdf",
-    "JPG to PDF",
-    "pdf",
-    "Convert JPG images into a PDF document.",
-    "FileText",
-    "Conversion",
-  ],
+
+
   [
     "pdf-page-organizer",
     "PDF Page Organizer",
@@ -594,3 +621,7 @@ export const plannedCategoryTools: PlannedTool[] = [
   iconKey,
   group,
 }));
+
+export const liveTools = tools.filter(
+  (tool) => tool.implementationStatus === "operational",
+);

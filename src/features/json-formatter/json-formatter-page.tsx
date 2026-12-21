@@ -1,7 +1,7 @@
 "use client";
 
+import { FaqSection } from "@/components/shared/faq-section";
 import Link from "next/link";
-import { useState } from "react";
 import { Icon, type IconName } from "@/components/design/icon";
 import { ToolPageLayout } from "@/components/tools/tool-page-layout";
 import { tools } from "@/data/tools";
@@ -101,7 +101,6 @@ const faqs = [
 ] as const;
 
 export function JsonFormatterPage() {
-  const [openFaq, setOpenFaq] = useState(0);
   const related = tools.filter(
     (item) =>
       item.category === "developer" &&
@@ -113,7 +112,7 @@ export function JsonFormatterPage() {
       tool={tool}
       icon="braces"
       heading="JSON Formatter & Validator"
-      description="Format, beautify, validate and minify JSON online with our free JSON formatter. Customize indentation, sort keys and explore nested data in an interactive tree view. All JSON processing takes place directly in your browser."
+      description="Paste your JSON to make it easier to read and spot mistakes. To protect your data, the formatter rejects repeated keys in the same object and whole numbers too large to store safely. Put long IDs in quotes to keep every digit."
     >
       <JsonWorkspace />
       <section className="tool-section">
@@ -283,23 +282,7 @@ export function JsonFormatterPage() {
             <JsonLd data={buildFaqPageSchema(faqs)} />
             <h2>JSON Formatter FAQs</h2>
           </div>
-          <div className="faq">
-            {faqs.map(([question, answer], index) => (
-              <div
-                className={`qi ${openFaq === index ? "open" : ""}`}
-                key={question}
-              >
-                <button
-                  aria-expanded={openFaq === index}
-                  onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
-                >
-                  {question}
-                  <Icon name="plus" size={20} />
-                </button>
-                <p className="qa">{answer}</p>
-              </div>
-            ))}
-          </div>
+          <FaqSection items={faqs} />
         </div>
       </section>
       <section className="tool-cta">

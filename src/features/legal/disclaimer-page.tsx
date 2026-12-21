@@ -10,7 +10,7 @@ export function DisclaimerPage() {
       icon="info"
       sections={sections}
       contactHeading="Questions?"
-      contactText="Use the contact form when message delivery is available."
+      contactText="Send us your questions through the contact form."
       contactHref="/contact"
       relatedDocuments={[
         { title: "Privacy Policy", href: "/privacy-policy" },

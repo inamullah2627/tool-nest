@@ -1,6 +1,7 @@
 import { combinePdfMacArticle } from "./combine-pdf-mac-article";
 import { googleDocsWordCountArticle } from "./google-docs-word-count-article";
 import { sparseMatrixArticle } from "./sparse-matrix-article";
+import { writingTimeArticle } from "./writing-time-article";
 
 export const articleCategories = {
   developer: { name: "Developer Guides", color: "#4F46E5" },
@@ -1176,6 +1177,7 @@ const reduceImageSizeArticleContent: ArticleBlock[] = [
 
 export const articles: Article[] = [
   googleDocsWordCountArticle,
+  writingTimeArticle,
   combinePdfMacArticle,
   sparseMatrixArticle,
   {
@@ -1190,10 +1192,10 @@ export const articles: Article[] = [
     featuredImage: "/blog/how-to-format-json-in-vscode.png",
     featuredImageAlt:
       "A code editor transforming compact JSON into clean, indented JSON",
-    author: "SpiffyTool Editorial",
+    author: "Inam Ullah",
     publishedAt: "2026-11-26",
     readingMinutes: 7,
-    featured: true,
+    featured: false,
     relatedToolIds: ["json-formatter"],
     status: "published",
     updatedAt: "2026-12-17",
@@ -1218,7 +1220,7 @@ export const articles: Article[] = [
     featuredImage: "/blog/how-many-pages-is-1000-words.png",
     featuredImageAlt:
       "A writing desk comparing 1,000 words as two single-spaced pages and four double-spaced pages",
-    author: "SpiffyTool Editorial",
+    author: "Inam Ullah",
     publishedAt: "2026-11-25",
     readingMinutes: 6,
     featured: false,
@@ -1245,7 +1247,7 @@ export const articles: Article[] = [
     featuredImage: "/blog/how-to-create-robots-txt-file.png",
     featuredImageAlt:
       "A robots.txt document directing a crawler toward allowed and blocked website sections",
-    author: "SpiffyTool Editorial",
+    author: "Inam Ullah",
     publishedAt: "2026-11-24",
     readingMinutes: 8,
     featured: false,
@@ -1273,7 +1275,7 @@ export const articles: Article[] = [
     featuredImage: "/blog/how-to-reduce-image-size-in-kb.png",
     featuredImageAlt:
       "Landscape thumbnails labeled 2.4 MB and 200 KB beside a compression slider",
-    author: "SpiffyTool Editorial",
+    author: "Inam Ullah",
     publishedAt: "2026-11-22",
     readingMinutes: 8,
     featured: false,
@@ -1300,7 +1302,7 @@ export const articles: Article[] = [
     featuredImage: "/blog/how-to-remove-duplicate-lines.png",
     featuredImageAlt:
       "A before-and-after text list with repeated lines removed into a clean unique list",
-    author: "SpiffyTool Editorial",
+    author: "Inam Ullah",
     publishedAt: "2026-11-23",
     readingMinutes: 7,
     featured: false,

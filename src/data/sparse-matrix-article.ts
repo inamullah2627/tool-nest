@@ -34,7 +34,7 @@ export const sparseMatrixArticle: Article = {
   featuredImage: "/blog/sparse-matrix.webp",
   featuredImageAlt:
     "A 3 × 4 sparse matrix with three nonzero entries beside a dense matrix with all twelve entries nonzero",
-  author: "SpiffyTool Editorial",
+  author: "Inam Ullah",
   publishedAt: "2026-12-18",
   readingMinutes: 5,
   featured: false,
