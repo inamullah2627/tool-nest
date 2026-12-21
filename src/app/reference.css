@@ -903,6 +903,7 @@ nav.main > button[aria-controls="mega"][aria-expanded="true"]::after {
 }
 .mi .t {
   display: flex;
+  width: fit-content;
   gap: 12px;
   align-items: center;
   font: 600 15px var(--hf);
@@ -918,7 +919,7 @@ nav.main > button[aria-controls="mega"][aria-expanded="true"]::after {
   flex-wrap: wrap;
   gap: 6px;
 }
-.mi .l span {
+.mi .l a {
   font-size: 12px;
   padding: 2px 8px;
   border-radius: 6px;
