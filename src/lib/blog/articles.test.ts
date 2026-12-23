@@ -15,6 +15,19 @@ describe("blog article listing", () => {
     }
   });
 
+  it.each([
+    ["pdf", "PDF Guides", 3],
+    ["image", "Image Guides", 1],
+    ["calculators", "Calculators & Math", 1],
+  ] as const)("finds %s articles by category and label", (category, search, count) => {
+    const result = filterAndSortArticles(articles, {
+      search,
+      category,
+      sort: "newest",
+    });
+    expect(result).toHaveLength(count);
+  });
+
   it("filters by category and every search word", () => {
     const result = filterAndSortArticles(articles, {
       search: "robots website",

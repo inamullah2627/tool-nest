@@ -29,7 +29,7 @@ export const sparseMatrixArticle: Article = {
   seoTitle: "What Is a Sparse Matrix? Definition, Examples and Uses",
   excerpt:
     "Learn what a sparse matrix is, how it differs from a dense matrix, its representation, advantages, and real-world uses with practical examples.",
-  category: "developer",
+  category: "calculators",
   cover: "tools",
   featuredImage: "/blog/sparse-matrix.webp",
   featuredImageAlt:

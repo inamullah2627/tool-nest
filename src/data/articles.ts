@@ -10,7 +10,9 @@ export const articleCategories = {
   writing: { name: "Text & Writing", color: "#9333EA" },
   seo: { name: "SEO Tips", color: "#059669" },
   productivity: { name: "Productivity", color: "#0284C7" },
-  tutorials: { name: "Tutorials", color: "#EA580C" },
+  pdf: { name: "PDF Guides", color: "#DC2626" },
+  image: { name: "Image Guides", color: "#EA580C" },
+  calculators: { name: "Calculators & Math", color: "#0D9488" },
 } as const;
 
 export type ArticleCategoryId = keyof typeof articleCategories;
@@ -1274,7 +1276,7 @@ export const articles: Article[] = [
     seoTitle: "How to Reduce Image Size in KB — Practical Guide",
     excerpt:
       "Learn how to reduce image size in KB with resizing, format choice, and quality settings. Compare measured results and see why some file-size limits are out of reach.",
-    category: "tutorials",
+    category: "image",
     cover: "slug",
     featuredImage: "/blog/how-to-reduce-image-size-in-kb.png",
     featuredImageAlt:

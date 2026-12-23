@@ -23,7 +23,7 @@ export const combinePdfMacArticle: Article = {
   omitTitleSuffix: true,
   excerpt:
     "Here’s how to combine PDF files on Mac without Acrobat. In Preview, duplicate the first PDF, drag the second into the thumbnail sidebar, then save the copy.",
-  category: "tutorials",
+  category: "pdf",
   cover: "workflow",
   featuredImage: "/blog/how-to-combine-pdf-files-on-mac.webp",
   featuredImageAlt:

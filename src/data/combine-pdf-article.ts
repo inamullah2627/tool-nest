@@ -23,7 +23,7 @@ export const combinePdfArticle: Article = {
   omitTitleSuffix: true,
   excerpt:
     "Here’s how to combine PDF files into one document for free. Add your PDFs to SpiffyTool PDF Merger, arrange them in order, select Merge PDFs, then download the file.",
-  category: "tutorials",
+  category: "pdf",
   cover: "workflow",
   featuredImage: "/blog/how-to-combine-pdf-files-into-one-document.webp",
   featuredImageAlt:

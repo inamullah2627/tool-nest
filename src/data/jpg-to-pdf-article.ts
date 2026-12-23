@@ -24,7 +24,7 @@ export const jpgToPdfArticle: Article = {
   omitTitleSuffix: true,
   excerpt:
     "Learn how to convert JPG to PDF free on your phone or computer. Put photos in order, choose a page size, and keep signatures and small print visible.",
-  category: "tutorials",
+  category: "pdf",
   cover: "workflow",
   featuredImage: "/blog/how-to-convert-jpg-to-pdf-free-online.webp",
   featuredImageAlt:

@@ -23,7 +23,7 @@ export const articleDrafts: Article[] = [
     title: "10 Common JSON Syntax Errors and How to Fix Them",
     excerpt:
       "Trailing commas, single quotes and unquoted keys trip up almost everyone. Learn to spot each error and fix it quickly.",
-    category: "tutorials",
+    category: "developer",
     cover: "errors",
     author: "SpiffyTool Editorial",
     publishedAt: "2026-10-07",
