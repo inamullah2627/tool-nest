@@ -1,3 +1,4 @@
+import { combinePdfArticle } from "./combine-pdf-article";
 import { combinePdfMacArticle } from "./combine-pdf-mac-article";
 import { googleDocsWordCountArticle } from "./google-docs-word-count-article";
 import { sparseMatrixArticle } from "./sparse-matrix-article";
@@ -1176,6 +1177,7 @@ const reduceImageSizeArticleContent: ArticleBlock[] = [
 ];
 
 export const articles: Article[] = [
+  combinePdfArticle,
   googleDocsWordCountArticle,
   writingTimeArticle,
   combinePdfMacArticle,
