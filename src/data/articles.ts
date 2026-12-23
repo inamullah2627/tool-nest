@@ -1,3 +1,4 @@
+import { pdfToJpgArticle } from "./pdf-to-jpg-article";
 import { jpgToPdfArticle } from "./jpg-to-pdf-article";
 import { combinePdfArticle } from "./combine-pdf-article";
 import { combinePdfMacArticle } from "./combine-pdf-mac-article";
@@ -1180,6 +1181,7 @@ const reduceImageSizeArticleContent: ArticleBlock[] = [
 ];
 
 export const articles: Article[] = [
+  pdfToJpgArticle,
   jpgToPdfArticle,
   combinePdfArticle,
   googleDocsWordCountArticle,

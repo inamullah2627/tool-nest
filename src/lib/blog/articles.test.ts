@@ -5,7 +5,7 @@ import { filterAndSortArticles, paginateArticles } from "./articles";
 
 describe("blog article listing", () => {
   it("keeps draft records and their IDs out of the published catalog", () => {
-    expect(articles).toHaveLength(11);
+    expect(articles).toHaveLength(12);
     const published = JSON.stringify(articles);
     for (const draft of articleDrafts) {
       for (const value of [draft.id, draft.slug, draft.title, draft.excerpt]) {
@@ -16,7 +16,7 @@ describe("blog article listing", () => {
   });
 
   it.each([
-    ["pdf", "PDF Guides", 3],
+    ["pdf", "PDF Guides", 4],
     ["image", "Image Guides", 1],
     ["calculators", "Calculators & Math", 1],
   ] as const)("finds %s articles by category and label", (category, search, count) => {
