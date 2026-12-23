@@ -1,0 +1,173 @@
+﻿.cropper .image-panel-body {
+  display: grid;
+  gap: 16px;
+}
+.cropper .image-panel {
+  margin-bottom: 16px;
+}
+.cropper label:not(.image-drop-zone) {
+  display: block;
+  min-width: 0;
+}
+.cropper input[type="number"],
+.cropper select {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--bd);
+  border-radius: 9px;
+  background: var(--bg);
+  color: inherit;
+  margin-top: 6px;
+}
+.cropper .btn {
+  min-height: 44px;
+}
+.cropper :focus-visible,
+.cropper .image-drop-zone:focus-within {
+  outline: 3px solid var(--c);
+  outline-offset: 2px;
+}
+.crop-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.crop-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.crop-scroll {
+  overflow: auto;
+  max-height: 540px;
+  background: var(--bg);
+  padding: 10px;
+}
+.crop-stage {
+  position: relative;
+  margin: auto;
+  overflow: hidden;
+}
+.crop-stage canvas {
+  display: block;
+  width: 100%;
+}
+.crop-box {
+  position: absolute;
+  box-shadow:
+    0 0 0 3000px #0009,
+    inset 0 0 0 2px white;
+  cursor: move;
+  touch-action: none;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 33%,
+      #fff8 33% 33.3%,
+      transparent 33.3% 66%,
+      #fff8 66% 66.3%,
+      transparent 66.3%
+    ),
+    linear-gradient(
+      transparent 33%,
+      #fff8 33% 33.3%,
+      transparent 33.3% 66%,
+      #fff8 66% 66.3%,
+      transparent 66.3%
+    );
+}
+.crop-box span {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  cursor: nwse-resize;
+  display: grid;
+  place-items: center;
+}
+.crop-box span:before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid var(--c);
+}
+.crop-box .nw,
+.crop-box .ne {
+  top: -5px;
+}
+.crop-box .sw,
+.crop-box .se {
+  bottom: -5px;
+}
+.crop-box .nw,
+.crop-box .sw {
+  left: -5px;
+}
+.crop-box .ne,
+.crop-box .se {
+  right: -5px;
+}
+.crop-box .ne,
+.crop-box .sw {
+  cursor: nesw-resize;
+}
+.crop-after {
+  max-width: 100%;
+  max-height: 270px;
+  margin: auto;
+  background: repeating-conic-gradient(var(--bd) 0 25%, transparent 0 50%)
+    0/20px 20px;
+}
+.cropper .image-panel-body > * {
+  min-width: 0;
+}
+.cropper .image-drop-zone {
+  flex-wrap: wrap;
+}
+.crop-file {
+  padding: 12px 16px;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+}
+.crop-file b {
+  min-width: 0;
+}
+.crop-file .btn {
+  margin-left: auto;
+}
+.cropper .crop-row[aria-live] {
+  border-top: 1px solid var(--bd);
+  padding-top: 16px;
+  justify-content: center;
+}
+.cropper .image-panel-body > .crop-row:first-child {
+  margin-top: 0;
+}
+.cropper .btn[aria-pressed="true"] {
+  border-color: var(--c);
+  color: var(--c);
+}
+@media (min-width: 851px) {
+  .cropper .image-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 34%);
+  }
+  .cropper .image-workspace > :first-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .cropper .image-workspace > :last-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+@media (max-width: 850px) {
+  .cropper .image-workspace > :last-child {
+    grid-row: 1;
+  }
+}

@@ -5,6 +5,7 @@ import { Icon } from "@/components/design/icon";
 
 export function ImageDropZone({
   active,
+  single = false,
   jpegOnly = false,
   disabled,
   compact = false,
@@ -12,6 +13,7 @@ export function ImageDropZone({
   onFiles,
 }: {
   active: boolean;
+  single?: boolean;
   jpegOnly?: boolean;
   disabled?: boolean;
   compact?: boolean;
@@ -34,14 +36,22 @@ export function ImageDropZone({
             ? "image/jpeg,.jpg,.jpeg"
             : "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
         }
-        multiple
+        multiple={!single}
         disabled={disabled}
         onChange={(event) => {
           onFiles(Array.from(event.target.files ?? []));
           event.currentTarget.value = "";
         }}
       />
-      {compact ? (
+      {single && compact ? (
+        <>
+          <span className="image-drop-icon">
+            <Icon name="repeat" size={20} />
+          </span>
+          <strong>Replace image</strong>
+          <span>Drop a new file here or browse your device.</span>
+        </>
+      ) : compact ? (
         <>
           <span className="image-drop-icon">
             <Icon name="upload" size={20} />
@@ -56,14 +66,24 @@ export function ImageDropZone({
           <span className="image-drop-icon">
             <Icon name="upload" size={30} />
           </span>
-          <strong>Drag &amp; Drop Your Images Here</strong>
+          <strong>
+            {single
+              ? "Drag & Drop Your Image Here"
+              : "Drag & Drop Your Images Here"}
+          </strong>
           <span>
-            Choose images from your device or drag and drop them here to start
-            {jpegOnly ? "building your PDF" : "compressing"}.
+            {single ? (
+              "Choose a photo from your device or drop it here to start cropping."
+            ) : (
+              <>
+                Choose images from your device or drag and drop them here to
+                start {jpegOnly ? "building your PDF" : "compressing"}.
+              </>
+            )}
           </span>
           <span className="btn primary">
             <Icon name="image" size={16} />
-            Select Images
+            {single ? "Browse files" : "Select Images"}
           </span>
           <div className="image-format-chips">
             <i>JPG</i>
@@ -76,8 +96,9 @@ export function ImageDropZone({
             )}
           </div>
           <small>
-            Up to 20 images per batch, 20 MB per image. Your images stay on your
-            device.
+            {single
+              ? "One image up to 20 MiB · 50 MP · 16,384 px per side"
+              : "Up to 20 images per batch, 20 MB per image. Your images stay on your device."}
           </small>
         </>
       )}

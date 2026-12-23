@@ -395,6 +395,23 @@ export const tools: Tool[] = [
     },
   },
   {
+    id: "image-cropper",
+    slug: "image-cropper",
+    name: "Image Cropper",
+    shortDescription: "Crop images by pixel, aspect ratio or shape in your browser.",
+    category: "image",
+    iconKey: "Crop",
+    keywords: ["image cropper", "crop image", "photo cropper", "crop photo", "crop picture", "square image cropper", "circle crop"],
+    group: "Resizing & Cropping",
+    availability: "catalog",
+    implementationStatus: "operational",
+    featured: false,
+    seo: {
+      title: "Image Cropper – Crop Images Online Free | SpiffyTool",
+      description: "Crop JPG, PNG, and WebP images online for free. Select an area, use aspect-ratio presets, crop to specific dimensions, preview the result, and download your image.",
+    },
+  },
+  {
     id: "image-compressor",
     slug: "image-compressor",
     name: "Image Compressor",
@@ -512,14 +529,6 @@ export const plannedCategoryTools: PlannedTool[] = [
     "image",
     "Adjust image dimensions.",
     "Maximize2",
-    "Resizing & Cropping",
-  ],
-  [
-    "image-cropper",
-    "Image Cropper",
-    "image",
-    "Crop images to selected dimensions.",
-    "Crop",
     "Resizing & Cropping",
   ],
   [
