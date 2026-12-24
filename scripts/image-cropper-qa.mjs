@@ -1,4 +1,4 @@
-﻿import { chromium } from "playwright";
+import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PNG } from "pngjs";
@@ -59,10 +59,10 @@ try {
     for (const [selector, count] of [
       [".image-privacy", 1],
       [".steps.s4 .st", 4],
-      [".fcg:not(.tg) article.tc", 6],
+      [".fcg.f3 article.tc", 6],
       [".case-table tbody tr", 5],
       [".edu h3", 7],
-      [".tg .tc", 3],
+      [".related-heading + .fcg .tc", 4],
       [".tool-cta", 1],
     ]) {
       assert.equal(await p.locator(selector).count(), count, selector);

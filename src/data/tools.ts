@@ -412,6 +412,23 @@ export const tools: Tool[] = [
     },
   },
   {
+    id: "image-resizer",
+    slug: "image-resizer",
+    name: "Image Resizer",
+    shortDescription: "Resize JPG, PNG and WebP images by pixels or percentage.",
+    category: "image",
+    iconKey: "Maximize2",
+    group: "Resizing & Cropping",
+    keywords: ["image resizer", "resize image", "photo resizer", "resize photo", "image dimension changer", "image pixel resizer", "resize multiple images", "resize image by percentage", "1920x1080", "1080x1080"],
+    availability: "catalog",
+    implementationStatus: "operational",
+    featured: false,
+    seo: {
+      title: "Image Resizer – Resize Images Online Free | SpiffyTool",
+      description: "Resize JPG, PNG, and WebP images online for free. Change image dimensions by pixels or percentage, keep the aspect ratio, preview results, and download resized images.",
+    },
+  },
+  {
     id: "image-compressor",
     slug: "image-compressor",
     name: "Image Compressor",
@@ -523,14 +540,6 @@ type PlannedTool = Pick<
 >;
 
 export const plannedCategoryTools: PlannedTool[] = [
-  [
-    "image-resizer",
-    "Image Resizer",
-    "image",
-    "Adjust image dimensions.",
-    "Maximize2",
-    "Resizing & Cropping",
-  ],
   [
     "webp-converter",
     "WebP Converter",

@@ -487,7 +487,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     groups: ["Compression", "Resizing & Cropping"],
     exploreHeading: "Explore Image Tools",
     exploreText:
-      "Use Image Cropper to frame a photo or select exact pixels. Choose Image Compressor to reduce file size, change image dimensions or export images in another supported format.",
+      "Use Image Resizer to change dimensions by pixels or percentage, Image Cropper to frame a photo, or Image Compressor to reduce file size.",
     cardDescriptions: {
       "image-compressor":
         "Compress file size, resize pixel dimensions and convert JPG (JPEG), PNG and WebP images. Adjust quality or target KB for JPG/WebP, set width and height, and process up to 20 images in a batch.",

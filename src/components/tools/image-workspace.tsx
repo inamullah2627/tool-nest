@@ -7,6 +7,7 @@ export function ImageDropZone({
   active,
   single = false,
   jpegOnly = false,
+  action = "compressing",
   disabled,
   compact = false,
   count = 0,
@@ -15,6 +16,7 @@ export function ImageDropZone({
   active: boolean;
   single?: boolean;
   jpegOnly?: boolean;
+  action?: string;
   disabled?: boolean;
   compact?: boolean;
   count?: number;
@@ -77,7 +79,7 @@ export function ImageDropZone({
             ) : (
               <>
                 Choose images from your device or drag and drop them here to
-                start {jpegOnly ? "building your PDF" : "compressing"}.
+                start {jpegOnly ? "building your PDF" : action}.
               </>
             )}
           </span>

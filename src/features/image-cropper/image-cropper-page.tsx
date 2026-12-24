@@ -1,6 +1,6 @@
+import { RelatedImageTools } from "@/components/tools/related-image-tools";
 import { Icon } from "@/components/design/icon";
 import { ScrollableTable } from "@/components/tools/scrollable-table";
-import { ExactToolCard } from "@/features/home/react-home-page";
 import Link from "next/link";
 import { ToolPageLayout } from "@/components/tools/tool-page-layout";
 import { FaqSection } from "@/components/shared/faq-section";
@@ -221,32 +221,7 @@ export function ImageCropperPage() {
           </div>
         </div>
       </section>
-      <section className="tool-section">
-        <div className="wrap">
-          <div className="sh c">
-            <h2>More Free Tools</h2>
-          </div>
-          <div className="tg fcg f3">
-            {["image-compressor", "jpg-to-pdf", "pdf-to-jpg"].map((slug) => {
-              const item = tools.find(
-                (t) =>
-                  t.slug === slug && t.implementationStatus === "operational",
-              );
-              return (
-                item && (
-                  <ExactToolCard
-                    key={slug}
-                    tool={item}
-                    detailedIcon
-                    contextualLinkName
-                    showGroup
-                  />
-                )
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <RelatedImageTools current={tool.slug} />
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">

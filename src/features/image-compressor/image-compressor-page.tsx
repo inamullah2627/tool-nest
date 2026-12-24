@@ -1,5 +1,8 @@
 "use client";
 
+import { RelatedImageTools } from "@/components/tools/related-image-tools";
+
+
 import { FaqSection } from "@/components/shared/faq-section";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/design/icon";
@@ -382,6 +385,7 @@ export function ImageCompressorPage() {
           </div>
         </div>
       </section>
+      <RelatedImageTools current={tool.slug} />
       <section className="tool-section">
         <div className="wrap">
           <div className="sh c">
