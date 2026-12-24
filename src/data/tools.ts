@@ -395,6 +395,40 @@ export const tools: Tool[] = [
     },
   },
   {
+    id: "image-cropper",
+    slug: "image-cropper",
+    name: "Image Cropper",
+    shortDescription: "Crop images by pixel, aspect ratio or shape in your browser.",
+    category: "image",
+    iconKey: "Crop",
+    keywords: ["image cropper", "crop image", "photo cropper", "crop photo", "crop picture", "square image cropper", "circle crop"],
+    group: "Resizing & Cropping",
+    availability: "catalog",
+    implementationStatus: "operational",
+    featured: false,
+    seo: {
+      title: "Image Cropper – Crop Images Online Free | SpiffyTool",
+      description: "Crop JPG, PNG, and WebP images online for free. Select an area, use aspect-ratio presets, crop to specific dimensions, preview the result, and download your image.",
+    },
+  },
+  {
+    id: "image-resizer",
+    slug: "image-resizer",
+    name: "Image Resizer",
+    shortDescription: "Resize JPG, PNG and WebP images by pixels or percentage.",
+    category: "image",
+    iconKey: "Maximize2",
+    group: "Resizing & Cropping",
+    keywords: ["image resizer", "resize image", "photo resizer", "resize photo", "image dimension changer", "image pixel resizer", "resize multiple images", "resize image by percentage", "1920x1080", "1080x1080"],
+    availability: "catalog",
+    implementationStatus: "operational",
+    featured: false,
+    seo: {
+      title: "Image Resizer – Resize Images Online Free | SpiffyTool",
+      description: "Resize JPG, PNG, and WebP images online for free. Change image dimensions by pixels or percentage, keep the aspect ratio, preview results, and download resized images.",
+    },
+  },
+  {
     id: "image-compressor",
     slug: "image-compressor",
     name: "Image Compressor",
@@ -506,22 +540,6 @@ type PlannedTool = Pick<
 >;
 
 export const plannedCategoryTools: PlannedTool[] = [
-  [
-    "image-resizer",
-    "Image Resizer",
-    "image",
-    "Adjust image dimensions.",
-    "Maximize2",
-    "Resizing & Cropping",
-  ],
-  [
-    "image-cropper",
-    "Image Cropper",
-    "image",
-    "Crop images to selected dimensions.",
-    "Crop",
-    "Resizing & Cropping",
-  ],
   [
     "webp-converter",
     "WebP Converter",

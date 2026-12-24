@@ -86,6 +86,7 @@ const detailedToolIcons: Partial<Record<Tool["iconKey"], IconName>> = {
   Layers: "layers",
   Braces: "braces",
   CodeXml: "html",
+  Maximize2: "maximize",
   Minimize2: "min",
   Binary: "bin",
   Link: "link",
