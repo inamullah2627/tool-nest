@@ -17,6 +17,9 @@ import {
 import { readImage, resize, memory, type Item, type Output } from "./process";
 import "./resize.css";
 
+const uploadLimits =
+  "Up to 20 images per batch · 20 MiB per image · 100 MiB total batch";
+
 function Preview({ blob, alt }: { blob: Blob; alt: string }) {
   const image = useRef<HTMLImageElement>(null);
   useEffect(() => {
@@ -86,14 +89,16 @@ export function Workspace() {
       for (const [index, file] of files.entries()) {
         report("Reading " + (index + 1) + " of " + files.length + "…");
         try {
-          if (next.length >= MAX_IMAGE_FILES) throw Error("Maximum 20 images.");
+          if (next.length >= MAX_IMAGE_FILES)
+            throw Error("Up to 20 images per batch.");
           if (total + file.size > batchLimit)
-            throw Error("Batch exceeds 100 MiB.");
+            throw Error("The total batch size cannot exceed 100 MiB.");
           next.push(await readImage(file));
           total += file.size;
         } catch (e) {
           issues.push(
-            file.name + " — " + (e instanceof Error ? e.message : memory),
+            file.name + " — " +
+              (e instanceof Error ? e.message.replace("20 MB", "20 MiB") : memory),
           );
         }
       }
@@ -136,6 +141,7 @@ export function Workspace() {
       <div className="wrap resizer">
         <ImageDropZone
           action="resizing"
+          limitText={`${uploadLimits}. Your images stay on your device.`}
           compact={!!current}
           active={false}
           disabled={busy}
@@ -143,8 +149,7 @@ export function Workspace() {
           onFiles={add}
         />
         <small>
-          20 images · 20 MiB each · 100 MiB total · 50 MP and 16,384 px per side
-          for input and output
+          {uploadLimits} · 50 MP and 16,384 px per side for input and output
         </small>
         <div role="status">{progress || summary}</div>
         {errors.length > 0 && (

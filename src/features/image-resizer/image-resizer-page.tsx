@@ -63,7 +63,7 @@ const guide = [
   ],
   [
     "How to resize multiple images at once",
-    "Select up to 20 images. With the ratio locked, the last side you edit sets the same width or height for every photo. Percentage mode scales each photo from its own dimensions. Select a filename to inspect its preview.",
+    "Select up to 20 images per batch. With the ratio locked, the last side you edit sets the same width or height for every photo. Percentage mode scales each photo from its own dimensions. Select a filename to inspect its preview.",
   ],
   [
     "How resizing affects image quality",
@@ -71,7 +71,7 @@ const guide = [
   ],
   [
     "Supported formats and limits",
-    "Use static JPG, JPEG, PNG or WebP files up to 20 MiB each and 100 MiB combined. Originals and results must fit within 50 megapixels and 16,384 pixels per side. Browser memory can impose lower limits. Try smaller batches if an export fails.",
+    "Use static JPG, JPEG, PNG or WebP files. The limits are 20 MiB per image and 100 MiB for the entire batch. Originals and results must fit within 50 megapixels and 16,384 pixels per side. Browser memory can impose lower limits. Try smaller batches if an export fails.",
   ],
 ] as const;
 const faq = [
@@ -151,9 +151,10 @@ export function ImageResizerPage() {
             <div className="callout">
               <Icon name="image" size={20} />
               <p>
-                Need a smaller file for an upload? Use{" "}
-                <Link href="/tools/image-compressor">Image Compressor</Link> to
-                reduce the file size.
+                Resizing changes an image’s width and height in pixels.
+                Compression primarily reduces its file size in KB or MB. Use{" "}
+                <Link href="/tools/image-compressor">Image Compressor</Link>{" "}
+                when you need to meet a specific KB or MB limit.
               </p>
             </div>
           </div>
