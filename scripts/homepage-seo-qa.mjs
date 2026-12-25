@@ -22,11 +22,13 @@ unavailable.push(
     )
     .map(({ slug }) => "/blog/" + slug),
 );
-const guides = [
-  "how-to-format-json-in-vscode",
-  "how-to-reduce-image-size-in-kb",
-  "how-to-remove-duplicate-lines",
-];
+const published = articles.filter(
+  (article) => article.status === "published" && article.content?.length,
+);
+const guides = published
+  .toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  .slice(0, 3)
+  .map((article) => article.slug);
 const title = "Free Online Tools for Everyday Tasks";
 const description =
   "Use free online tools to format code, edit text, generate SEO tags, compress images, merge PDFs and calculate date differences. No signup required.";
@@ -392,7 +394,16 @@ try {
     };
     assert.equal(sitemap.status(), 200);
     assert.equal(robots.status(), 200);
-    assert.equal(urls.length, 30);
+    const expected = [
+      "/", "/about", "/contact", "/tools", "/blog",
+      ...categories.filter((c) => c.active).map((c) => "/tools/category/" + c.id),
+      ...operational.map((tool) => "/tools/" + tool.slug),
+      ...published.map((article) => "/blog/" + article.slug),
+      ...(process.env.TOOLNEST_ENV === "release"
+        ? ["/privacy-policy", "/terms-and-conditions", "/disclaimer"]
+        : []),
+    ];
+    assert.deepEqual(urls.map((url) => new URL(url).pathname).sort(), expected.sort());
     assert(urls.some((url) => new URL(url).href === evidence.home.canonical));
     assert(urls.every((url) => new URL(url).origin === origin));
     assert.match(directives, /Allow: \//);

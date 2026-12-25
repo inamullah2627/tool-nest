@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { liveTools } from "../src/data/tools.ts";
 import AxeBuilder from "@axe-core/playwright";
 
 const base = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
@@ -152,9 +153,12 @@ try {
     (match) => new URL(match[1]).pathname,
   );
   assert.equal(new Set(paths).size, paths.length);
-  assert.equal(paths.length, 30);
-  assert.equal(paths.filter(path => /^\/tools\/(?!category\/)/.test(path)).length, 14);
-  assert.equal(paths.filter(path => path.startsWith("/blog/")).length, 5);
+  assert.equal(paths.length, release ? 45 : 42);
+  assert.deepEqual(
+    paths.filter((path) => /^\/tools\/(?!category\/)/.test(path)).sort(),
+    liveTools.map((tool) => "/tools/" + tool.slug).sort(),
+  );
+  assert.equal(paths.filter((path) => path.startsWith("/blog/")).length, 12);
   for (const path of ["/privacy-policy", "/terms-and-conditions", "/disclaimer"]) {
     assert.equal(paths.includes(path), release);
   }

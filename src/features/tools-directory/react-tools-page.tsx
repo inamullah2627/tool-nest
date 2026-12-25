@@ -912,8 +912,9 @@ function Editorial() {
               Search the tool directory by name or task, or browse online tools
               by category. Developer tools format code, text tools help you
               count words or clean up text, and SEO tools generate metadata and
-              URL slugs. You can also compress images, merge PDFs, or calculate
-              the time between dates.
+              URL slugs. You can also crop, resize, or compress images, merge PDFs,
+              convert between JPG and PDF, calculate the time between dates,
+              or check matrix density.
             </p>
             <p>
               Use Available Now to find tools you can open today. Coming Soon

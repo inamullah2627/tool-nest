@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import { ToolGuideLink } from "@/components/tools/tool-guide-link";
 import { FaqSection } from "@/components/shared/faq-section";
 import { Icon } from "@/components/design/icon";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -222,6 +223,7 @@ export function JpgToPdfPage() {
               scans are already PDFs, use{" "}
               <Link href="/tools/pdf-merger">PDF Merger</Link> to combine them
               directly.
+              <ToolGuideLink toolSlug={tool.slug} />
             </p>
             <h3>Limits and image quality</h3>
             <p>

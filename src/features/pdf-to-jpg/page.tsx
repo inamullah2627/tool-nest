@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import { ToolGuideLink } from "@/components/tools/tool-guide-link";
 import { FaqSection } from "@/components/shared/faq-section";
 import { Icon } from "@/components/design/icon";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -196,6 +197,7 @@ export function PdfToJpgPage() {
               thumbnails. The filenames end in page-002.jpg and page-005.jpg so
               you can match them to the source. To combine images again, use{" "}
               <Link href="/tools/jpg-to-pdf">JPG to PDF</Link>.
+              <ToolGuideLink toolSlug={tool.slug} />
             </p>
             <h3>File limits and image quality</h3>
             <p>

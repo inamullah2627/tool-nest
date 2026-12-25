@@ -38,18 +38,18 @@ const homeCategoryDescriptions: Record<CategoryId, string> = {
   developer:
     "Format and validate JSON, beautify HTML, and minify CSS with browser-based developer utilities.",
   text: "Count words, change text case, remove duplicate lines, and clean up unwanted formatting.",
-  seo: "Generate meta tags, create SEO-friendly URL slugs, and prepare social sharing tags.",
+  seo: "Generate meta tags, create SEO-friendly URL slugs, and prepare social sharing tags, and generate robots.txt files.",
   image:
-    "Compress JPG, PNG, and WebP images, with quality and target file-size options for JPG and WebP.",
-  pdf: "Combine PDF files, reorder documents, select pages, and rotate pages before merging.",
+    "Crop, resize, or compress JPG, PNG, and WebP images. Set a target file size for JPG and WebP.",
+  pdf: "Combine PDF files, select and rotate pages, or convert between JPG and PDF.",
   calculators:
-    "Calculate date differences, count business days, and add or subtract time from a date.",
+    "Calculate date differences, count business days, add or subtract time from a date, or check matrix density.",
 };
 
 const faqs = [
   [
     "What is SpiffyTool?",
-    "SpiffyTool is a collection of free browser-based online tools for code, text, SEO, images, PDFs, and date calculations.",
+    "SpiffyTool is a collection of free browser-based online tools for code, text, SEO, images, PDFs, date calculations, and matrix density.",
   ],
   [
     "Are SpiffyTool tools free to use?",
@@ -61,7 +61,7 @@ const faqs = [
   ],
   [
     "What types of online tools are available?",
-    "Format JSON with Developer Tools, count words with Text Tools, or create meta tags with SEO Tools. Image Tools includes an image compressor, PDF Tools includes a PDF merger, and Calculators includes a date difference calculator.",
+    "Format JSON with Developer Tools, count words with Text Tools, or create meta tags with SEO Tools. Use Image Tools to compress, crop, or resize images and PDF Tools to merge PDFs or convert between JPG and PDF. Calculators cover date differences and matrix density.",
   ],
   [
     "Are my files and text uploaded to a server?",

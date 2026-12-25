@@ -53,7 +53,7 @@ export const sections: LegalSection[] = [
   },
   {
     id: "disclaimer-pdf",
-    title: "PDF Merging",
+    title: "PDF Merging and Conversion",
     content: (
       <p>
         PDF Merger support varies with the file and its features. Keep the originals
@@ -62,13 +62,14 @@ export const sections: LegalSection[] = [
         can carry through to the merged PDF. Verify links and advanced document
         features before relying on the merged copy. Use a dedicated review
         process for malware screening, redaction, or sanitization before
-        sharing a sensitive document.
+        sharing a sensitive document. Check page order and image quality after
+        conversion. Text in a JPG exported from a PDF is part of the image.
       </p>
     ),
   },
   {
     id: "disclaimer-calculators",
-    title: "Date Difference Calculator",
+    title: "Date Difference Calculator and Matrix Density Calculator",
     content: (
       <p>
         The Date Difference Calculator uses calendar dates and your selected
@@ -76,7 +77,9 @@ export const sections: LegalSection[] = [
         and any holidays you enter manually. Hours, minutes, and seconds are conversions based on 24 hours per
         day. Clock changes and time zones can affect actual elapsed time.
         Independently verify important dates and official deadlines with the
-        relevant authority.
+        relevant authority. Matrix Density Calculator results depend on the
+        entries you provide. Calculator results are for general information
+        and do not constitute financial, medical, legal, or tax advice.
       </p>
     ),
   },

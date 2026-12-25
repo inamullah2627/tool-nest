@@ -27,13 +27,14 @@ const sections: LegalSection[] = [
       <>
         {" "}
         <p>
-          Our tools process text, code, metadata, dates and selected files in
+          Our tools process text, code, metadata, dates, matrices, and selected files in
           your browser. We don’t send your inputs to a server for processing.
           Your browser still requests the files needed to load the site.
         </p>
         <p id="privacy-files">
-          Image Compressor and PDF Merger create previews and downloads on your
-          device without uploading your files to SpiffyTool. If Image Compressor
+          Image Compressor, Image Resizer, Image Cropper, PDF Merger, JPG to PDF,
+          and PDF to JPG create previews and downloads on your device without
+          uploading your files to SpiffyTool. If Image Compressor
           keeps the original image, it may still contain location data or other
           embedded details.
         </p>

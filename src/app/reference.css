@@ -8010,7 +8010,8 @@ kbd,
 #category-directory {
   scroll-margin-top: 96px;
 }
-.edu .category-guide {
+.edu .category-guide,
+.pdf-education .category-guide {
   color: var(--category-foreground, var(--p));
   text-decoration: underline;
   text-underline-offset: 0.15em;

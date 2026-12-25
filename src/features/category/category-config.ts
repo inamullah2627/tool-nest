@@ -641,7 +641,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     slug: "pdf",
     label: "BROWSER-BASED PDF UTILITIES",
     heading: "Free Online PDF Tools",
-    lead: "Working with several PDF documents shouldn't require complicated software. SpiffyTool offers a free, browser-based PDF Merger that lets you combine files, choose the pages you need, and arrange documents before downloading a single PDF.",
+    lead: "Working with several PDF documents shouldn't require complicated software. SpiffyTool offers a free, browser-based PDF Merger that lets you combine files, choose the pages you need, and arrange documents before downloading a single PDF. You can also combine JPG images into a PDF or save selected PDF pages as JPG images.",
     leadDetail:
       "PDF Merger, JPG to PDF and PDF to JPG are currently available.",
     browserLabel: "Browser-Based Processing",
@@ -762,11 +762,11 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       ],
       [
         "Are SpiffyTool PDF tools free to use?",
-        "The currently available PDF Merger is free to use. You do not need to create an account or install additional software to merge and download your documents.",
+        "PDF Merger, JPG to PDF, and PDF to JPG are free to use without an account or additional software.",
       ],
       [
         "Are my PDF files uploaded to a server?",
-        "The PDF Merger processes document files locally in your browser. The merging workflow does not require sending your PDF documents to a remote processing server.",
+        "PDF Merger, JPG to PDF, and PDF to JPG process your files locally in your browser without sending them to a remote processing server.",
       ],
       [
         "Can I merge selected pages from multiple PDFs?",
@@ -786,7 +786,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       ],
       [
         "Are there any PDF file size limits?",
-        "You can add up to 20 PDF files, with a maximum of 25 MiB per file and 100 MiB per batch. Each source can contain up to 1,000 pages, with a combined source limit of 3,000 pages.",
+        "Limits vary by tool. In PDF Merger, you can add up to 20 PDF files, with a maximum of 25 MiB per file and 100 MiB per batch. Each source can contain up to 1,000 pages, with a combined source limit of 3,000 pages.",
       ],
     ],
     ctaHeading: "Make Everyday PDF Tasks Simpler",
@@ -797,7 +797,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     slug: "calculators",
     label: "EVERYDAY CALCULATION TOOLKIT",
     heading: "Free Online Calculators",
-    lead: "Calculate the time between dates, find future or past dates, and count business days with SpiffyTool's browser-based Date Difference Calculator.",
+    lead: "Calculate the time between dates, find future or past dates, and count business days with SpiffyTool's browser-based Date Difference Calculator. Use Matrix Density Calculator to find the percentage of nonzero entries in a matrix.",
     seo: {
       title: "Free Online Calculators – Date & Business Days | SpiffyTool",
       description:
@@ -814,7 +814,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     ],
     exploreHeading: "Explore Calculator Tools",
     exploreText:
-      "Choose Date Difference Calculator to measure calendar intervals, calculate future or past dates, or count working days.",
+      "Choose Date Difference Calculator to measure calendar intervals, calculate future or past dates, or count working days. Choose Matrix Density Calculator to check density, sparsity, and zero and nonzero counts.",
     searchPlaceholder: "Search calculators...",
     cardDescriptions: {
       "date-difference-calculator":
@@ -841,7 +841,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       [
         "globe",
         "Calculate Directly in Your Browser",
-        "Use the available calculator without installing additional software or creating an account.",
+        "Use either calculator without installing additional software or creating an account.",
       ],
     ],
     stepsHeading: "How to Use SpiffyTool Calculators",
@@ -923,7 +923,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
             "Leap years, month lengths and inclusive counting can affect the result. A calendar day also does not necessarily represent exactly 24 elapsed hours when daylight saving time changes occur.",
           ],
           [
-            "The available calculator works with calendar dates rather than time-of-day or time-zone inputs. Use its results for date-based planning and review the selected settings before applying them to important deadlines.",
+            "Date Difference Calculator works with calendar dates rather than time-of-day or time-zone inputs. Use its results for date-based planning and review the selected settings before applying them to important deadlines.",
           ],
         ],
       ],
@@ -939,11 +939,11 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       ],
       [
         "Are SpiffyTool calculators free to use?",
-        "Yes. The currently available calculator is free to use and does not require registration or a software download.",
+        "Yes. Both calculators are free to use without registration or a software download.",
       ],
       [
         "Which calculators are currently available on SpiffyTool?",
-        "Matrix Density Calculator measures how many entries are nonzero. Date Difference Calculator includes three modes for measuring date differences, adding or subtracting calendar periods, and counting business days.",
+        "Matrix Density Calculator reports the percentage of nonzero entries and the percentage of zeros. Date Difference Calculator includes three modes for measuring date differences, adding or subtracting calendar periods, and counting business days.",
       ],
       [
         "How do I calculate the number of days between two dates?",
