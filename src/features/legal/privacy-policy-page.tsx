@@ -76,7 +76,7 @@ const sections: LegalSection[] = [
   },
   {
     id: "privacy-third-parties",
-    title: "Optional Google Analytics",
+    title: "Optional Google Analytics and advertising status",
     content: (
       <>
         {" "}
@@ -209,6 +209,26 @@ const sections: LegalSection[] = [
             Google’s Analytics retention guidance
           </a>
           .
+        </p>
+        <h3>Google AdSense</h3>
+        <p>
+          Google AdSense is not currently active on SpiffyTool. We don’t display
+          ads. Allowing Analytics does not give consent to advertising.
+        </p>
+        <p>
+          If we enable Google advertising, Google and other advertising vendors
+          may use cookies or similar technologies to show ads based on your
+          previous visits to SpiffyTool or other websites. Google may also use
+          web beacons, IP addresses, and other identifiers to deliver ads and
+          measure their performance.
+        </p>
+        <p>
+          You can manage or turn off personalized ads in{" "}
+          <a href="https://adssettings.google.com/partnerads">Google Ads Settings</a>.
+          You can also use{" "}
+          <a href="https://youradchoices.com/control">YourAdChoices</a> to opt
+          out of interest-based advertising from participating vendors. We’ll
+          update this policy if our advertising practices change.
         </p>
       </>
     ),
