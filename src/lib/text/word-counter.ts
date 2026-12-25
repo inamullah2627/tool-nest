@@ -212,7 +212,7 @@ export function validateTextFile(file: {
   if (!validExtension || !validType)
     return "Unsupported file. Please choose a plain .txt file.";
   if (file.size > MAX_TEXT_FILE_BYTES)
-    return "This file exceeds the 1 MB size limit. Please choose a smaller text file.";
+    return "This file exceeds the 1 MiB size limit. Please choose a smaller text file.";
   return null;
 }
 

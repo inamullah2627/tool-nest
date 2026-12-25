@@ -113,7 +113,7 @@ export const combinePdfArticle: Article = {
       "SpiffyTool processes the PDFs in your browser. The merger doesn’t send them to a server for processing. For confidential documents, check your organization’s rules before using a browser tool and check whether your download folder syncs to a shared account.",
     ),
     p(
-      "The merger accepts 2 to 20 PDFs. Each file can be up to 25 MB and 1,000 pages. The whole batch can be up to 100 MB and 3,000 pages. These checks apply to the original files, before you select pages.",
+      "The merger accepts 2 to 20 PDFs. Each file can be up to 25 MiB and 1,000 pages. The whole batch can be up to 100 MiB and 3,000 pages. These checks apply to the original files, before you select pages.",
     ),
     h2("What to check if the merge fails"),
     {

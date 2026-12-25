@@ -486,7 +486,6 @@ function ContextualToolCta({ toolId }: { toolId: string }) {
   const isRobotsGenerator = tool.id === "robots-txt-generator";
   const isDuplicateRemover = tool.id === "remove-duplicate-lines";
   const isImageCompressor = tool.id === "image-compressor";
-  const operational = tool.implementationStatus === "operational";
   return (
     <aside className="atc">
       <span className="cico">
@@ -529,22 +528,15 @@ function ContextualToolCta({ toolId }: { toolId: string }) {
                   : "Beautify, validate and minify JSON directly in your browser."}
         </p>
       </div>
-      {operational ? (
-        <Link href={`/tools/${tool.slug}`} className="btn pr">
-          Try {tool.name}
-        </Link>
-      ) : (
-        <span className="btn blog-disabled-action" aria-disabled="true">
-          Coming Soon
-        </span>
-      )}
+      <Link href={`/tools/${tool.slug}`} className="btn pr">
+        Try {tool.name}
+      </Link>
     </aside>
   );
 }
 
 function SidebarTool({ tool }: { tool: (typeof tools)[number] }) {
   const category = categoryMap[tool.category];
-  const operational = tool.implementationStatus === "operational";
   return (
     <article className="tc article-sidebar-tool">
       <span className="cico">
@@ -565,24 +557,14 @@ function SidebarTool({ tool }: { tool: (typeof tools)[number] }) {
       </span>
       <span className="cat">{category.name}</span>
       <h3>
-        {operational ? (
-          <Link className="tool-heading-link" href={`/tools/${tool.slug}`}>
-            {tool.name}
-          </Link>
-        ) : (
-          tool.name
-        )}
+        <Link className="tool-heading-link" href={`/tools/${tool.slug}`}>
+          {tool.name}
+        </Link>
       </h3>
       <p>{tool.shortDescription}</p>
-      {operational ? (
-        <Link href={`/tools/${tool.slug}`} className="btn pr">
-          Try {tool.name}
-        </Link>
-      ) : (
-        <span className="btn blog-disabled-action" aria-disabled="true">
-          Coming Soon
-        </span>
-      )}
+      <Link href={`/tools/${tool.slug}`} className="btn pr">
+        Try {tool.name}
+      </Link>
     </article>
   );
 }

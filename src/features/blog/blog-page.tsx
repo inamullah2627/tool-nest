@@ -6,7 +6,7 @@ import { DesignFooter, DesignHeader } from "@/components/design/site-shell";
 import { Icon } from "@/components/design/icon";
 import {
   articleCategories,
-  articles,
+  articles as catalog,
   type ArticleCategoryId,
 } from "@/data/articles";
 import { tools } from "@/data/tools";
@@ -24,6 +24,9 @@ import {
 } from "./blog-components";
 
 const PAGE_SIZE = 6;
+const articles = catalog.filter(
+  (article) => article.status === "published" && article.content?.length,
+);
 
 export function BlogPage() {
   const [search, setSearch] = useState("");
@@ -79,7 +82,7 @@ export function BlogPage() {
             <h1>Insights, Guides &amp; Tutorials</h1>
             <p className="lead">
               Practical guides, developer tips, SEO strategies and productivity
-              insights to help you get more done with SpiffyTool.
+              insights, with examples for writing, images, PDFs, and matrices.
             </p>
             <div className="sw blog-search">
               <div className="sb">

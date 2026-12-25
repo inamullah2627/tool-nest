@@ -1078,9 +1078,6 @@ section {
 .tool-card-list .use-link {
   margin: 0;
 }
-.tool-card.upcoming {
-  min-height: 190px;
-}
 .empty-state {
   padding: 70px 24px;
   text-align: center;

@@ -9,8 +9,8 @@ export interface Tool {
   iconKey: string;
   keywords: string[];
   group: string;
-  availability: "catalog" | "coming-soon";
-  implementationStatus: "operational" | "planned" | "coming-soon";
+  availability: "catalog";
+  implementationStatus: "operational";
   featured: boolean;
   seo: { title: string; description: string };
 }

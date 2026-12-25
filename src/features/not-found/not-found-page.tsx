@@ -216,20 +216,16 @@ export function NotFoundPage() {
                   <Link
                     key={category.id}
                     href={`/tools/category/${category.id}`}
-                    className={category.active ? "bc" : "bc off"}
+                    className="bc"
                     style={{ "--c": category.color } as React.CSSProperties}
                   >
                     <span className="cico">
                       <Icon name={categoryIcons[category.id]} size={22} />
                     </span>
                     <h3>{category.name}</h3>
-                    {category.active ? (
-                      <span className="go">
-                        {count} tools <Icon name="arrow" size={16} />
-                      </span>
-                    ) : (
-                      <span className="soon">Coming Soon</span>
-                    )}
+                    <span className="go">
+                      {count} tools <Icon name="arrow" size={16} />
+                    </span>
                   </Link>
                 );
               })}

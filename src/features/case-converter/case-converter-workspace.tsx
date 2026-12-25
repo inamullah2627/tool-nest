@@ -390,7 +390,7 @@ export function CaseConverterWorkspace() {
           <Icon name="shieldCheck" size={20} />
           <span>
             Your text is processed directly in your browser and is never
-            uploaded or persisted. TXT files are limited to 1 MB.
+            uploaded or persisted. TXT files are limited to 1 MiB.
           </span>
         </div>
       </div>

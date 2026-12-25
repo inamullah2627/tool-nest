@@ -4,7 +4,7 @@ export const categories: Category[] = [
     id: "developer",
     name: "Developer Tools",
     shortName: "Developer",
-    description: "Format, encode and optimize your code.",
+    description: "Format JSON and HTML, and minify CSS.",
     color: "#4F46E5",
     iconKey: "Braces",
     active: true,
@@ -100,24 +100,6 @@ const entries: Array<
     "Minifier",
   ],
   [
-    "base64-encoder-decoder",
-    "Base64 Encoder / Decoder",
-    "developer",
-    "Encode and decode Base64 strings.",
-    ["base64", "encode", "decode"],
-    false,
-    "Encoder & Decoder",
-  ],
-  [
-    "url-encoder-decoder",
-    "URL Encoder / Decoder",
-    "developer",
-    "Encode and decode URL-safe text.",
-    ["url", "encode", "decode"],
-    false,
-    "Encoder & Decoder",
-  ],
-  [
     "word-counter",
     "Word Counter",
     "text",
@@ -154,15 +136,6 @@ const entries: Array<
     "Text Cleaning",
   ],
   [
-    "lorem-ipsum-generator",
-    "Lorem Ipsum Generator",
-    "text",
-    "Generate placeholder text for design projects.",
-    ["placeholder", "dummy", "design"],
-    false,
-    "Text Generators",
-  ],
-  [
     "meta-tag-generator",
     "Meta Tag Generator",
     "seo",
@@ -170,15 +143,6 @@ const entries: Array<
     ["meta", "title", "description"],
     true,
     "Metadata",
-  ],
-  [
-    "keyword-density-checker",
-    "Keyword Density Checker",
-    "seo",
-    "Analyze keyword frequency in text.",
-    ["keyword", "density", "analysis"],
-    false,
-    "Content Analysis",
   ],
   [
     "url-slug-generator",
@@ -221,15 +185,11 @@ const icons: Record<string, string> = {
   "json-formatter": "Braces",
   "html-formatter": "CodeXml",
   "css-minifier": "Minimize2",
-  "base64-encoder-decoder": "Binary",
-  "url-encoder-decoder": "Link",
   "word-counter": "Hash",
   "case-converter": "CaseSensitive",
   "remove-duplicate-lines": "CopyMinus",
   "text-cleaner": "Sparkles",
-  "lorem-ipsum-generator": "AlignLeft",
   "meta-tag-generator": "Tags",
-  "keyword-density-checker": "ChartNoAxesColumnIncreasing",
   "url-slug-generator": "Route",
   "robots-txt-generator": "Bot",
   "open-graph-generator": "Share2",
@@ -246,21 +206,7 @@ export const tools: Tool[] = [
       keywords,
       group,
       availability: "catalog",
-      implementationStatus:
-        slug === "json-formatter" ||
-        slug === "html-formatter" ||
-        slug === "css-minifier" ||
-        slug === "word-counter" ||
-        slug === "case-converter" ||
-        slug === "remove-duplicate-lines" ||
-        slug === "meta-tag-generator" ||
-        slug === "url-slug-generator" ||
-        slug === "robots-txt-generator" ||
-        slug === "open-graph-generator" ||
-        slug === "text-cleaner" ||
-        slug === "date-difference-calculator"
-          ? "operational"
-          : "planned",
+      implementationStatus: "operational",
       featured,
       seo:
         slug === "json-formatter"
@@ -533,112 +479,6 @@ export const tools: Tool[] = [
 export const categoryMap = Object.fromEntries(
   categories.map((category) => [category.id, category]),
 ) as Record<CategoryId, Category>;
-
-type PlannedTool = Pick<
-  Tool,
-  "id" | "slug" | "name" | "shortDescription" | "category" | "iconKey" | "group"
->;
-
-export const plannedCategoryTools: PlannedTool[] = [
-  [
-    "webp-converter",
-    "WebP Converter",
-    "image",
-    "Convert supported images to WebP.",
-    "Image",
-    "Conversion",
-  ],
-  [
-    "png-to-jpg",
-    "PNG to JPG Converter",
-    "image",
-    "Convert PNG images to JPG.",
-    "Repeat2",
-    "Conversion",
-  ],
-  [
-    "jpg-to-png",
-    "JPG to PNG Converter",
-    "image",
-    "Convert JPG images to PNG.",
-    "Repeat2",
-    "Conversion",
-  ],
-  [
-    "pdf-splitter",
-    "PDF Splitter",
-    "pdf",
-    "Separate PDF pages.",
-    "Scissors",
-    "PDF Management",
-  ],
-  [
-    "pdf-compressor",
-    "PDF Compressor",
-    "pdf",
-    "Reduce PDF file size.",
-    "Minimize2",
-    "Compression",
-  ],
-
-
-  [
-    "pdf-page-organizer",
-    "PDF Page Organizer",
-    "pdf",
-    "Rearrange PDF pages.",
-    "LayoutGrid",
-    "PDF Management",
-  ],
-  [
-    "age-calculator",
-    "Age Calculator",
-    "calculators",
-    "Calculate age from a date of birth.",
-    "CalendarDays",
-    "Date & Time",
-  ],
-  [
-    "bmi-calculator",
-    "BMI Calculator",
-    "calculators",
-    "Calculate body mass index.",
-    "Heart",
-    "Health Calculators",
-  ],
-  [
-    "percentage-calculator",
-    "Percentage Calculator",
-    "calculators",
-    "Perform percentage calculations.",
-    "Percent",
-    "General Calculators",
-  ],
-  [
-    "loan-calculator",
-    "Loan Calculator",
-    "calculators",
-    "Estimate loan payments.",
-    "Wallet",
-    "Financial Calculators",
-  ],
-  [
-    "discount-calculator",
-    "Discount Calculator",
-    "calculators",
-    "Calculate discounts and final prices.",
-    "Tags",
-    "Financial Calculators",
-  ],
-].map(([slug, name, category, shortDescription, iconKey, group]) => ({
-  id: slug,
-  slug,
-  name,
-  category: category as CategoryId,
-  shortDescription,
-  iconKey,
-  group,
-}));
 
 export const liveTools = tools.filter(
   (tool) => tool.implementationStatus === "operational",

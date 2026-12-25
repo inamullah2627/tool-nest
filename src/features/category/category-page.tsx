@@ -24,15 +24,11 @@ const toolIcons: Record<string, IconName> = {
   Braces: "braces",
   CodeXml: "html",
   Minimize2: "min",
-  Binary: "bin",
-  Link: "link",
   Hash: "hash",
   CaseSensitive: "case",
   CopyMinus: "copy",
   Sparkles: "spark",
-  AlignLeft: "align",
   Tags: "tag",
-  ChartNoAxesColumnIncreasing: "bar",
   Route: "route",
   Bot: "bot",
   Share2: "share",
@@ -50,14 +46,6 @@ const toolIcons: Record<string, IconName> = {
   Wallet: "wallet",
   Clock3: "clock",
 };
-
-type CategoryTool = Pick<
-  Tool,
-  "id" | "slug" | "name" | "shortDescription" | "category" | "iconKey" | "group"
-> & { implementationStatus?: Tool["implementationStatus"] };
-
-const isOperational = (tool: CategoryTool) =>
-  tool.implementationStatus === "operational";
 
 const toolCount = (count: number, qualifier = "") =>
   `${count} ${qualifier}${count === 1 ? "tool" : "tools"}`;
@@ -90,11 +78,10 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
   const [group, setGroup] = useState("all");
   const [sort, setSort] = useState("recommended");
   const [view, setView] = useState<"grid" | "list">("grid");
-  const source: CategoryTool[] = tools.filter((tool) => tool.category === slug);
-  const cardDescription = (tool: CategoryTool) =>
+  const source: Tool[] = tools.filter((tool) => tool.category === slug);
+  const cardDescription = (tool: Tool) =>
     config.cardDescriptions?.[tool.slug] ?? tool.shortDescription;
-  const available = config.comingSoon ? 0 : source.filter(isOperational).length;
-  const upcoming = source.length - available;
+  const available = source.length;
   const term = query.trim().toLowerCase();
   const filtered = source.filter(
     (tool) =>
@@ -136,17 +123,9 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
                 </span>
                 <div>
                   <span className="eyebrow">
-                    <Icon
-                      name={
-                        config.comingSoon ? categoryIcons[slug] : "terminal"
-                      }
-                      size={14}
-                    />
+                    <Icon name={"terminal"} size={14} />
                     {config.label}
                   </span>
-                  {config.comingSoon && (
-                    <span className="soon category-soon">Coming Soon</span>
-                  )}
                 </div>
                 <h1>{config.heading}</h1>
                 <p className="lead">{config.lead}</p>
@@ -169,27 +148,19 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
                   <Icon name="arrow" size={16} />
                 </a>
                 <div className="trust category-trust">
-                  {(config.comingSoon
-                    ? ["Coming Soon", "Planned Utilities", "Not Yet Available"]
-                    : [
-                        "Free to Use",
-                        "No Registration",
-                        config.browserLabel ?? "Browser-Based Utilities",
-                      ]
-                  ).map((item) => (
+                  {[
+                    "Free to Use",
+                    "No Registration",
+                    config.browserLabel ?? "Browser-Based Utilities",
+                  ].map((item) => (
                     <span key={item}>
                       <Icon name="check" size={16} />
                       {item}
                     </span>
                   ))}
-                  {!config.comingSoon && (
-                    <span className="mini">
-                      {toolCount(available, "available ")}
-                    </span>
-                  )}
-                  {upcoming > 0 && (
-                    <span className="mini">{upcoming} coming soon</span>
-                  )}
+                  <span className="mini">
+                    {toolCount(available, "available ")}
+                  </span>
                 </div>
               </div>
               <CategoryPreview kind={config.preview} />
@@ -288,7 +259,6 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
                     key={tool.id}
                     tool={tool}
                     description={cardDescription(tool)}
-                    comingSoon={config.comingSoon}
                     favorite={favorites.includes(tool.id)}
                     onFavorite={() => toggleFavorite(tool.id)}
                   />
@@ -412,7 +382,7 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
                 .map((item) => (
                   <Link
                     href={`/tools/category/${item.id}`}
-                    className={`bc ${item.active ? "" : "off"}`}
+                    className="bc"
                     style={{ "--c": item.color } as React.CSSProperties}
                     key={item.id}
                   >
@@ -420,20 +390,14 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
                       <Icon name={categoryIcons[item.id]} size={22} />
                     </span>
                     <h3>{item.name}</h3>
-                    {item.active ? (
-                      <span className="go">
-                        {toolCount(
-                          tools.filter(
-                            (tool) =>
-                              tool.category === item.id && isOperational(tool),
-                          ).length,
-                          "available ",
-                        )}
-                        <Icon name="arrow" size={16} />
-                      </span>
-                    ) : (
-                      <span className="soon">Coming Soon</span>
-                    )}
+                    <span className="go">
+                      {toolCount(
+                        tools.filter((tool) => tool.category === item.id)
+                          .length,
+                        "available ",
+                      )}
+                      <Icon name="arrow" size={16} />
+                    </span>
                   </Link>
                 ))}
             </div>
@@ -473,59 +437,43 @@ export function CategoryPage({ slug }: { slug: keyof typeof categoryConfigs }) {
 function CategoryToolCard({
   tool,
   description,
-  comingSoon,
   favorite,
   onFavorite,
 }: {
-  tool: CategoryTool;
+  tool: Tool;
   description: string;
-  comingSoon: boolean;
   favorite: boolean;
   onFavorite: () => void;
 }) {
-  const available = !comingSoon && isOperational(tool);
   return (
     <article className="tc">
       <div className="top">
         <span className="cico">
           <Icon name={toolIcons[tool.iconKey] ?? "code"} />
         </span>
-        {comingSoon ? (
-          <span className="soon">Coming Soon</span>
-        ) : available ? (
-          <button
-            className="fav"
-            aria-label={`Favorite ${tool.name}`}
-            aria-pressed={favorite}
-            onClick={onFavorite}
-          >
-            <Icon name="heart" size={18} />
-          </button>
-        ) : null}
+        <button
+          className="fav"
+          aria-label={`Favorite ${tool.name}`}
+          aria-pressed={favorite}
+          onClick={onFavorite}
+        >
+          <Icon name="heart" size={18} />
+        </button>
       </div>
       <h3>
-        {available ? (
-          <Link className="tool-heading-link" href={`/tools/${tool.slug}`}>
-            {tool.name}
-          </Link>
-        ) : (
-          tool.name
-        )}
+        <Link className="tool-heading-link" href={`/tools/${tool.slug}`}>
+          {tool.name}
+        </Link>
       </h3>
       <p>{description}</p>
       <span className="cat">{tool.group}</span>
-      {!comingSoon &&
-        (available ? (
-          <Link
-            className="use"
-            href={`/tools/${tool.slug}`}
-            aria-label={`Use Tool: ${tool.name}`}
-          >
-            Use Tool <Icon name="arrow" size={16} />
-          </Link>
-        ) : (
-          <span className="use unavailable">Coming Soon</span>
-        ))}
+      <Link
+        className="use"
+        href={`/tools/${tool.slug}`}
+        aria-label={`Use Tool: ${tool.name}`}
+      >
+        Use Tool <Icon name="arrow" size={16} />
+      </Link>
     </article>
   );
 }

@@ -263,10 +263,11 @@ export function UrlSlugGeneratorPage() {
             database. Review collisions before publishing.
           </p>
           <p>
-            There is no advertised unlimited-processing promise or hard line
-            limit. A warning appears above 1,000 lines because controlled
-            browser text areas and large rendered output can cost more than the
-            slug calculation itself.
+            A warning appears above 1,000 lines because large batches may take
+            longer to process. Each batch supports up to 5,000 lines and
+            262,144 characters in total, with up to 4,096 characters per line.
+            In single mode, the title can contain up to 4,096 characters and
+            the website URL can contain up to 8,192 characters.
           </p>
         </div>
       </section>

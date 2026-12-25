@@ -8,7 +8,7 @@
     "start": "node scripts/serve-static.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "node --test \"qa/phase-2-live/*.test.mjs\" && vitest run --exclude \"qa/phase-2-live/*.test.mjs\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "qa:visual": "node scripts/visual-qa.mjs && node scripts/compare-visuals.mjs",

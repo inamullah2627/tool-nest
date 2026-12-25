@@ -25,11 +25,11 @@ const sectionLinks = [
 const categoryDescriptions: Record<CategoryId, string> = {
   developer: "Format JSON and HTML, validate JSON, or minify CSS.",
   text: "Count words, change letter case, remove duplicate lines, and clean up text.",
-  seo: "Prepare meta tags, URL slugs, and Open Graph tags for sharing.",
-  image: "Compress supported JPEG, PNG, and WebP images.",
-  pdf: "Combine PDFs, choose pages, and arrange them in the order you need.",
+  seo: "Generate meta tags, URL slugs, Open Graph tags, and robots.txt files.",
+  image: "Crop, resize, or compress supported JPEG, PNG, and WebP images.",
+  pdf: "Combine PDFs, choose pages, or convert between JPG and PDF.",
   calculators:
-    "Compare dates, add or subtract time on the calendar, and count business days.",
+    "Compare dates, count business days, or calculate matrix density and sparsity.",
 };
 
 const values: Array<[IconName, string, string]> = [
@@ -283,8 +283,8 @@ export function AboutPage() {
               <div className="about-story-copy">
                 <p>
                   SpiffyTool is an organized collection of online utilities for
-                  working with code, text, website metadata, images, PDFs, and
-                  dates. It gives you one place to find a tool for a quick task.
+                  working with code, text, website metadata, images, PDFs,
+                  dates, and matrices. It gives you one place to find a tool for a quick task.
                 </p>
                 <p>
                   Choose a category, open an available tool, and add your text,

@@ -60,7 +60,7 @@ const faqs = [
   ],
   [
     "How can I reduce image size in KB or MB?",
-    "Choose Target Size and enter a value in KB or MB. SpiffyTool uses 1 KB = 1,024 bytes and 1 MB = 1,048,576 bytes, then tests bounded JPG or WebP quality levels. The requested size is best effort, not guaranteed.",
+    "Choose Target Size and enter a value in KB or MiB. SpiffyTool uses 1 KB = 1,024 bytes and 1 MiB = 1,048,576 bytes, then tests bounded JPG or WebP quality levels. The requested size is best effort, not guaranteed.",
   ],
   [
     "Can I compress an image to 50KB?",
@@ -142,7 +142,7 @@ export function ImageCompressorPage() {
                 [
                   "sliders",
                   "Adjust Quality or Target",
-                  "Set the quality percentage, or enter a target using binary KB or MB units.",
+                  "Set the quality percentage, or enter a target using KB or MiB.",
                 ],
                 [
                   "maximize",
@@ -233,7 +233,7 @@ export function ImageCompressorPage() {
             <p>
               Target Size mode is useful when a form, email service or content
               system has a file-size limit. SpiffyTool interprets one KB as 1,024
-              bytes and one MB as 1,048,576 bytes. For JPG and WebP output, it
+              bytes and one MiB as 1,048,576 bytes. For JPG and WebP output, it
               measures a bounded set of browser-encoded candidates and returns
               the highest attempted quality that meets the target. If none fit,
               it returns the smallest measured candidate and labels the target

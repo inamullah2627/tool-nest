@@ -58,7 +58,9 @@ export function LegalPageLayout({
   relatedDocuments,
 }: Props) {
   const updatedDate =
-    legalPath === "/privacy-policy" ? "2026-12-15" : legalLastUpdatedDate;
+    legalPath === "/privacy-policy" || legalPath === "/disclaimer"
+      ? "2026-12-25"
+      : legalLastUpdatedDate;
   const effectiveDate = legalEffectiveDate(legalPath);
   const [activeId, setActiveId] = useState(sections[0]?.id ?? "");
   const [mobileOpen, setMobileOpen] = useState(false);

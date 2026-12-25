@@ -35,25 +35,29 @@ export const sections: LegalSection[] = [
         Meta Tag Generator, Open Graph Generator, and URL Slug Generator
         produce draft metadata, previews, or suggested slugs. Search engines and social platforms may rewrite or ignore
         metadata. Using these tools cannot guarantee ranking, indexing, or a
-        particular display.
+        particular display. Review the rules from Robots.txt Generator before
+        publishing them. A robots.txt file cannot prevent access to private
+        content or guarantee that a URL stays out of search results.
       </p>
     ),
   },
   {
     id: "disclaimer-image",
-    title: "Image Compression",
+    title: "Image Compression, Resizing, and Cropping",
     content: (
       <p>
         Image Compressor attempts to reach your target file size. Compression may change image
         quality, dimensions, or format depending on your settings. If the tool
         keeps the original file, embedded metadata may remain. Keep the original
-        and inspect the download where quality or privacy matters.
+        and inspect the download where quality or privacy matters. After using
+        Image Resizer or Image Cropper, check the dimensions and make sure the
+        image includes the details you need.
       </p>
     ),
   },
   {
     id: "disclaimer-pdf",
-    title: "PDF Merging",
+    title: "PDF Merging and Conversion",
     content: (
       <p>
         PDF Merger support varies with the file and its features. Keep the originals
@@ -62,13 +66,15 @@ export const sections: LegalSection[] = [
         can carry through to the merged PDF. Verify links and advanced document
         features before relying on the merged copy. Use a dedicated review
         process for malware screening, redaction, or sanitization before
-        sharing a sensitive document.
+        sharing a sensitive document. With JPG to PDF, check page order and
+        image quality. With PDF to JPG, text becomes part of the image and
+        can’t be selected as text in the JPG.
       </p>
     ),
   },
   {
     id: "disclaimer-calculators",
-    title: "Date Difference Calculator",
+    title: "Date Difference Calculator and Matrix Density Calculator",
     content: (
       <p>
         The Date Difference Calculator uses calendar dates and your selected
@@ -76,7 +82,9 @@ export const sections: LegalSection[] = [
         and any holidays you enter manually. Hours, minutes, and seconds are conversions based on 24 hours per
         day. Clock changes and time zones can affect actual elapsed time.
         Independently verify important dates and official deadlines with the
-        relevant authority.
+        relevant authority. Matrix Density Calculator results depend on the
+        entries you provide. Calculator results are for general information
+        and do not constitute financial, medical, legal, or tax advice.
       </p>
     ),
   },

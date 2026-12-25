@@ -2,8 +2,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
-import { articles } from "../src/data/articles.ts";
-import { categories, plannedCategoryTools, tools } from "../src/data/tools.ts";
+import { articles } from "./qa-articles.mjs";
+import { categories, tools } from "../src/data/tools.ts";
 
 const base = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
 const origin = process.env.QA_SITE_ORIGIN ?? base;
@@ -12,23 +12,20 @@ const widths = [1440, 1024, 768, 390, 375, 320];
 const operational = tools.filter(
   (tool) => tool.implementationStatus === "operational",
 );
-const planned = [
-  ...tools.filter((tool) => tool.implementationStatus !== "operational"),
-  ...plannedCategoryTools,
-];
 const published = articles.filter(
   (article) => article.status === "published" && article.content?.length,
 );
 const draft = articles.filter((article) => !published.includes(article));
-const categoryPaths = categories.map(({ id }) => "/tools/category/" + id);
+const categoryPaths = categories.filter((c) => c.active).map(({ id }) => "/tools/category/" + id);
 const toolPaths = operational.map(({ slug }) => "/tools/" + slug);
 const articlePaths = published.map(({ slug }) => "/blog/" + slug);
-const excluded = [
+const legalPaths = [
   "/privacy-policy",
   "/terms-and-conditions",
   "/disclaimer",
-  "/search",
 ];
+const release = process.env.TOOLNEST_ENV === "release";
+const excluded = ["/search", ...(release ? [] : legalPaths)];
 const eligible = [
   "/",
   "/about",
@@ -38,10 +35,10 @@ const eligible = [
   ...categoryPaths,
   ...toolPaths,
   ...articlePaths,
+  ...(release ? legalPaths : []),
 ];
 const routes = [...eligible, ...excluded];
 const unavailable = [
-  ...planned.map(({ slug }) => "/tools/" + slug),
   ...draft.map(({ slug }) => "/blog/" + slug),
 ];
 const failures = [];
@@ -100,7 +97,7 @@ try {
   report.sitemap = sitemap;
   report.robots = robots;
   const absolute = (path) => new URL(path, origin).href;
-  check(sitemapResponse.ok && sitemap.length === 30, "30 sitemap entries");
+  check(sitemapResponse.ok && sitemap.length === eligible.length, "sitemap entry count");
   check(
     sitemap.every((url) => new URL(url).origin === origin),
     "sitemap origin",

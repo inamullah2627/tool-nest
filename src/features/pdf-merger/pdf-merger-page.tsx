@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import { ToolGuideLink } from "@/components/tools/tool-guide-link";
 import { FaqSection } from "@/components/shared/faq-section";
 import { Icon } from "@/components/design/icon";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -188,6 +189,7 @@ export function PdfMergerPage() {
                 combine PDFs in Preview
               </Link>{" "}
               by dragging individual pages into place.
+              <ToolGuideLink toolSlug={tool.slug} alreadyLinked="how-to-combine-pdf-files-on-mac" />
             </p>
           </div>
         </div>

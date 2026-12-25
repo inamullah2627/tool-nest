@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
-import { articles } from "../src/data/articles.ts";
-import { categories, tools, plannedCategoryTools } from "../src/data/tools.ts";
+import { articles } from "./qa-articles.mjs";
+import { categories, tools } from "../src/data/tools.ts";
 
 const base = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
 const origin = process.env.QA_SITE_ORIGIN ?? base;
@@ -11,22 +11,18 @@ const preview = process.env.QA_PREVIEW === "1";
 const operational = tools.filter(
   (tool) => tool.implementationStatus === "operational",
 );
-const unavailable = [
-  ...tools.filter((tool) => !operational.includes(tool)),
-  ...plannedCategoryTools,
-].map(({ slug }) => "/tools/" + slug);
-unavailable.push(
-  ...articles
-    .filter(
-      (article) => article.status !== "published" || !article.content?.length,
-    )
-    .map(({ slug }) => "/blog/" + slug),
+const unavailable = articles
+  .filter(
+    (article) => article.status !== "published" || !article.content?.length,
+  )
+  .map(({ slug }) => "/blog/" + slug);
+const published = articles.filter(
+  (article) => article.status === "published" && article.content?.length,
 );
-const guides = [
-  "how-to-format-json-in-vscode",
-  "how-to-reduce-image-size-in-kb",
-  "how-to-remove-duplicate-lines",
-];
+const guides = published
+  .toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  .slice(0, 3)
+  .map((article) => article.slug);
 const title = "Free Online Tools for Everyday Tasks";
 const description =
   "Use free online tools to format code, edit text, generate SEO tags, compress images, merge PDFs and calculate date differences. No signup required.";
@@ -307,9 +303,14 @@ try {
         );
         assert.deepEqual(
           await page
-            .locator(`#mega a.t[href="/tools/category/${category.id}"] ~ .l > a`)
+            .locator(
+              `#mega a.t[href="/tools/category/${category.id}"] ~ .l > a`,
+            )
             .evaluateAll((links) =>
-              links.map((link) => [link.textContent, link.getAttribute("href")]),
+              links.map((link) => [
+                link.textContent,
+                link.getAttribute("href"),
+              ]),
             ),
           operational
             .filter((tool) => tool.category === category.id)
@@ -392,7 +393,25 @@ try {
     };
     assert.equal(sitemap.status(), 200);
     assert.equal(robots.status(), 200);
-    assert.equal(urls.length, 30);
+    const expected = [
+      "/",
+      "/about",
+      "/contact",
+      "/tools",
+      "/blog",
+      ...categories
+        .filter((c) => c.active)
+        .map((c) => "/tools/category/" + c.id),
+      ...operational.map((tool) => "/tools/" + tool.slug),
+      ...published.map((article) => "/blog/" + article.slug),
+      ...(process.env.TOOLNEST_ENV === "release"
+        ? ["/privacy-policy", "/terms-and-conditions", "/disclaimer"]
+        : []),
+    ];
+    assert.deepEqual(
+      urls.map((url) => new URL(url).pathname).sort(),
+      expected.sort(),
+    );
     assert(urls.some((url) => new URL(url).href === evidence.home.canonical));
     assert(urls.every((url) => new URL(url).origin === origin));
     assert.match(directives, /Allow: \//);

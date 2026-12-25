@@ -103,7 +103,7 @@ export function CssWorkspace() {
       return;
     }
     if (inputMetrics.bytes > MAX_CSS_FILE_BYTES) {
-      setError("Input exceeds the 2 MB processing limit.");
+      setError("Input exceeds the 2 MiB processing limit.");
       setStatus("error");
       return;
     }
@@ -415,7 +415,7 @@ export function CssWorkspace() {
           <span>
             CSS is processed locally and displayed only as text. It is never
             uploaded, persisted, applied to SpiffyTool or used to fetch
-            referenced URLs. Files are limited to 2 MB.
+            referenced URLs. Files are limited to 2 MiB.
           </span>
         </div>
       </div>

@@ -13,7 +13,6 @@ export type CategoryConfig = {
   browserLabel?: string;
   seo?: { title: string; description: string; socialTitle?: string };
   button: string;
-  comingSoon: boolean;
   groups: string[];
   exploreHeading?: string;
   exploreText: string;
@@ -49,8 +48,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Use free online developer tools to format and validate JSON, beautify HTML and minify CSS. Browser-based code utilities with no signup required.",
     },
     button: "Browse Developer Tools",
-    comingSoon: false,
-    groups: ["Formatter", "Minifier", "Encoder & Decoder"],
+    groups: ["Formatter", "Minifier"],
     exploreText:
       "Browse the developer toolkit by task or search by tool name.",
     preview: "code",
@@ -155,12 +153,10 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Count words, convert letter case, remove duplicate lines and clean messy text with free online text tools. No downloads or signup required.",
     },
     button: "Browse Text Tools",
-    comingSoon: false,
     groups: [
       "Text Analysis",
       "Text Formatting",
       "Text Cleaning",
-      "Text Generators",
     ],
     exploreText:
       "Find the right tool to count, format or clean your text.",
@@ -173,8 +169,6 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Remove repeated lines from text with options for matching, sorting and output.",
       "text-cleaner":
         "Clean up unwanted spaces, line breaks, HTML tags and other text clutter.",
-      "lorem-ipsum-generator":
-        "Generate placeholder text for layouts and design projects.",
     },
     preview: "text",
     featuresHeading: "Make Everyday Text Tasks Simpler",
@@ -296,10 +290,8 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       socialTitle: "Free Online SEO Tools – Tags & URL Slugs",
     },
     button: "Browse SEO Tools",
-    comingSoon: false,
     groups: [
       "Metadata",
-      "Content Analysis",
       "URL Optimization",
       "Technical SEO",
     ],
@@ -308,7 +300,6 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     cardDescriptions: {
       "meta-tag-generator":
         "Generate HTML title tags, meta descriptions, canonical tags and robots meta directives.",
-      "keyword-density-checker": "Analyze keyword frequency in text.",
       "url-slug-generator":
         "Convert text into clean URL slugs with customizable formatting and bulk generation.",
       "robots-txt-generator": "Generate website crawler instructions.",
@@ -483,7 +474,6 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       socialTitle: "Free Online Image Tools – Compress, Resize & Convert",
     },
     button: "Browse Image Tools",
-    comingSoon: false,
     groups: ["Compression", "Resizing & Cropping"],
     exploreHeading: "Explore Image Tools",
     exploreText:
@@ -641,7 +631,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     slug: "pdf",
     label: "BROWSER-BASED PDF UTILITIES",
     heading: "Free Online PDF Tools",
-    lead: "Working with several PDF documents shouldn't require complicated software. SpiffyTool offers a free, browser-based PDF Merger that lets you combine files, choose the pages you need, and arrange documents before downloading a single PDF.",
+    lead: "Working with several PDF documents shouldn't require complicated software. SpiffyTool offers a free, browser-based PDF Merger that lets you combine files, choose the pages you need, and arrange documents before downloading a single PDF. You can also combine JPG images into a PDF or save selected PDF pages as JPG images.",
     leadDetail:
       "PDF Merger, JPG to PDF and PDF to JPG are currently available.",
     browserLabel: "Browser-Based Processing",
@@ -651,12 +641,11 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Explore free online PDF tools at SpiffyTool. Merge PDF files, select page ranges, reorder documents, and download your combined PDF directly in your browser.",
     },
     button: "Browse PDF Tools",
-    comingSoon: false,
     groups: ["PDF Management", "Conversion"],
     preview: "pdf",
     exploreHeading: "Explore PDF Tools",
     exploreText:
-      "Find the right utility for your PDF workflow. Start with PDF Merger to combine documents and select the pages you want to keep in your final file.",
+      "Use PDF Merger to combine selected pages from several documents, JPG to PDF to assemble photos into one document, or PDF to JPG to save individual pages as images.",
     cardDescriptions: {
       "pdf-merger":
         "Join PDF files, reorder documents, select page ranges, and rotate selected pages from each source, then combine them in your browser.",
@@ -666,12 +655,12 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       [
         "file",
         "Browser-Based Processing",
-        "PDF Merger processes your documents directly in your browser. Your files do not need to be uploaded to a remote server for merging.",
+        "All three tools process files in your browser. You can merge PDFs or convert between PDF and JPG without uploading files to a server.",
       ],
       [
         "shieldCheck",
         "Free and Easy to Access",
-        "Open the merger, select your documents, and download the combined file without creating an account or installing additional software.",
+        "Merge documents, create a PDF from photos, or export pages as JPG images without creating an account or installing additional software.",
       ],
       [
         "user",
@@ -681,7 +670,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       [
         "globe",
         "Useful for Everyday Tasks",
-        "Combine invoices, assignments, application documents, reports, and other files into a single PDF that is easier to organize and share.",
+        "Combine invoices into one PDF, turn photos of an assignment into a document, or save a report page as a JPG.",
       ],
     ],
     stepsHeading: "Merge PDFs in Three Simple Steps",
@@ -721,10 +710,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Choose the Right PDF Workflow",
         [
           [
-            "Merging, splitting, compressing, and organizing PDFs serve different purposes. A merger brings pages from multiple documents into one file, while a splitter separates pages into different outputs.",
-          ],
-          [
-            "A page organizer focuses on arranging pages within a document. PDF compression, on the other hand, aims to reduce file size. Choosing the right utility depends on what you want your final document to look like.",
+            "Use PDF Merger to combine documents or select specific pages. To save PDF pages as images, use PDF to JPG.",
           ],
           [
             "For photos and scans, use the ", { href: "/tools/jpg-to-pdf", label: "JPG to PDF converter" }, ".",
@@ -758,15 +744,15 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     faqs: [
       [
         "What are online PDF tools?",
-        "Online PDF tools help you perform document-related tasks through a web browser. Depending on the utility, these tasks may include merging, splitting, compressing, converting, or organizing PDF files.",
+        "SpiffyTool lets you merge PDF files, turn JPG images into a PDF, or convert PDF pages to JPG images.",
       ],
       [
         "Are SpiffyTool PDF tools free to use?",
-        "The currently available PDF Merger is free to use. You do not need to create an account or install additional software to merge and download your documents.",
+        "PDF Merger, JPG to PDF, and PDF to JPG are free to use without an account or additional software.",
       ],
       [
         "Are my PDF files uploaded to a server?",
-        "The PDF Merger processes document files locally in your browser. The merging workflow does not require sending your PDF documents to a remote processing server.",
+        "PDF Merger, JPG to PDF, and PDF to JPG process your files locally in your browser without sending them to a remote processing server.",
       ],
       [
         "Can I merge selected pages from multiple PDFs?",
@@ -786,18 +772,18 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       ],
       [
         "Are there any PDF file size limits?",
-        "You can add up to 20 PDF files, with a maximum of 25 MiB per file and 100 MiB per batch. Each source can contain up to 1,000 pages, with a combined source limit of 3,000 pages.",
+        "JPG to PDF accepts up to 20 images of up to 20 MiB each. PDF to JPG accepts one PDF up to 50 MiB. In PDF Merger, you can add up to 20 PDF files, with a maximum of 25 MiB per file and 100 MiB per batch. Each source can contain up to 1,000 pages, with a combined source limit of 3,000 pages.",
       ],
     ],
     ctaHeading: "Make Everyday PDF Tasks Simpler",
     ctaText:
-      "Start with PDF Merger to bring your documents together, or explore other SpiffyTool utilities for your everyday work.",
+      "Combine documents with PDF Merger, create a PDF from JPG images, or save selected PDF pages as JPG images.",
   },
   calculators: {
     slug: "calculators",
     label: "EVERYDAY CALCULATION TOOLKIT",
     heading: "Free Online Calculators",
-    lead: "Calculate the time between dates, find future or past dates, and count business days with SpiffyTool's browser-based Date Difference Calculator.",
+    lead: "Calculate the time between dates, find future or past dates, and count business days with SpiffyTool's browser-based Date Difference Calculator. Use Matrix Density Calculator to find the percentage of nonzero entries in a matrix.",
     seo: {
       title: "Free Online Calculators – Date & Business Days | SpiffyTool",
       description:
@@ -805,23 +791,20 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       socialTitle: "Free Online Calculators – Date & Business Days",
     },
     button: "Browse Calculators",
-    comingSoon: false,
     groups: [
       "Date & Time",
       "General Calculators",
-      "Financial Calculators",
-      "Health Calculators",
     ],
     exploreHeading: "Explore Calculator Tools",
     exploreText:
-      "Choose Date Difference Calculator to measure calendar intervals, calculate future or past dates, or count working days.",
+      "Choose Date Difference Calculator to measure calendar intervals, calculate future or past dates, or count working days. Choose Matrix Density Calculator to check density, sparsity, and zero and nonzero counts.",
     searchPlaceholder: "Search calculators...",
     cardDescriptions: {
       "date-difference-calculator":
         "Calculate days between dates, measure weeks, months and years, add or subtract calendar periods, and count business days using custom working days and holidays.",
     },
     preview: "calculator",
-    featuresHeading: "Simplify Your Everyday Date Calculations",
+    featuresHeading: "Calculate Date Intervals and Matrix Density",
     features: [
       [
         "clock",
@@ -840,26 +823,26 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       ],
       [
         "globe",
-        "Calculate Directly in Your Browser",
-        "Use the available calculator without installing additional software or creating an account.",
+        "Check Matrix Density and Sparsity",
+        "See how many entries are nonzero and how many are zero, along with each share of the matrix.",
       ],
     ],
     stepsHeading: "How to Use SpiffyTool Calculators",
     steps: [
       [
         "cursor",
-        "Choose a Calculation Mode",
-        "Open Date Difference Calculator and select Date Difference, Add / Subtract Dates, or Business Days, depending on your task.",
+        "Choose a Calculator",
+        "Open Date Difference Calculator and select Date Difference, Add / Subtract Dates, or Business Days. For a numeric matrix, open Matrix Density Calculator.",
       ],
       [
         "edit",
-        "Enter Your Dates and Settings",
-        "Provide the required dates, calendar periods or working-day preferences. Check whether your calculation should include both the start and end dates where applicable.",
+        "Enter Your Dates or Matrix",
+        "Provide the required dates, calendar periods or working-day preferences. For a matrix, enter one row per line with the same number of values in each row. Separate values with spaces or commas.",
       ],
       [
         "check",
         "Review Your Results",
-        "Check the calculated date or time interval and make sure your selected counting method matches the task you are completing.",
+        "For dates, check the interval and whether both dates are included. For a matrix, review the zero and nonzero counts alongside density and sparsity.",
       ],
     ],
     educationHeading: "Choose the Right Calculator for Your Task",
@@ -923,7 +906,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
             "Leap years, month lengths and inclusive counting can affect the result. A calendar day also does not necessarily represent exactly 24 elapsed hours when daylight saving time changes occur.",
           ],
           [
-            "The available calculator works with calendar dates rather than time-of-day or time-zone inputs. Use its results for date-based planning and review the selected settings before applying them to important deadlines.",
+            "Date Difference Calculator works with calendar dates rather than time-of-day or time-zone inputs. Use its results for date-based planning and review the selected settings before applying them to important deadlines.",
           ],
         ],
       ],
@@ -935,15 +918,15 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     faqs: [
       [
         "What are free online calculators?",
-        "Free online calculators are browser-accessible utilities that help you perform specific calculations without installing software. SpiffyTool currently offers date differences, date arithmetic and business-day calculations through its Date Difference Calculator.",
+        "Free online calculators are browser-accessible utilities that help you perform specific calculations without installing software. Use Date Difference Calculator for date intervals, date arithmetic and business days. Matrix Density Calculator measures how much of a matrix is nonzero.",
       ],
       [
         "Are SpiffyTool calculators free to use?",
-        "Yes. The currently available calculator is free to use and does not require registration or a software download.",
+        "Yes. Both calculators are free to use without registration or a software download.",
       ],
       [
         "Which calculators are currently available on SpiffyTool?",
-        "Matrix Density Calculator measures how many entries are nonzero. Date Difference Calculator includes three modes for measuring date differences, adding or subtracting calendar periods, and counting business days.",
+        "Matrix Density Calculator reports the percentage of nonzero entries and the percentage of zeros. Date Difference Calculator includes three modes for measuring date differences, adding or subtracting calendar periods, and counting business days.",
       ],
       [
         "How do I calculate the number of days between two dates?",
@@ -960,6 +943,10 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       [
         "Does the Business Days calculator automatically exclude public holidays?",
         "No. You can customize working weekdays and manually enter holidays to exclude. The calculator does not automatically load national or regional holiday calendars.",
+      ],
+      [
+        "How do matrix density and sparsity differ?",
+        "Density is the percentage of nonzero entries. Sparsity is the percentage of zeros. For example, a matrix with three nonzero entries and one zero has 75% density and 25% sparsity.",
       ],
       [
         "Can I calculate exact hours between dates in different time zones?",
