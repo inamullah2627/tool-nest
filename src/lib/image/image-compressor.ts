@@ -183,7 +183,7 @@ export async function inspectImageDimensions(file: Blob, format: ImageFormat) {
 export function validateImageFile(file: Pick<File, "name" | "size">) {
   if (file.size <= 0) return "The selected file is empty.";
   if (file.size > MAX_IMAGE_BYTES)
-    return "Each image must be 20 MB or smaller.";
+    return "Each image must be 20 MiB or smaller.";
   if (!/\.(?:jpe?g|png|webp)$/i.test(file.name))
     return "Choose a JPG, JPEG, PNG or WebP image.";
   return undefined;

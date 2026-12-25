@@ -19,7 +19,7 @@ type Photo = { id: number; file: File; preview: string; rotation: number };
 function size(bytes: number) {
   return bytes < 1048576
     ? Math.ceil(bytes / 1024) + " KB"
-    : (bytes / 1048576).toFixed(1) + " MB";
+    : (bytes / 1048576).toFixed(1) + " MiB";
 }
 export function Workspace() {
   const [items, setItems] = useState<Photo[]>([]);

@@ -45,6 +45,6 @@ export function validateCssFile(
   if (!extensionAllowed || !mimeAllowed)
     return "Unsupported file. Choose a standard .css file.";
   if (file.size > MAX_CSS_FILE_BYTES)
-    return "This file exceeds the 2 MB limit. Choose a smaller CSS file.";
+    return "This file exceeds the 2 MiB limit. Choose a smaller CSS file.";
   return null;
 }

@@ -645,7 +645,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     preview: "pdf",
     exploreHeading: "Explore PDF Tools",
     exploreText:
-      "Find the right utility for your PDF workflow. Start with PDF Merger to combine documents and select the pages you want to keep in your final file.",
+      "Use PDF Merger to combine selected pages from several documents, JPG to PDF to assemble photos into one document, or PDF to JPG to save individual pages as images.",
     cardDescriptions: {
       "pdf-merger":
         "Join PDF files, reorder documents, select page ranges, and rotate selected pages from each source, then combine them in your browser.",
@@ -655,12 +655,12 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       [
         "file",
         "Browser-Based Processing",
-        "PDF Merger processes your documents directly in your browser. Your files do not need to be uploaded to a remote server for merging.",
+        "All three tools process files in your browser. You can merge PDFs or convert between PDF and JPG without uploading files to a server.",
       ],
       [
         "shieldCheck",
         "Free and Easy to Access",
-        "Open the merger, select your documents, and download the combined file without creating an account or installing additional software.",
+        "Merge documents, create a PDF from photos, or export pages as JPG images without creating an account or installing additional software.",
       ],
       [
         "user",
@@ -670,7 +670,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       [
         "globe",
         "Useful for Everyday Tasks",
-        "Combine invoices, assignments, application documents, reports, and other files into a single PDF that is easier to organize and share.",
+        "Combine invoices into one PDF, turn photos of an assignment into a document, or save a report page as a JPG.",
       ],
     ],
     stepsHeading: "Merge PDFs in Three Simple Steps",
@@ -772,12 +772,12 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       ],
       [
         "Are there any PDF file size limits?",
-        "Limits vary by tool. In PDF Merger, you can add up to 20 PDF files, with a maximum of 25 MiB per file and 100 MiB per batch. Each source can contain up to 1,000 pages, with a combined source limit of 3,000 pages.",
+        "JPG to PDF accepts up to 20 images of up to 20 MiB each. PDF to JPG accepts one PDF up to 50 MiB. In PDF Merger, you can add up to 20 PDF files, with a maximum of 25 MiB per file and 100 MiB per batch. Each source can contain up to 1,000 pages, with a combined source limit of 3,000 pages.",
       ],
     ],
     ctaHeading: "Make Everyday PDF Tasks Simpler",
     ctaText:
-      "Start with PDF Merger to bring your documents together, or explore other SpiffyTool utilities for your everyday work.",
+      "Combine documents with PDF Merger, create a PDF from JPG images, or save selected PDF pages as JPG images.",
   },
   calculators: {
     slug: "calculators",
@@ -804,7 +804,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Calculate days between dates, measure weeks, months and years, add or subtract calendar periods, and count business days using custom working days and holidays.",
     },
     preview: "calculator",
-    featuresHeading: "Simplify Your Everyday Date Calculations",
+    featuresHeading: "Calculate Date Intervals and Matrix Density",
     features: [
       [
         "clock",
@@ -823,26 +823,26 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       ],
       [
         "globe",
-        "Calculate Directly in Your Browser",
-        "Use either calculator without installing additional software or creating an account.",
+        "Check Matrix Density and Sparsity",
+        "See how many entries are nonzero and how many are zero, along with each share of the matrix.",
       ],
     ],
     stepsHeading: "How to Use SpiffyTool Calculators",
     steps: [
       [
         "cursor",
-        "Choose a Calculation Mode",
-        "Open Date Difference Calculator and select Date Difference, Add / Subtract Dates, or Business Days, depending on your task.",
+        "Choose a Calculator",
+        "Open Date Difference Calculator and select Date Difference, Add / Subtract Dates, or Business Days. For a numeric matrix, open Matrix Density Calculator.",
       ],
       [
         "edit",
-        "Enter Your Dates and Settings",
-        "Provide the required dates, calendar periods or working-day preferences. Check whether your calculation should include both the start and end dates where applicable.",
+        "Enter Your Dates or Matrix",
+        "Provide the required dates, calendar periods or working-day preferences. For a matrix, enter one row per line with the same number of values in each row. Separate values with spaces or commas.",
       ],
       [
         "check",
         "Review Your Results",
-        "Check the calculated date or time interval and make sure your selected counting method matches the task you are completing.",
+        "For dates, check the interval and whether both dates are included. For a matrix, review the zero and nonzero counts alongside density and sparsity.",
       ],
     ],
     educationHeading: "Choose the Right Calculator for Your Task",
@@ -918,7 +918,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     faqs: [
       [
         "What are free online calculators?",
-        "Free online calculators are browser-accessible utilities that help you perform specific calculations without installing software. SpiffyTool currently offers date differences, date arithmetic and business-day calculations through its Date Difference Calculator.",
+        "Free online calculators are browser-accessible utilities that help you perform specific calculations without installing software. Use Date Difference Calculator for date intervals, date arithmetic and business days. Matrix Density Calculator measures how much of a matrix is nonzero.",
       ],
       [
         "Are SpiffyTool calculators free to use?",
@@ -943,6 +943,10 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       [
         "Does the Business Days calculator automatically exclude public holidays?",
         "No. You can customize working weekdays and manually enter holidays to exclude. The calculator does not automatically load national or regional holiday calendars.",
+      ],
+      [
+        "How do matrix density and sparsity differ?",
+        "Density is the percentage of nonzero entries. Sparsity is the percentage of zeros. For example, a matrix with three nonzero entries and one zero has 75% density and 25% sparsity.",
       ],
       [
         "Can I calculate exact hours between dates in different time zones?",

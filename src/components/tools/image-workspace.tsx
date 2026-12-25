@@ -102,7 +102,7 @@ export function ImageDropZone({
           <small>
             {limitText ?? (single
               ? "One image up to 20 MiB · 50 MP · 16,384 px per side"
-              : "Up to 20 images per batch, 20 MB per image. Your images stay on your device.")}
+              : "Up to 20 images per batch, 20 MiB per image. Your images stay on your device.")}
           </small>
         </>
       )}

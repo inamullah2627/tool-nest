@@ -47,7 +47,7 @@ describe("word counter", () => {
     expect(result.speakingTimeSeconds).toBe(93);
   });
 
-  it("validates TXT type and the 1 MB limit", () => {
+  it("validates TXT type and the 1 MiB limit", () => {
     expect(
       validateTextFile({ name: "notes.txt", type: "text/plain", size: 10 }),
     ).toBeNull();
@@ -64,7 +64,7 @@ describe("word counter", () => {
         type: "text/plain",
         size: MAX_TEXT_FILE_BYTES + 1,
       }),
-    ).toContain("1 MB");
+    ).toContain("1 MiB");
   });
 
   it("handles primary word segmentation edge cases", () => {

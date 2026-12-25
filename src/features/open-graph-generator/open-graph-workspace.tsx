@@ -400,7 +400,7 @@ export function OpenGraphWorkspace() {
                   >
                     <Icon name="upload" size={22} />
                     <b>Choose a local image for preview</b>
-                    <span>JPG, PNG or WebP · maximum 10 MB</span>
+                    <span>JPG, PNG or WebP · maximum 10 MiB</span>
                   </button>
                   <input
                     ref={fileInput}

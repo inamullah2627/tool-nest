@@ -58,7 +58,7 @@ function formatBytes(bytes: number) {
   if (!bytes) return "0 B";
   const sign = bytes < 0 ? "-" : "";
   const absolute = Math.abs(bytes);
-  const units = ["B", "KB", "MB"];
+  const units = ["B", "KB", "MiB"];
   const index = Math.min(Math.floor(Math.log(absolute) / Math.log(1024)), 2);
   return `${sign}${(absolute / 1024 ** index).toFixed(index ? 2 : 0)} ${units[index]}`;
 }
@@ -744,7 +744,7 @@ export function ImageCompressorWorkspace() {
                         }
                       >
                         <option>KB</option>
-                        <option>MB</option>
+                        <option value="MB">MiB</option>
                       </select>
                     </span>
                     <small>

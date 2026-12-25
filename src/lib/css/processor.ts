@@ -98,7 +98,7 @@ function rejectUnsupportedSyntax(input: string) {
 function ensureProcessable(input: string) {
   if (!input.trim()) throw new Error("Enter CSS before processing.");
   if (getCssMetrics(input).bytes > MAX_CSS_FILE_BYTES)
-    throw new Error("Input exceeds the 2 MB processing limit.");
+    throw new Error("Input exceeds the 2 MiB processing limit.");
   validateBalancedSyntax(input);
 }
 

@@ -154,6 +154,6 @@ describe("CSS processor", () => {
         type: "text/css",
         size: 2 * 1024 * 1024 + 1,
       }),
-    ).toMatch(/2 MB/u);
+    ).toMatch(/2 MiB/u);
   });
 });

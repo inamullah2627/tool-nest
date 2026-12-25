@@ -71,7 +71,7 @@ const faq = [
   ],
   [
     "How many images can I add?",
-    "Add up to 20 images per PDF, up to 20 MB each. Each image must be 50 megapixels or smaller, with neither side longer than 16,384 pixels. If memory runs low, try a smaller batch.",
+    "Add up to 20 images per PDF, up to 20 MiB each. Each image must be 50 megapixels or smaller, with neither side longer than 16,384 pixels. If memory runs low, try a smaller batch.",
   ],
 ] as const;
 export function JpgToPdfPage() {
@@ -227,7 +227,7 @@ export function JpgToPdfPage() {
             </p>
             <h3>Limits and image quality</h3>
             <p>
-              You can add up to 20 photos of up to 20 MB each. A small JPEG can
+              You can add up to 20 photos of up to 20 MiB each. A small JPEG can
               still take a lot of memory when your browser opens it. If
               conversion fails, remove the largest photos or split the set into
               smaller groups.
