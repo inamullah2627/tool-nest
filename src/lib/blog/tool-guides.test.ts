@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { articles } from "../../data/articles";
-import { liveTools, plannedCategoryTools } from "../../data/tools";
+import { liveTools } from "../../data/tools";
 import { getToolGuides } from "./tool-guides";
 
 it("maps published guides back to their live tools exactly once", () => {
@@ -16,9 +16,6 @@ it("maps published guides back to their live tools exactly once", () => {
   expect(new Set(links.map((link) => link.join("/"))).size).toBe(links.length);
 });
 
-it("omits guides for missing and planned tools", () => {
+it("omits guides for missing tools", () => {
   expect(getToolGuides("unknown")).toEqual([]);
-  for (const tool of plannedCategoryTools) {
-    expect(getToolGuides(tool.slug)).toEqual([]);
-  }
 });

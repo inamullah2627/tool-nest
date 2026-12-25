@@ -15,12 +15,7 @@ import {
 import { DesignFooter, DesignHeader } from "@/components/design/site-shell";
 import { Icon } from "@/components/design/icon";
 import { usePreferences } from "@/components/providers/app-providers";
-import {
-  categories,
-  categoryMap,
-  plannedCategoryTools,
-  tools,
-} from "@/data/tools";
+import { categories, categoryMap, tools } from "@/data/tools";
 import {
   defaultDirectoryQuery,
   readDirectoryQuery,
@@ -35,10 +30,6 @@ type QuickFilter = "all" | "favorites" | "recent";
 const operationalTools = tools.filter(
   (tool) => tool.implementationStatus === "operational",
 );
-const upcomingTools = [
-  ...tools.filter((tool) => tool.implementationStatus !== "operational"),
-  ...plannedCategoryTools,
-];
 const popularToolIds = [
   "json-formatter",
   "word-counter",
@@ -55,7 +46,7 @@ const faqs = [
   ],
   [
     "Are the available tools free to use?",
-    "Yes. Tools under Available Now are free to use and require no account.",
+    "Yes. The tools in this directory are free to use and require no account.",
   ],
   [
     "How do I filter tools by category?",
@@ -66,12 +57,8 @@ const faqs = [
     "Select the heart on a tool card, then choose Favorites under Quick Access. Favorites are stored in your current browser and do not sync across devices.",
   ],
   [
-    "What is the difference between Available Now and Coming Soon?",
-    "Available Now shows tools you can open today. Coming Soon lists planned tools and shows what each one is intended to do.",
-  ],
-  [
     "Can I browse the tool directory on my phone?",
-    "Yes. Use search or the category shortcuts, and open Filters to choose availability or access Favorites and Recently Used.",
+    "Yes. Use search or the category shortcuts, and open Filters to access Favorites and Recently Used.",
   ],
 ] as const;
 
@@ -102,7 +89,7 @@ export function ReactToolsPage() {
     operationalTools.map((tool) => tool.category),
   ).size;
   const [directoryQuery, setDirectoryQuery] = useState(defaultDirectoryQuery);
-  const { query, category, availability } = directoryQuery;
+  const { query, category } = directoryQuery;
   const [quick, setQuick] = useState<QuickFilter>("all");
   const [sort, setSort] = useState("rec");
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -123,7 +110,6 @@ export function ReactToolsPage() {
     const params = new URLSearchParams(search);
     const next = readDirectoryQuery((key) => params.get(key));
     setDirectoryQuery(next);
-    if (next.availability === "soon") setQuick("all");
   }, []);
 
   useEffect(() => {
@@ -142,7 +128,6 @@ export function ReactToolsPage() {
   function updateFilters(changes: Partial<DirectoryQuery>) {
     const next = { ...directoryQuery, ...changes };
     setDirectoryQuery(next);
-    if (next.availability === "soon") setQuick("all");
     const url = new URL(window.location.href);
     writeDirectoryQuery(url, next);
     if (url.href !== window.location.href) {
@@ -182,24 +167,6 @@ export function ReactToolsPage() {
     if (sort === "za") result.sort((a, b) => b.name.localeCompare(a.name));
     return result;
   }, [category, quick, query, sort, favorites, recent]);
-  const filteredUpcoming = useMemo(() => {
-    let result = [...upcomingTools];
-    if (category !== "all") {
-      result = result.filter((tool) => tool.category === category);
-    }
-    const needle = query.toLowerCase().trim();
-    if (needle) {
-      result = result.filter((tool) =>
-        [tool.name, tool.shortDescription, categoryMap[tool.category].name]
-          .join(" ")
-          .toLowerCase()
-          .includes(needle),
-      );
-    }
-    if (sort === "az") result.sort((a, b) => a.name.localeCompare(b.name));
-    if (sort === "za") result.sort((a, b) => b.name.localeCompare(a.name));
-    return result;
-  }, [category, query, sort]);
   const reset = () => {
     updateFilters(defaultDirectoryQuery);
     setQuick("all");
@@ -226,30 +193,15 @@ export function ReactToolsPage() {
           updateFilters({ category: value as DirectoryQuery["category"] })
         }
       />
-      {availability === "now" && (
-        <FilterGroup
-          title="Quick Access"
-          options={[
-            ["all", "All Available Tools", "zap"],
-            ["favorites", "Favorites", "heart"],
-            ["recent", "Recently Used", "clock"],
-          ]}
-          current={quick}
-          onChange={(value) => setQuick(value as QuickFilter)}
-        />
-      )}
       <FilterGroup
-        title="Availability"
+        title="Quick Access"
         options={[
-          ["now", "Available Now", "check"],
-          ["soon", "Coming Soon", "clock"],
+          ["all", "All Available Tools", "zap"],
+          ["favorites", "Favorites", "heart"],
+          ["recent", "Recently Used", "clock"],
         ]}
-        current={availability}
-        onChange={(value) =>
-          updateFilters({
-            availability: value as DirectoryQuery["availability"],
-          })
-        }
+        current={quick}
+        onChange={(value) => setQuick(value as QuickFilter)}
       />
       <button
         className="btn"
@@ -261,24 +213,20 @@ export function ReactToolsPage() {
     </>
   );
   const resultTitle =
-    availability === "soon"
-      ? "Coming Soon"
-      : quick === "favorites"
-        ? "Favorites"
-        : quick === "recent"
-          ? "Recently Used"
-          : category === "all"
-            ? "All Tools"
-            : categoryMap[category].name;
-  const resultCount =
-    availability === "soon" ? filteredUpcoming.length : filtered.length;
+    quick === "favorites"
+      ? "Favorites"
+      : quick === "recent"
+        ? "Recently Used"
+        : category === "all"
+          ? "All Tools"
+          : categoryMap[category].name;
+  const resultCount = filtered.length;
   const resultSummary = resultCount
     ? `${formatToolCount(resultCount)} found in ${resultTitle}.`
     : `No tools found in ${resultTitle}.`;
   const activeFilters = [
     query.trim() && `Search: ${query.trim()}`,
     category !== "all" && categoryMap[category].name,
-    availability === "soon" && "Coming Soon",
     quick === "favorites" && "Favorites",
     quick === "recent" && "Recently Used",
   ].filter(Boolean);
@@ -398,7 +346,9 @@ export function ReactToolsPage() {
               )}
               {historyStorageError && (
                 <p role="status">
-                  Browser storage could not be updated. Previously saved history may remain. Clear this site’s data in your browser settings to remove it.
+                  Browser storage could not be updated. Previously saved history
+                  may remain. Clear this site’s data in your browser settings to
+                  remove it.
                 </p>
               )}
             </div>
@@ -472,18 +422,8 @@ export function ReactToolsPage() {
                   )}
                   icon={categoryIcons[item.id]}
                   color={item.color}
-                  active={category === item.id && availability === "now"}
-                  onClick={() =>
-                    operationalTools.some((tool) => tool.category === item.id)
-                      ? updateFilters({
-                          category: item.id,
-                          availability: "now",
-                        })
-                      : updateFilters({
-                          category: item.id,
-                          availability: "soon",
-                        })
-                  }
+                  active={category === item.id}
+                  onClick={() => updateFilters({ category: item.id })}
                 />
               ))}
             </div>
@@ -506,8 +446,7 @@ export function ReactToolsPage() {
                       {resultTitle}
                     </h2>
                     <span style={{ fontSize: 14, color: "var(--m)" }}>
-                      {resultCount} {availability === "soon" ? "upcoming " : ""}
-                      {resultCount === 1 ? "tool" : "tools"}
+                      {resultCount} {resultCount === 1 ? "tool" : "tools"}
                     </span>
                   </div>
                   <div className="tool-directory-controls">
@@ -564,13 +503,7 @@ export function ReactToolsPage() {
                     </button>
                   </div>
                 )}
-                {availability === "soon" ? (
-                  filteredUpcoming.length ? (
-                    <UpcomingGrid tools={filteredUpcoming} view={view} />
-                  ) : (
-                    <EmptyState reset={resetAndFocusResults} quick={quick} />
-                  )
-                ) : filtered.length ? (
+                {filtered.length ? (
                   <div className={`tg ${view === "list" ? "lv" : ""}`}>
                     {filtered.map((tool) => (
                       <ExactToolCard
@@ -588,13 +521,7 @@ export function ReactToolsPage() {
             </div>
           </div>
         </section>
-        <ComingSoon
-          browse={() => {
-            setSort("rec");
-            updateFilters({ ...defaultDirectoryQuery, availability: "soon" });
-            resultsRef.current?.focus();
-          }}
-        />
+        <TaskCards />
         <Editorial />
         <section style={{ paddingTop: 0 }}>
           <div className="wrap">
@@ -755,38 +682,6 @@ function CategoryButton({
     </button>
   );
 }
-function UpcomingGrid({
-  tools,
-  view,
-}: {
-  tools: typeof upcomingTools;
-  view: "grid" | "list";
-}) {
-  return (
-    <div className={`tg ${view === "list" ? "lv" : ""}`}>
-      {tools.map((tool) => {
-        const category = categoryMap[tool.category];
-        return (
-          <article
-            className="tc"
-            style={{ "--c": category.color } as React.CSSProperties}
-            key={tool.id}
-          >
-            <div className="top">
-              <span className="cico">
-                <Icon name={categoryIcons[category.id]} />
-              </span>
-              <span className="soon">Coming Soon</span>
-            </div>
-            <h3>{tool.name}</h3>
-            <p>{tool.shortDescription}</p>
-            <span className="cat">{category.shortName} Tools</span>
-          </article>
-        );
-      })}
-    </div>
-  );
-}
 function EmptyState({
   reset,
   quick,
@@ -828,98 +723,118 @@ function EmptyState({
     </div>
   );
 }
-function ComingSoon({ browse }: { browse: () => void }) {
+const tasks = [
+  {
+    category: "image",
+    title: "Prepare a Profile Photo",
+    description:
+      "Crop the photo to a square, resize it to the required dimensions, then compress it to meet the upload limit.",
+    steps: ["image-cropper", "image-resizer", "image-compressor"],
+  },
+  {
+    category: "pdf",
+    title: "Combine Scans and Documents",
+    description:
+      "Turn JPG scans into a PDF, then merge it with your other documents in the order you need.",
+    steps: ["jpg-to-pdf", "pdf-merger"],
+  },
+  {
+    category: "text",
+    title: "Clean Up a Pasted List",
+    description:
+      "Remove extra spaces from copied text, then remove repeated lines to keep one copy of each entry.",
+    steps: ["text-cleaner", "remove-duplicate-lines"],
+  },
+] as const;
+
+function TaskCards() {
   return (
     <section>
       <div className="wrap">
         <div className="sh c">
-          <h2>Upcoming Tools</h2>
+          <h2>Tools That Work Well Together</h2>
           <p>
-            Preview upcoming additions to Image Tools, PDF Tools, and
-            Calculators.
+            Choose a task and open the tools in the order shown. Use the result
+            from each step as the input for the next.
           </p>
-          <button className="btn" onClick={browse}>
-            Browse all {upcomingTools.length} upcoming tools
-          </button>
         </div>
         <div className="bento">
-          {categories
-            .filter((item) =>
-              plannedCategoryTools.some((tool) => tool.category === item.id),
-            )
-            .map((category) => (
+          {tasks.map(({ category, title, description, steps }) => (
+            <article
+              key={category}
+              className="bc off"
+              style={
+                {
+                  "--c": categoryMap[category].color,
+                  gridColumn: "span 2",
+                  minHeight: 240,
+                } as React.CSSProperties
+              }
+            >
+              <span className="wm" aria-hidden="true">
+                <Icon name={categoryIcons[category]} size={96} />
+              </span>
               <div
-                className="bc off"
-                style={
-                  {
-                    "--c": category.color,
-                    gridColumn: "span 2",
-                    minHeight: 240,
-                  } as React.CSSProperties
-                }
-                key={category.id}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  zIndex: 1,
+                }}
               >
-                <span className="wm">
-                  <Icon name={categoryIcons[category.id]} size={96} />
+                <span className="cico">
+                  <Icon name={categoryIcons[category]} size={22} />
                 </span>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    zIndex: 1,
-                  }}
-                >
-                  <span className="cico">
-                    <Icon name={categoryIcons[category.id]} size={22} />
-                  </span>
-                  <span className="soon">Upcoming additions</span>
-                </div>
-                <h3 style={{ zIndex: 1 }}>{category.name}</h3>
-                <p style={{ zIndex: 1 }}>{category.description}</p>
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: 8,
-                    zIndex: 1,
-                    marginTop: "auto",
-                  }}
-                >
-                  {plannedCategoryTools
-                    .filter((tool) => tool.category === category.id)
-                    .map((tool) => (
-                      <span className="mini" key={tool.id}>
-                        {tool.name}
-                      </span>
-                    ))}
-                </div>
+                <span className="mini">{categoryMap[category].name}</span>
               </div>
-            ))}
+              <h3 style={{ zIndex: 1 }}>{title}</h3>
+              <p style={{ zIndex: 1 }}>{description}</p>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 8,
+                  zIndex: 1,
+                  marginTop: "auto",
+                }}
+              >
+                {steps.map((slug) => {
+                  const tool = operationalTools.find(
+                    (item) => item.slug === slug,
+                  );
+                  return tool ? (
+                    <Link className="mini" key={slug} href={`/tools/${slug}`}>
+                      {tool.name}
+                    </Link>
+                  ) : null;
+                })}
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>
   );
 }
+
 function Editorial() {
   return (
     <section style={{ paddingTop: 0 }}>
       <div className="wrap">
         <div className="ed">
-          <h2>Find the Right Tool for Your Task</h2>
+          <h2>What You Can Do with SpiffyTool</h2>
           <div>
             <p>
               Search the tool directory by name or task, or browse online tools
               by category. Developer tools format code, text tools help you
               count words or clean up text, and SEO tools generate metadata and
-              URL slugs. You can also crop, resize, or compress images, merge PDFs,
-              convert between JPG and PDF, calculate the time between dates,
-              or check matrix density.
+              URL slugs. You can also crop, resize, or compress images, merge
+              PDFs, convert between JPG and PDF, calculate the time between
+              dates, or check matrix density.
             </p>
             <p>
-              Use Available Now to find tools you can open today. Coming Soon
-              shows planned additions. Refine your results by category or search
-              term, then sort by name or use the recommended order.
+              Refine your results by category or search term, then sort by name
+              or use the recommended order.
             </p>
             <p>
               Select the heart on any available tool to save it to Favorites.

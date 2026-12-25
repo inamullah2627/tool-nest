@@ -194,7 +194,6 @@ export function DesignHeader() {
                     <Icon name={categoryIcon[category.id]} />
                   </span>
                   {category.name}
-                  {!category.active && <span className="soon">Soon</span>}
                 </Link>
                 <p>{category.description}</p>
                 <span className="l">
@@ -290,7 +289,6 @@ export function DesignHeader() {
               onClick={closeDrawer}
             >
               {category.name}
-              {!category.active && <span className="soon">Soon</span>}
             </Link>
           ))}
         </aside>

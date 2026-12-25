@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-import { plannedCategoryTools, tools } from "../src/data/tools.ts";
+import { tools } from "../src/data/tools.ts";
 
 const browser = await chromium.launch();
 const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
@@ -61,30 +61,21 @@ await page
   .last()
   .click();
 const textTools = tools.filter((tool) => tool.category === "text");
-const availableTextCount = textTools.filter(
-  (tool) => tool.implementationStatus === "operational",
-).length;
-const plannedTextCount =
-  textTools.length -
-  availableTextCount +
-  plannedCategoryTools.filter((tool) => tool.category === "text").length;
 check(
   "available Text Tools",
-  (await page.locator(".dir .tc").count()) === availableTextCount,
-);
-await page.getByRole("button", { name: "Coming Soon", exact: true }).click();
-check(
-  "planned Text Tools",
-  (await page.locator(".dir .tc").count()) === plannedTextCount,
+  (await page.locator(".dir .tc a.use").count()) === textTools.length,
 );
 check(
-  "planned cards have no links",
-  (await page.locator(".dir .tc a").count()) === 0,
+  "no availability filter",
+  (await page
+    .getByRole("button", { name: /Coming Soon|Available Now/ })
+    .count()) === 0,
 );
-await page.getByRole("button", { name: "Available Now", exact: true }).click();
 check(
-  "available filter restores results",
-  (await page.locator(".dir .tc").count()) === availableTextCount,
+  "live category overview",
+  await page
+    .getByRole("heading", { name: "What You Can Do with SpiffyTool" })
+    .isVisible(),
 );
 await page.getByRole("button", { name: "List view" }).click();
 check("list view", await page.locator(".dir .tg.lv").isVisible());

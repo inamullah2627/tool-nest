@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
 import { articles } from "../src/data/articles.ts";
-import { categories, plannedCategoryTools, tools } from "../src/data/tools.ts";
+import { categories, tools } from "../src/data/tools.ts";
 
 const base = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
 const origin = process.env.QA_SITE_ORIGIN ?? base;
@@ -12,10 +12,6 @@ const widths = [1440, 1024, 768, 390, 375, 320];
 const operational = tools.filter(
   (tool) => tool.implementationStatus === "operational",
 );
-const planned = [
-  ...tools.filter((tool) => tool.implementationStatus !== "operational"),
-  ...plannedCategoryTools,
-];
 const published = articles.filter(
   (article) => article.status === "published" && article.content?.length,
 );
@@ -41,7 +37,6 @@ const eligible = [
 ];
 const routes = [...eligible, ...excluded];
 const unavailable = [
-  ...planned.map(({ slug }) => "/tools/" + slug),
   ...draft.map(({ slug }) => "/blog/" + slug),
 ];
 const failures = [];

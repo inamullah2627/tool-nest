@@ -22,7 +22,6 @@ export async function generateMetadata({
   const { slug } = await params;
   if (!(slug in categoryConfigs)) return {};
   const category = categoryMap[slug as CategoryId];
-  const comingSoon = !category.active;
   const title = `${category.name} — Free Online Utilities`;
   const config = categoryConfigs[slug as CategoryId];
   const socialTitle = config.seo?.socialTitle ?? config.seo?.title ?? title;
@@ -30,7 +29,7 @@ export async function generateMetadata({
   return {
     title: config.seo ? { absolute: config.seo.title } : title,
     description,
-    ...(comingSoon && { robots: { index: false, follow: true } }),
+    ...(!category.active && { robots: { index: false, follow: true } }),
     alternates: { canonical: `/tools/category/${slug}` },
     openGraph: {
       type: "website",
@@ -68,7 +67,7 @@ export default async function ToolCategoryRoute({
           { name: category.name, path: `/tools/category/${slug}` },
         ])}
       />
-      {category.id === "pdf" && !config.comingSoon && (
+      {category.id === "pdf" && (
         <JsonLd
           data={{
             "@context": "https://schema.org",

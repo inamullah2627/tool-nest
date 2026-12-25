@@ -5053,10 +5053,6 @@ footer .tag {
   cursor: not-allowed;
   transform: none;
 }
-.use.unavailable {
-  color: var(--m);
-  cursor: default;
-}
 .tool-workspace-section {
   padding: 0 0 24px;
 }
@@ -7648,9 +7644,6 @@ a.blog-coming:focus-visible {
   grid-area: i;
 }
 .lv .fav,
-.lv .top .soon {
-  grid-area: f;
-}
 .lv h3 {
   grid-area: t;
 }
@@ -7968,11 +7961,6 @@ kbd,
   font-size: 18px;
   z-index: 1;
 }
-.rel .soon {
-  align-self: flex-start;
-  z-index: 1;
-  margin-top: auto;
-}
 .mono-d {
   position: absolute;
   font: 700 84px var(--mf);
@@ -7994,9 +7982,6 @@ kbd,
 }
 .category-hero .btn {
   margin-bottom: 24px;
-}
-.category-soon {
-  margin-left: 10px;
 }
 .category-trust {
   justify-content: flex-start;
@@ -8284,11 +8269,6 @@ kbd,
 .not-found-page .nfg .bc h3 {
   font-size: 16px;
   z-index: 1;
-}
-.not-found-page .nfg .soon {
-  align-self: flex-start;
-  z-index: 1;
-  margin-top: auto;
 }
 .not-found-page .nf-help {
   padding: 72px 0 96px;

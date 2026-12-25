@@ -35,7 +35,7 @@ describe("global search", () => {
     expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b)));
   });
 
-  it("excludes planned tools, inactive categories and unpublished articles", () => {
+  it("indexes the full live catalog, active categories and published articles", () => {
     const index = getGlobalSearchIndex();
     const hrefs = (type: "tool" | "category" | "article") =>
       index
@@ -44,7 +44,6 @@ describe("global search", () => {
         .sort();
     expect(hrefs("tool")).toEqual(
       tools
-        .filter((tool) => tool.implementationStatus === "operational")
         .map((tool) => "/tools/" + tool.slug)
         .sort(),
     );

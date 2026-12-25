@@ -17,7 +17,6 @@ describe("directory query parameters", () => {
     expect(read(url)).toEqual({
       query: "resize",
       category: "image",
-      availability: "soon",
     });
   });
 
@@ -30,18 +29,17 @@ describe("directory query parameters", () => {
 
   it("writes supported filters and removes them on reset without disturbing other URL parts", () => {
     const url = new URL(
-      "https://toolnest.test/tools?q=old&q=duplicate&ref=menu#main-content",
+      "https://toolnest.test/tools?q=old&q=duplicate&availability=soon&ref=menu#main-content",
     );
     writeDirectoryQuery(url, {
       query: "  PDF & images  ",
       category: "pdf",
-      availability: "soon",
     });
     expect(read(url)).toEqual({
       query: "PDF & images",
       category: "pdf",
-      availability: "soon",
     });
+    expect(url.searchParams.has("availability")).toBe(false);
     expect(url.searchParams.getAll("q")).toEqual(["PDF & images"]);
 
     writeDirectoryQuery(url, defaultDirectoryQuery);

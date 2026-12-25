@@ -88,15 +88,11 @@ const detailedToolIcons: Partial<Record<Tool["iconKey"], IconName>> = {
   CodeXml: "html",
   Maximize2: "maximize",
   Minimize2: "min",
-  Binary: "bin",
-  Link: "link",
   Hash: "hash",
   CaseSensitive: "case",
   CopyMinus: "copy",
   Sparkles: "spark",
-  AlignLeft: "align",
   Tags: "tag",
-  ChartNoAxesColumnIncreasing: "bar",
   Route: "route",
   Bot: "bot",
   Share2: "share",
@@ -145,32 +141,21 @@ export function ExactToolCard({
         </button>
       </div>
       <h3>
-        {tool.implementationStatus === "operational" ? (
-          <Link className="tool-heading-link" href={`/tools/${tool.slug}`}>
-            {tool.name}
-          </Link>
-        ) : (
-          tool.name
-        )}
+        <Link className="tool-heading-link" href={`/tools/${tool.slug}`}>
+          {tool.name}
+        </Link>
       </h3>
       <p>{tool.shortDescription}</p>
-      <span className="cat">{showGroup && tool.group ? tool.group : category.shortName + " Tools"}</span>
-      {tool.implementationStatus === "operational" ? (
-        <Link
-          className="use"
-          href={`/tools/${tool.slug}`}
-          aria-label={contextualLinkName ? `Use Tool: ${tool.name}` : undefined}
-        >
-          Use Tool <Icon name="arrow" size={16} />
-        </Link>
-      ) : (
-        <span
-          className="use unavailable"
-          aria-label={`${tool.name} is not yet available`}
-        >
-          Coming Soon
-        </span>
-      )}
+      <span className="cat">
+        {showGroup && tool.group ? tool.group : category.shortName + " Tools"}
+      </span>
+      <Link
+        className="use"
+        href={`/tools/${tool.slug}`}
+        aria-label={contextualLinkName ? `Use Tool: ${tool.name}` : undefined}
+      >
+        Use Tool <Icon name="arrow" size={16} />
+      </Link>
     </article>
   );
 }
@@ -206,7 +191,6 @@ function CategoryBento() {
               <span className="cico">
                 <Icon name={categoryIcons[category.id]} size={22} />
               </span>
-              {!category.active && <span className="soon">Coming Soon</span>}
             </div>
             <h3 style={{ zIndex: 1 }}>{category.name}</h3>
             <p style={{ zIndex: 1 }}>{homeCategoryDescriptions[category.id]}</p>

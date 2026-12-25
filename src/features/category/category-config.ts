@@ -13,7 +13,6 @@ export type CategoryConfig = {
   browserLabel?: string;
   seo?: { title: string; description: string; socialTitle?: string };
   button: string;
-  comingSoon: boolean;
   groups: string[];
   exploreHeading?: string;
   exploreText: string;
@@ -49,8 +48,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Use free online developer tools to format and validate JSON, beautify HTML and minify CSS. Browser-based code utilities with no signup required.",
     },
     button: "Browse Developer Tools",
-    comingSoon: false,
-    groups: ["Formatter", "Minifier", "Encoder & Decoder"],
+    groups: ["Formatter", "Minifier"],
     exploreText:
       "Browse the developer toolkit by task or search by tool name.",
     preview: "code",
@@ -155,12 +153,10 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Count words, convert letter case, remove duplicate lines and clean messy text with free online text tools. No downloads or signup required.",
     },
     button: "Browse Text Tools",
-    comingSoon: false,
     groups: [
       "Text Analysis",
       "Text Formatting",
       "Text Cleaning",
-      "Text Generators",
     ],
     exploreText:
       "Find the right tool to count, format or clean your text.",
@@ -173,8 +169,6 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Remove repeated lines from text with options for matching, sorting and output.",
       "text-cleaner":
         "Clean up unwanted spaces, line breaks, HTML tags and other text clutter.",
-      "lorem-ipsum-generator":
-        "Generate placeholder text for layouts and design projects.",
     },
     preview: "text",
     featuresHeading: "Make Everyday Text Tasks Simpler",
@@ -296,10 +290,8 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       socialTitle: "Free Online SEO Tools – Tags & URL Slugs",
     },
     button: "Browse SEO Tools",
-    comingSoon: false,
     groups: [
       "Metadata",
-      "Content Analysis",
       "URL Optimization",
       "Technical SEO",
     ],
@@ -308,7 +300,6 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     cardDescriptions: {
       "meta-tag-generator":
         "Generate HTML title tags, meta descriptions, canonical tags and robots meta directives.",
-      "keyword-density-checker": "Analyze keyword frequency in text.",
       "url-slug-generator":
         "Convert text into clean URL slugs with customizable formatting and bulk generation.",
       "robots-txt-generator": "Generate website crawler instructions.",
@@ -483,7 +474,6 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       socialTitle: "Free Online Image Tools – Compress, Resize & Convert",
     },
     button: "Browse Image Tools",
-    comingSoon: false,
     groups: ["Compression", "Resizing & Cropping"],
     exploreHeading: "Explore Image Tools",
     exploreText:
@@ -651,7 +641,6 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Explore free online PDF tools at SpiffyTool. Merge PDF files, select page ranges, reorder documents, and download your combined PDF directly in your browser.",
     },
     button: "Browse PDF Tools",
-    comingSoon: false,
     groups: ["PDF Management", "Conversion"],
     preview: "pdf",
     exploreHeading: "Explore PDF Tools",
@@ -721,10 +710,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
         "Choose the Right PDF Workflow",
         [
           [
-            "Merging, splitting, compressing, and organizing PDFs serve different purposes. A merger brings pages from multiple documents into one file, while a splitter separates pages into different outputs.",
-          ],
-          [
-            "A page organizer focuses on arranging pages within a document. PDF compression, on the other hand, aims to reduce file size. Choosing the right utility depends on what you want your final document to look like.",
+            "Use PDF Merger to combine documents or select specific pages. To save PDF pages as images, use PDF to JPG.",
           ],
           [
             "For photos and scans, use the ", { href: "/tools/jpg-to-pdf", label: "JPG to PDF converter" }, ".",
@@ -758,7 +744,7 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
     faqs: [
       [
         "What are online PDF tools?",
-        "Online PDF tools help you perform document-related tasks through a web browser. Depending on the utility, these tasks may include merging, splitting, compressing, converting, or organizing PDF files.",
+        "SpiffyTool lets you merge PDF files, turn JPG images into a PDF, or convert PDF pages to JPG images.",
       ],
       [
         "Are SpiffyTool PDF tools free to use?",
@@ -805,12 +791,9 @@ export const categoryConfigs: Record<CategoryId, CategoryConfig> = {
       socialTitle: "Free Online Calculators – Date & Business Days",
     },
     button: "Browse Calculators",
-    comingSoon: false,
     groups: [
       "Date & Time",
       "General Calculators",
-      "Financial Calculators",
-      "Health Calculators",
     ],
     exploreHeading: "Explore Calculator Tools",
     exploreText:

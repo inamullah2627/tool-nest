@@ -4,13 +4,11 @@ import type { CategoryId } from "@/types/tool";
 export type DirectoryQuery = {
   query: string;
   category: CategoryId | "all";
-  availability: "now" | "soon";
 };
 
 export const defaultDirectoryQuery: DirectoryQuery = {
   query: "",
   category: "all",
-  availability: "now",
 };
 
 export function readDirectoryQuery(
@@ -21,7 +19,6 @@ export function readDirectoryQuery(
     query: get("q") ?? "",
     category:
       categories.find(({ id }) => id === requestedCategory)?.id ?? "all",
-    availability: get("availability") === "soon" ? "soon" : "now",
   };
 }
 
@@ -33,5 +30,5 @@ export function writeDirectoryQuery(url: URL, filters: DirectoryQuery) {
   }
   set("q", filters.query.trim());
   set("category", filters.category === "all" ? "" : filters.category);
-  set("availability", filters.availability === "now" ? "" : "soon");
+  params.delete("availability");
 }
