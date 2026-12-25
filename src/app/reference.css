@@ -7643,7 +7643,9 @@ a.blog-coming:focus-visible {
 .lv .cico {
   grid-area: i;
 }
-.lv .fav,
+.lv .fav {
+  grid-area: f;
+}
 .lv h3 {
   grid-area: t;
 }

@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 
-import { articles } from "../src/data/articles.ts";
+import { articles } from "./qa-articles.mjs";
 const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
 const article = articles.find(
   ({ slug }) => slug === "how-to-format-json-in-vscode",

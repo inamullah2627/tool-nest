@@ -1,9 +1,10 @@
 import { chromium } from "playwright";
-import path from "node:path";
+import { access, mkdir } from "node:fs/promises";
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.QA_BROWSER_CHANNEL });
 const baseUrl = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
-const reference = `file:///${path.resolve("C:/Users/dell/Downloads/ToolNest — All your tools. One place.html").replaceAll("\\", "/")}`;
+const reference = process.env.QA_REFERENCE_URL;
+await mkdir("qa", { recursive: true });
 const cases = [
   ["desktop", 1440, 1000],
   ["tablet", 768, 1024],
@@ -15,21 +16,23 @@ for (const [name, width, height] of cases) {
     viewport: { width, height },
     colorScheme: "light",
   });
-  await page.goto(reference);
-  await page.evaluate(() => window.ToolNest.nav("home"));
-  await page.screenshot({
-    path: `qa/reference-home-${name}.png`,
-    fullPage: true,
-  });
-  await page.goto(`${baseUrl}/`);
-  await page.screenshot({ path: `qa/app-home-${name}.png`, fullPage: true });
-  await page.goto(reference);
-  await page.screenshot({
-    path: `qa/reference-tools-${name}.png`,
-    fullPage: true,
-  });
-  await page.goto(`${baseUrl}/tools`);
-  await page.screenshot({ path: `qa/app-tools-${name}.png`, fullPage: true });
+  for (const [label, route] of [["home", "/"], ["tools", "/tools"]]) {
+    const baseline = `qa/reference-${label}-${name}.png`;
+    if (reference) {
+      await page.goto(new URL(route, reference).href, { waitUntil: "networkidle" });
+      await page.screenshot({ path: baseline, fullPage: true, animations: "disabled" });
+    } else {
+      await access(baseline).catch(() => {
+        throw new Error(`Missing ${baseline}. Set QA_REFERENCE_URL to a baseline site.`);
+      });
+    }
+    await page.goto(new URL(route, baseUrl).href, { waitUntil: "networkidle" });
+    await page.screenshot({
+      path: `qa/app-${label}-${name}.png`,
+      fullPage: true,
+      animations: "disabled",
+    });
+  }
   await page.close();
 }
 

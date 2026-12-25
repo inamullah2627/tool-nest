@@ -2,7 +2,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
-import { articles } from "../src/data/articles.ts";
+import { articles } from "./qa-articles.mjs";
 import { categories, tools } from "../src/data/tools.ts";
 
 const base = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";
@@ -16,15 +16,16 @@ const published = articles.filter(
   (article) => article.status === "published" && article.content?.length,
 );
 const draft = articles.filter((article) => !published.includes(article));
-const categoryPaths = categories.map(({ id }) => "/tools/category/" + id);
+const categoryPaths = categories.filter((c) => c.active).map(({ id }) => "/tools/category/" + id);
 const toolPaths = operational.map(({ slug }) => "/tools/" + slug);
 const articlePaths = published.map(({ slug }) => "/blog/" + slug);
-const excluded = [
+const legalPaths = [
   "/privacy-policy",
   "/terms-and-conditions",
   "/disclaimer",
-  "/search",
 ];
+const release = process.env.TOOLNEST_ENV === "release";
+const excluded = ["/search", ...(release ? [] : legalPaths)];
 const eligible = [
   "/",
   "/about",
@@ -34,6 +35,7 @@ const eligible = [
   ...categoryPaths,
   ...toolPaths,
   ...articlePaths,
+  ...(release ? legalPaths : []),
 ];
 const routes = [...eligible, ...excluded];
 const unavailable = [
@@ -95,7 +97,7 @@ try {
   report.sitemap = sitemap;
   report.robots = robots;
   const absolute = (path) => new URL(path, origin).href;
-  check(sitemapResponse.ok && sitemap.length === 30, "30 sitemap entries");
+  check(sitemapResponse.ok && sitemap.length === eligible.length, "sitemap entry count");
   check(
     sitemap.every((url) => new URL(url).origin === origin),
     "sitemap origin",

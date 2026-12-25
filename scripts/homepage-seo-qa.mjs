@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
-import { articles } from "../src/data/articles.ts";
+import { articles } from "./qa-articles.mjs";
 import { categories, tools } from "../src/data/tools.ts";
 
 const base = process.env.QA_BASE_URL ?? "http://127.0.0.1:3199";

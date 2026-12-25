@@ -12,7 +12,14 @@
 
 # testing
 /coverage
-/qa/
+/qa/*
+!/qa/phase-2-live/
+/qa/phase-2-live/*
+!/qa/phase-2-live/checks.mjs
+!/qa/phase-2-live/checks.test.mjs
+!/qa/phase-2-live/diagnostic.mjs
+!/qa/phase-2-live/diagnostic.test.mjs
+!/qa/phase-2-live/session.mjs
 
 # generated QA screenshots
 /artifacts/pdf-merger/*.png
