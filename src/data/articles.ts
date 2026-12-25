@@ -1,3 +1,4 @@
+import { metaTagGeneratorArticle } from "./meta-tag-generator-article";
 import { pdfToJpgArticle } from "./pdf-to-jpg-article";
 import { jpgToPdfArticle } from "./jpg-to-pdf-article";
 import { combinePdfArticle } from "./combine-pdf-article";
@@ -1181,6 +1182,7 @@ const reduceImageSizeArticleContent: ArticleBlock[] = [
 ];
 
 export const articles: Article[] = [
+  metaTagGeneratorArticle,
   pdfToJpgArticle,
   jpgToPdfArticle,
   combinePdfArticle,
