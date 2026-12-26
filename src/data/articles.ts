@@ -1,3 +1,4 @@
+import { imageResizerArticle } from "./image-resizer-article";
 import { metaTagGeneratorArticle } from "./meta-tag-generator-article";
 import { pdfToJpgArticle } from "./pdf-to-jpg-article";
 import { jpgToPdfArticle } from "./jpg-to-pdf-article";
@@ -1182,6 +1183,7 @@ const reduceImageSizeArticleContent: ArticleBlock[] = [
 ];
 
 export const articles: Article[] = [
+  imageResizerArticle,
   metaTagGeneratorArticle,
   pdfToJpgArticle,
   jpgToPdfArticle,
